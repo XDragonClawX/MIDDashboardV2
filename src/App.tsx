@@ -1522,7 +1522,7 @@ export default function App() {
             <div className="px-4 mb-4">
               <button
                 onClick={() => setSearchOpen(true)}
-                className="w-full relative bg-white/10 hover:bg-white/15 transition-all text-left rounded border border-white/20 p-2.5 flex items-center justify-between cursor-pointer"
+                className="w-full relative bg-white/10 hover:bg-white/15 transition-ui text-left rounded border border-white/20 p-2.5 flex items-center justify-between cursor-pointer"
               >
                 <div className="text-xs text-white/50 flex items-center gap-2">
                   <Search className="w-3.5 h-3.5 text-white/40" />
@@ -1551,7 +1551,7 @@ export default function App() {
                     <button
                       key={item.key}
                       onClick={() => navigateDirectFromMenu(item.key)}
-                      className={`w-full flex items-center gap-3 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition-all cursor-pointer ${
+                      className={`w-full flex items-center gap-3 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition-ui cursor-pointer ${
                         isSelected
                           ? 'bg-zs-signal-gelb text-zs-blau-schwarz font-extrabold shadow-sm'
                           : 'text-zinc-400 hover:text-white hover:bg-white/5'
@@ -1580,7 +1580,7 @@ export default function App() {
                     <button
                       key={item.key}
                       onClick={() => navigateDirectFromMenu(item.key)}
-                      className={`w-full flex items-center gap-3 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition-all cursor-pointer ${
+                      className={`w-full flex items-center gap-3 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition-ui cursor-pointer ${
                         isSelected
                           ? 'bg-zs-signal-gelb text-zs-blau-schwarz font-extrabold shadow-sm'
                           : 'text-zinc-400 hover:text-white hover:bg-white/5'
@@ -1610,7 +1610,7 @@ export default function App() {
                     <button
                       key={item.key}
                       onClick={() => navigateDirectFromMenu(item.key)}
-                      className={`w-full flex items-center gap-3 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition-all cursor-pointer ${
+                      className={`w-full flex items-center gap-3 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition-ui cursor-pointer ${
                         isSelected
                           ? 'bg-zs-signal-gelb text-zs-blau-schwarz font-extrabold shadow-sm'
                           : 'text-zinc-400 hover:text-white hover:bg-white/5'
@@ -1641,7 +1641,7 @@ export default function App() {
                     <button
                       key={yr.label}
                       onClick={() => setActiveYear(yr.val)}
-                      className={`py-1 rounded text-center cursor-pointer transition-all font-bold ${
+                      className={`py-1 rounded text-center cursor-pointer transition-ui font-bold ${
                         isSelected
                           ? 'bg-zs-signal-gelb text-zs-blau-schwarz'
                           : 'bg-white/10 hover:bg-white/20 text-white/80'
@@ -1694,7 +1694,7 @@ export default function App() {
               <select
                 value={activeYear || ''}
                 onChange={(e) => setActiveYear(e.target.value === '' ? null : e.target.value)}
-                className="text-xs bg-zinc-50 border border-zinc-300 rounded-full px-3 py-1.5 cursor-pointer font-bold text-zs-blau-schwarz outline-none hover:border-zinc-400 transition-all font-mono"
+                className="text-xs bg-zinc-50 border border-zinc-300 rounded-full px-3 py-1.5 cursor-pointer font-bold text-zs-blau-schwarz outline-none hover:border-zinc-400 transition-ui font-mono"
               >
                 <option value="">Alle Förderjahre (2025–2029)</option>
                 <option value="gesamt25">2025 (Apr–Dez)</option>
@@ -1709,7 +1709,7 @@ export default function App() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setSearchOpen(true)}
-              className="px-3 py-1.5 text-xs border border-zinc-200 rounded-lg bg-zinc-50 text-zinc-500 select-none cursor-pointer flex items-center gap-2 hover:border-zinc-300 transition-all font-mono"
+              className="px-3 py-1.5 text-xs border border-zinc-200 rounded-lg bg-zinc-50 text-zinc-500 select-none cursor-pointer flex items-center gap-2 hover:border-zinc-300 transition-ui font-mono"
             >
               <Search className="w-3.5 h-3.5 text-zinc-400" />
               <span className="hidden md:inline">Strg+K</span>
@@ -1919,11 +1919,19 @@ export default function App() {
           >
             <Suspense
               fallback={
-                <div role="status" aria-live="polite" className="py-16 text-center text-sm text-zinc-500">
-                  Seite wird geladen …
+                <div role="status" aria-live="polite" className="space-y-5 py-4">
+                  <div className="skeleton h-10 w-1/3" aria-hidden="true" />
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-5" aria-hidden="true">
+                    <div className="skeleton h-36" />
+                    <div className="skeleton h-36" />
+                    <div className="skeleton h-36" />
+                  </div>
+                  <div className="skeleton h-64" aria-hidden="true" />
+                  <span className="sr-only">Seite wird geladen …</span>
                 </div>
               }
             >
+            <div key={activePage} className="animate-page-in">
             {activePage === 'cockpit' && (
               <ExecutiveCockpit
                 personal={personal}
@@ -2150,6 +2158,7 @@ export default function App() {
                 exportDatabaseSnapshot={exportDatabaseSnapshot}
               />
             )}
+            </div>
             </Suspense>
           </div>
         </main>

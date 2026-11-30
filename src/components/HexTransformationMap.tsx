@@ -554,7 +554,7 @@ export default function HexTransformationMap({
                       {/* Outer Beveled Top Hex Surface */}
                       <polygon
                         points={isoHexTopPoints(cx, cy, 35, 19.5)}
-                        className={`transition-all duration-150 ${style.tailwindTopClass}`}
+                        className={`transition-ui duration-150 ${style.tailwindTopClass}`}
                         fill={style.topFill}
                         stroke={isHovered || isActive ? '#F9FF00' : style.stroke}
                         strokeWidth={isHovered ? '2.1' : isActive ? '1.8' : '1.1'}

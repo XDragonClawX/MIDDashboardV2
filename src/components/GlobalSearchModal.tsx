@@ -20,7 +20,7 @@ export default function GlobalSearchModal({ query, results, onQueryChange, onSel
         role="dialog"
         aria-modal="true"
         aria-label="Globale Suche"
-        className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-lg w-full overflow-hidden animate-fade-in animate-scale-up"
+        className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-lg w-full overflow-hidden animate-pop-in"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="p-4 border-b border-zinc-200 flex items-center gap-3">
@@ -53,7 +53,7 @@ export default function GlobalSearchModal({ query, results, onQueryChange, onSel
                   <button
                     type="button"
                     onClick={() => onSelect(res.page)}
-                    className="w-full min-h-[44px] flex justify-between items-center p-2.5 rounded-lg hover:bg-zs-signal-gelb/25 cursor-pointer text-xs text-left transition-all border border-transparent hover:border-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zs-blau-schwarz"
+                    className="w-full min-h-[44px] flex justify-between items-center p-2.5 rounded-lg hover:bg-zs-signal-gelb/25 cursor-pointer text-xs text-left transition-ui border border-transparent hover:border-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zs-blau-schwarz"
                   >
                     <span className="flex items-center gap-3 min-w-0">
                       <span className="shrink-0 text-xs font-mono font-bold bg-[#041422]/10 px-2 py-0.5 rounded text-zs-blau-schwarz">

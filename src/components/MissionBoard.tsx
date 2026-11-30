@@ -3,6 +3,7 @@ import { ArrowRight, CalendarCheck, CheckCircle2, Circle, Flag, Target, Trophy }
 import type { WeeklyMissionState } from '../missions';
 import type { BossEventCard } from '../bossEvents';
 import { formatDate } from '../utils';
+import { BarFill } from './motion';
 
 const MAX_VISIBLE_MISSIONS = 6;
 
@@ -64,7 +65,7 @@ export function WeeklyMissionsPanel({ state, onOpen }: MissionProps) {
         aria-valuemax={100}
         aria-label="Wochenfortschritt"
       >
-        <div className="bg-[#10B981] h-full transition-all duration-300" style={{ width: `${state.progressPct}%` }} />
+        <BarFill pct={state.progressPct} className="bg-[#10B981]" />
       </div>
 
       {state.total === 0 ? (
@@ -196,7 +197,7 @@ export function BossEventsPanel({ events, onOpen }: BossProps) {
           aria-valuemax={100}
           aria-label={`${boss.title} Fortschritt`}
         >
-          <div className="bg-[#10B981] h-full transition-all duration-300" style={{ width: `${boss.progressPct}%` }} />
+          <BarFill pct={boss.progressPct} className="bg-[#10B981]" />
         </div>
         <div className="space-y-1.5 pt-1">
           {boss.phases.map((p) => (

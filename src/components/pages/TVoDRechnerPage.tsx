@@ -227,7 +227,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
             </div>
             <div className="text-right">
               <span className="block text-[9px] uppercase font-bold text-zinc-400 font-mono leading-none">Vollzeit-Basiswert</span>
-              <span className="text-md font-extrabold text-zs-signal-gelb font-mono transition-all">
+              <span className="text-md font-extrabold text-zs-signal-gelb font-mono transition-ui">
                 {formatEuro(fulltimeBaseValue, 2)}
               </span>
             </div>
@@ -258,7 +258,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={() => applyPreset('E 12', 2, 100, 'Innovations-Manager/in 100%')}
-                  className={`text-[10.5px] p-2 text-left rounded-lg border transition-all flex flex-col justify-between ${
+                  className={`text-[10.5px] p-2 text-left rounded-lg border transition-ui flex flex-col justify-between ${
                     selectedGroup === 'E 12' && workingPercentage === 100
                       ? 'border-[#58B49D] bg-[#58B49D]/5 text-[#0a483a] font-bold'
                       : 'border-zinc-200 hover:border-zinc-300 text-zinc-650 bg-zinc-50'
@@ -270,7 +270,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
 
                 <button
                   onClick={() => applyPreset('E 11', 1, 100, 'Netzwerk-Manager/in 100%')}
-                  className={`text-[10.5px] p-2 text-left rounded-lg border transition-all flex flex-col justify-between ${
+                  className={`text-[10.5px] p-2 text-left rounded-lg border transition-ui flex flex-col justify-between ${
                     selectedGroup === 'E 11' && workingPercentage === 100
                       ? 'border-[#58B49D] bg-[#58B49D]/5 text-[#0a483a] font-bold'
                       : 'border-zinc-200 hover:border-zinc-300 text-zinc-650 bg-zinc-50'
@@ -282,7 +282,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
 
                 <button
                   onClick={() => applyPreset('E 10', 1, 50, 'Vergabe-Manager/in 50%')}
-                  className={`text-[10.5px] p-2 text-left rounded-lg border transition-all flex flex-col justify-between ${
+                  className={`text-[10.5px] p-2 text-left rounded-lg border transition-ui flex flex-col justify-between ${
                     selectedGroup === 'E 10' && workingPercentage === 50
                       ? 'border-[#58B49D] bg-[#58B49D]/5 text-[#0a483a] font-bold'
                       : 'border-zinc-200 hover:border-zinc-300 text-zinc-650 bg-zinc-50'
@@ -294,7 +294,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
 
                 <button
                   onClick={() => applyPreset('SHK', 1, 38.5, 'Stud. Hilfskraft 15h')}
-                  className={`text-[10.5px] p-2 text-left rounded-lg border transition-all flex flex-col justify-between ${
+                  className={`text-[10.5px] p-2 text-left rounded-lg border transition-ui flex flex-col justify-between ${
                     selectedGroup === 'SHK'
                       ? 'border-[#58B49D] bg-[#58B49D]/5 text-[#0a483a] font-bold'
                       : 'border-zinc-200 hover:border-zinc-300 text-zinc-650 bg-zinc-50'
@@ -592,7 +592,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
               />
               <button
                 onClick={handleAddScenario}
-                className="bg-zs-blau-schwarz hover:bg-zinc-800 text-white px-4 py-2 text-xs rounded-lg font-bold flex items-center gap-1.5 transition-all shrink-0 shadow-sm"
+                className="bg-zs-blau-schwarz hover:bg-zinc-800 text-white px-4 py-2 text-xs rounded-lg font-bold flex items-center gap-1.5 transition-ui shrink-0 shadow-sm"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Sichern
@@ -643,7 +643,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 
                 {/* CARD 1: BASE GROSS (EMPLOYEE) */}
-                <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 flex flex-col justify-between transition-all hover:bg-zinc-50/50">
+                <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 flex flex-col justify-between transition-ui hover:bg-zinc-50/50">
                   <div className="flex items-start justify-between">
                     <div>
                       <span className="text-[9px] uppercase font-bold text-zinc-400 font-mono tracking-wider">
@@ -670,7 +670,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                 </div>
 
                 {/* CARD 2: AG SV SHARE */}
-                <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 flex flex-col justify-between transition-all hover:bg-zinc-50/50">
+                <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 flex flex-col justify-between transition-ui hover:bg-zinc-50/50">
                   <div className="flex items-start justify-between">
                     <div>
                       <span className="text-[9px] uppercase font-bold text-zinc-400 font-mono tracking-wider">
@@ -695,7 +695,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                 </div>
 
                 {/* CARD 3: MID TOTAL WITHOUT JSZ */}
-                <div className="p-4 rounded-xl bg-zinc-100/60 border border-zinc-200 flex flex-col justify-between transition-all hover:bg-zinc-100/40 md:col-span-2">
+                <div className="p-4 rounded-xl bg-zinc-100/60 border border-zinc-200 flex flex-col justify-between transition-ui hover:bg-zinc-100/40 md:col-span-2">
                   <div className="flex items-start justify-between">
                     <div>
                       <span className="text-[9px] uppercase font-bold text-zinc-500 font-mono tracking-wider">
@@ -720,7 +720,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                 </div>
 
                 {/* CARD 4: JAHRESSONDERZAHLUNG SHARE */}
-                <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 flex flex-col justify-between transition-all hover:bg-zinc-50/50 md:col-span-2">
+                <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 flex flex-col justify-between transition-ui hover:bg-zinc-50/50 md:col-span-2">
                   <div className="flex items-start justify-between">
                     <div>
                       <span className="text-[9px] uppercase font-bold text-zinc-400 font-mono tracking-wider">
@@ -907,14 +907,14 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                   }
                 ]);
               }}
-              className="bg-zinc-100 hover:bg-zinc-200 text-zinc-700 px-3 py-1.5 text-xs rounded-lg font-bold transition-all border border-zinc-200"
+              className="bg-zinc-100 hover:bg-zinc-200 text-zinc-700 px-3 py-1.5 text-xs rounded-lg font-bold transition-ui border border-zinc-200"
             >
               Seed Standard-Team
             </button>
             {scenarios.length > 0 && (
               <button
                 onClick={handleClearScenarios}
-                className="bg-red-50 hover:bg-red-100 text-red-600 px-3 py-1.5 text-xs rounded-lg font-bold transition-all border border-red-200"
+                className="bg-red-50 hover:bg-red-100 text-red-600 px-3 py-1.5 text-xs rounded-lg font-bold transition-ui border border-red-200"
               >
                 Tabelle leeren
               </button>
@@ -1100,7 +1100,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
               <div className="space-y-1">
                 <div className="w-full h-2 bg-zinc-200 rounded-full overflow-hidden">
                   <div
-                    className={`h-full transition-all duration-300 ${
+                    className={`h-full transition-ui duration-300 ${
                       isExactNeutral
                         ? 'bg-emerald-500'
                         : isNearNeutral

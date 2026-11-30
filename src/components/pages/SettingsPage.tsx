@@ -366,7 +366,7 @@ export default function SettingsPage({
                   vorsteuerabzugsberechtigt: !settings.vorsteuerabzugsberechtigt,
                 })
               }
-              className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer border ${
+              className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-ui cursor-pointer border ${
                 settings.vorsteuerabzugsberechtigt
                   ? 'bg-amber-100 text-amber-900 border-amber-300 hover:bg-amber-200'
                   : 'bg-[#041422] text-[#58B49D] border-[#041422] hover:opacity-90'
@@ -390,7 +390,7 @@ export default function SettingsPage({
                     key={versionKey}
                     type="button"
                     onClick={() => onUpdateSettings({ azaVersion: versionKey })}
-                    className={`w-full text-left p-3 rounded-xl border transition-all cursor-pointer ${
+                    className={`w-full text-left p-3 rounded-xl border transition-ui cursor-pointer ${
                       active
                         ? 'border-[#041422] bg-[#041422]/5 ring-1 ring-[#041422]'
                         : 'border-zinc-200 bg-white hover:border-[#58B49D]'
@@ -469,7 +469,7 @@ export default function SettingsPage({
                 type="button"
                 disabled={syncBusy !== null}
                 onClick={() => handleTriggerSync('push')}
-                className="px-4 py-2.5 rounded-full text-xs font-bold bg-[#041422] text-[#58B49D] hover:opacity-90 transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
+                className="px-4 py-2.5 rounded-full text-xs font-bold bg-[#041422] text-[#58B49D] hover:opacity-90 transition-ui cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
               >
                 <UploadCloud className="w-3.5 h-3.5" />
                 {syncBusy === 'push' ? 'Übertrage...' : 'Stand auf Server sichern'}
@@ -478,7 +478,7 @@ export default function SettingsPage({
                 type="button"
                 disabled={syncBusy !== null}
                 onClick={() => handleTriggerSync('pull')}
-                className="px-4 py-2.5 rounded-full text-xs font-bold bg-white text-[#041422] border border-zinc-300 hover:bg-zinc-100 transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
+                className="px-4 py-2.5 rounded-full text-xs font-bold bg-white text-[#041422] border border-zinc-300 hover:bg-zinc-100 transition-ui cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 {syncBusy === 'pull' ? 'Lade...' : 'Stand vom Server laden'}
@@ -522,7 +522,7 @@ export default function SettingsPage({
               <button
                 type="button"
                 onClick={() => onUpdateSettings({ privacyMode: !settings.privacyMode })}
-                className={`px-3 py-1.5 rounded-full text-[11px] font-bold cursor-pointer transition-all whitespace-nowrap ${
+                className={`px-3 py-1.5 rounded-full text-[11px] font-bold cursor-pointer transition-ui whitespace-nowrap ${
                   settings.privacyMode
                     ? 'bg-[#58B49D] text-[#041422]'
                     : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
@@ -545,7 +545,7 @@ export default function SettingsPage({
               <button
                 type="button"
                 onClick={() => onUpdateSettings({ boardroomMode: !settings.boardroomMode })}
-                className={`px-3 py-1.5 rounded-full text-[11px] font-bold cursor-pointer transition-all whitespace-nowrap ${
+                className={`px-3 py-1.5 rounded-full text-[11px] font-bold cursor-pointer transition-ui whitespace-nowrap ${
                   settings.boardroomMode
                     ? 'bg-[#041422] text-[#58B49D]'
                     : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
@@ -583,7 +583,7 @@ export default function SettingsPage({
                 </div>
                 <button
                   onClick={() => setPreviewSnapshot(null)}
-                  className="p-1 rounded-full hover:bg-emerald-100 text-[#134e4a] transition-all cursor-pointer"
+                  className="p-1 rounded-full hover:bg-emerald-100 text-[#134e4a] transition-ui cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -631,13 +631,13 @@ export default function SettingsPage({
               <div className="mt-5 flex gap-3">
                 <button
                   onClick={() => triggerRestoreSnapshot(previewSnapshot.data)}
-                  className="flex-1 bg-emerald-700 text-white font-bold text-xs py-2.5 rounded-full hover:bg-emerald-800 shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                  className="flex-1 bg-emerald-700 text-white font-bold text-xs py-2.5 rounded-full hover:bg-emerald-800 shadow-md hover:shadow-lg transition-ui cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   <FolderOpen className="w-4 h-4" /> Snapshot jetzt einspielen &amp; aktivieren
                 </button>
                 <button
                   onClick={() => setPreviewSnapshot(null)}
-                  className="bg-white text-emerald-800 font-bold text-xs px-4 py-2.5 rounded-full border border-emerald-200 hover:bg-emerald-50 transition-all cursor-pointer"
+                  className="bg-white text-emerald-800 font-bold text-xs px-4 py-2.5 rounded-full border border-emerald-200 hover:bg-emerald-50 transition-ui cursor-pointer"
                 >
                   Abbrechen
                 </button>
@@ -646,7 +646,7 @@ export default function SettingsPage({
           )}
 
           {/* Backup Importer Zone */}
-          <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs relative overflow-hidden transition-all duration-300">
+          <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs relative overflow-hidden transition-ui duration-300">
             <h3 className="font-display font-black text-sm text-[#041422] flex items-center gap-2">
               <UploadCloud className="w-4 h-4 text-[#58B49D]" /> Offline-Snapshot laden (.json)
             </h3>
@@ -661,7 +661,7 @@ export default function SettingsPage({
               onDragLeave={handleDrag}
               onDragOver={handleDrag}
               onDrop={handleDrop}
-              className={`mt-4 border-2 border-dashed rounded-xl p-8 text-center transition-all ${
+              className={`mt-4 border-2 border-dashed rounded-xl p-8 text-center transition-ui ${
                 dragActive
                   ? 'border-emerald-600 bg-emerald-50/50'
                   : 'border-zinc-200 hover:border-[#58B49D] bg-zinc-50/30'
@@ -674,7 +674,7 @@ export default function SettingsPage({
                 </p>
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-4 py-1.5 text-xs font-bold rounded-full bg-[#041422] text-white hover:opacity-90 transition-all cursor-pointer mt-1"
+                  className="px-4 py-1.5 text-xs font-bold rounded-full bg-[#041422] text-white hover:opacity-90 transition-ui cursor-pointer mt-1"
                 >
                   Datei auswählen
                 </button>
@@ -739,7 +739,7 @@ export default function SettingsPage({
               <button
                 type="submit"
                 disabled={!newSlotName.trim()}
-                className={`px-4 py-2 text-xs font-bold rounded-full flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-all ${
+                className={`px-4 py-2 text-xs font-bold rounded-full flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-ui ${
                   newSlotName.trim()
                     ? 'bg-[#58B49D] text-[#041422] hover:bg-[#4ea28c]'
                     : 'bg-zinc-100 text-zinc-400 cursor-not-allowed'
@@ -762,7 +762,7 @@ export default function SettingsPage({
                 localSlots.map((slot) => (
                   <div
                     key={slot.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-3.5 rounded-xl border border-zinc-200 bg-zinc-50/40 hover:bg-zinc-50 transition-all text-xs"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-3.5 rounded-xl border border-zinc-200 bg-zinc-50/40 hover:bg-zinc-50 transition-ui text-xs"
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-1.5">
@@ -804,13 +804,13 @@ export default function SettingsPage({
                         <>
                           <button
                             onClick={() => handleRestoreSlot(slot)}
-                            className="bg-amber-600 hover:bg-amber-700 text-white px-2.5 py-1.5 font-semibold rounded-lg transition-all cursor-pointer text-[11px] whitespace-nowrap"
+                            className="bg-amber-600 hover:bg-amber-700 text-white px-2.5 py-1.5 font-semibold rounded-lg transition-ui cursor-pointer text-[11px] whitespace-nowrap"
                           >
                             Wirklich einspielen?
                           </button>
                           <button
                             onClick={() => setConfirmSlotId(null)}
-                            className="bg-white hover:bg-zinc-100 text-zinc-600 px-2.5 py-1.5 font-semibold rounded-lg border border-zinc-200 transition-all cursor-pointer text-[11px]"
+                            className="bg-white hover:bg-zinc-100 text-zinc-600 px-2.5 py-1.5 font-semibold rounded-lg border border-zinc-200 transition-ui cursor-pointer text-[11px]"
                           >
                             Abbrechen
                           </button>
@@ -819,14 +819,14 @@ export default function SettingsPage({
                         <>
                           <button
                             onClick={() => handleRestoreSlot(slot)}
-                            className="bg-white hover:bg-[#041422] text-[#041422] hover:text-[#58B49D] p-2 hover:border-[#041422] font-semibold rounded-lg border border-zinc-200 transition-all cursor-pointer flex items-center justify-center gap-1 text-[11px] whitespace-nowrap"
+                            className="bg-white hover:bg-[#041422] text-[#041422] hover:text-[#58B49D] p-2 hover:border-[#041422] font-semibold rounded-lg border border-zinc-200 transition-ui cursor-pointer flex items-center justify-center gap-1 text-[11px] whitespace-nowrap"
                             title="Snapshot einspielen"
                           >
                             <RotateCcw className="w-3.5 h-3.5" /> Einspielen
                           </button>
                           <button
                             onClick={() => handleDeleteSlot(slot.id)}
-                            className="text-red-600 hover:bg-red-50 p-2 rounded-lg border border-transparent hover:border-red-100 transition-all cursor-pointer"
+                            className="text-red-600 hover:bg-red-50 p-2 rounded-lg border border-transparent hover:border-red-100 transition-ui cursor-pointer"
                             title="Snapshot löschen"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -865,7 +865,7 @@ export default function SettingsPage({
                 setStatusMessage('Offline-HTML-Dashboard heruntergeladen & Monats-Sicherung registriert.');
                 setTimeout(() => setStatusMessage(null), 4000);
               }}
-              className="w-full px-4 py-2.5 text-xs font-bold rounded-full bg-sky-700 hover:bg-sky-800 text-white transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm"
+              className="w-full px-4 py-2.5 text-xs font-bold rounded-full bg-sky-700 hover:bg-sky-800 text-white transition-ui cursor-pointer flex items-center justify-center gap-2 shadow-sm"
             >
               <DownloadCloud className="w-4 h-4" /> Offline-HTML herunterladen
             </button>
@@ -898,7 +898,7 @@ export default function SettingsPage({
             </p>
             <button
               onClick={handleExportClick}
-              className="w-full px-4 py-2.5 text-xs font-bold rounded-full bg-[#041422] text-[#58B49D] hover:opacity-95 transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm"
+              className="w-full px-4 py-2.5 text-xs font-bold rounded-full bg-[#041422] text-[#58B49D] hover:opacity-95 transition-ui cursor-pointer flex items-center justify-center gap-2 shadow-sm"
             >
               <DownloadCloud className="w-4 h-4" /> Backup exportieren (.json)
             </button>
@@ -918,7 +918,7 @@ export default function SettingsPage({
 
             <button
               onClick={handleResetClick}
-              className={`w-full px-4 py-2.5 text-xs font-bold rounded-full transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+              className={`w-full px-4 py-2.5 text-xs font-bold rounded-full transition-ui cursor-pointer flex items-center justify-center gap-1.5 ${
                 resetConfirmed
                   ? 'bg-red-600 text-white hover:bg-red-700'
                   : 'bg-red-50 text-red-700 hover:bg-red-100 border border-red-200'
@@ -973,7 +973,7 @@ export default function SettingsPage({
           {constants.map((c, i) => (
             <div
               key={i}
-              className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 p-4 text-xs font-sans hover:bg-zinc-50/30 transition-all"
+              className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 p-4 text-xs font-sans hover:bg-zinc-50/30 transition-ui"
             >
               <span className="font-semibold text-zinc-700">{c.key}</span>
               <span className="font-mono text-[#041422] font-semibold bg-zinc-100 px-3 py-1 rounded border border-zinc-200">

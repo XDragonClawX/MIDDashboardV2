@@ -599,14 +599,14 @@ Zeitraum: Q${repQ} / ${repYear}
         <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
           <button
             onClick={handleDownloadBafaWorkbook}
-            className="px-4 py-2 text-xs font-bold rounded-lg bg-zs-blau-schwarz text-white hover:bg-[#08243d] transition-all flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 text-xs font-bold rounded-lg bg-zs-blau-schwarz text-white hover:bg-[#08243d] transition-ui flex items-center gap-1.5 cursor-pointer"
           >
             <FileSpreadsheet className="w-4 h-4 text-zs-signal-gelb" />
             <span>BAFA-Verwendungsnachweis (.xlsx, 4 Blätter)</span>
           </button>
           <button
             onClick={() => window.print()}
-            className="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition-all flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition-ui flex items-center gap-1.5 cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Druck-Layout (Strg+P)</span>
@@ -626,7 +626,7 @@ Zeitraum: Q${repQ} / ${repYear}
           </p>
           <button
             onClick={downloadLohnCSV}
-            className="w-full py-2.5 text-xs font-mono font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-900 hover:text-white transition-all cursor-pointer flex items-center justify-center gap-2"
+            className="w-full py-2.5 text-xs font-mono font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-900 hover:text-white transition-ui cursor-pointer flex items-center justify-center gap-2"
           >
             <Download className="w-3.5 h-3.5 text-zs-textil-gruen" />
             Lohnregister.csv herunterladen
@@ -643,7 +643,7 @@ Zeitraum: Q${repQ} / ${repYear}
           </p>
           <button
             onClick={downloadExpenseCSV}
-            className="w-full py-2.5 text-xs font-mono font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-900 hover:text-white transition-all cursor-pointer flex items-center justify-center gap-2"
+            className="w-full py-2.5 text-xs font-mono font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-900 hover:text-white transition-ui cursor-pointer flex items-center justify-center gap-2"
           >
             <Download className="w-3.5 h-3.5 text-zs-papier-braun" />
             Rechnungsregister.csv herunterladen
@@ -705,7 +705,7 @@ Zeitraum: Q${repQ} / ${repYear}
             <div className="flex gap-2">
               <button
                 onClick={handleGenerateReportText}
-                className="flex-1 py-3 text-xs font-bold rounded-lg bg-slate-900 border border-slate-900 text-white cursor-pointer hover:bg-slate-800 transition-all font-mono uppercase tracking-wider text-center"
+                className="flex-1 py-3 text-xs font-bold rounded-lg bg-slate-900 border border-slate-900 text-white cursor-pointer hover:bg-slate-800 transition-ui font-mono uppercase tracking-wider text-center"
               >
                 Synthese berechnen
               </button>
@@ -713,7 +713,7 @@ Zeitraum: Q${repQ} / ${repYear}
               <button
                 onClick={handleAppendTextModules}
                 disabled={!reportResult}
-                className={`px-4 text-xs font-bold rounded-lg border flex items-center gap-1.5 transition-all cursor-pointer font-mono ${
+                className={`px-4 text-xs font-bold rounded-lg border flex items-center gap-1.5 transition-ui cursor-pointer font-mono ${
                   !reportResult
                     ? 'border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed opacity-50'
                     : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
@@ -744,7 +744,7 @@ Zeitraum: Q${repQ} / ${repYear}
               {reportResult && (
                 <button
                   onClick={handleCopyClipboard}
-                  className={`px-3 py-1 text-[10px] font-mono rounded h-7 transition-all flex items-center gap-1 cursor-pointer font-bold ${
+                  className={`px-3 py-1 text-[10px] font-mono rounded h-7 transition-ui flex items-center gap-1 cursor-pointer font-bold ${
                     isCopied
                       ? 'bg-emerald-600/25 text-emerald-400 border border-emerald-500/35'
                       : 'bg-white/10 text-white hover:bg-white/20 border border-white/15'
@@ -809,7 +809,7 @@ Zeitraum: Q${repQ} / ${repYear}
                 return (
                   <div
                     key={quart.number}
-                    className="space-y-1.5 p-3 rounded-xl border border-slate-100 bg-slate-50/50 hover:bg-slate-50 transition-all"
+                    className="space-y-1.5 p-3 rounded-xl border border-slate-100 bg-slate-50/50 hover:bg-slate-50 transition-ui"
                   >
                     <div className="flex justify-between items-center text-xs">
                       <span className="font-bold text-slate-700 font-sans text-xs">{quart.label}</span>
@@ -821,21 +821,21 @@ Zeitraum: Q${repQ} / ${repYear}
                     <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden relative border border-slate-200/50">
                       <div
                         style={{ width: `${Math.min(100, (quart.val.actual / limitVal) * 100)}%` }}
-                        className="h-full bg-slate-900 absolute left-0 top-0 transition-all"
+                        className="h-full bg-slate-900 absolute left-0 top-0 transition-ui"
                       />
                       <div
                         style={{
                           width: `${Math.min(100, (quart.val.draft / limitVal) * 100)}%`,
                           left: `${Math.min(100, (quart.val.actual / limitVal) * 100)}%`,
                         }}
-                        className="h-full bg-slate-400/80 absolute top-0 transition-all"
+                        className="h-full bg-slate-400/80 absolute top-0 transition-ui"
                       />
                       <div
                         style={{
                           width: `${Math.min(100, (quart.val.simulated / limitVal) * 100)}%`,
                           left: `${Math.min(100, ((quart.val.actual + quart.val.draft) / limitVal) * 100)}%`,
                         }}
-                        className="h-full bg-emerald-500 absolute top-0 transition-all"
+                        className="h-full bg-emerald-500 absolute top-0 transition-ui"
                       />
                     </div>
 
@@ -956,7 +956,7 @@ Zeitraum: Q${repQ} / ${repYear}
 
               <button
                 type="submit"
-                className="w-full py-1.5 text-center text-xs bg-slate-900 hover:bg-slate-800 text-white font-bold rounded cursor-pointer transition-all"
+                className="w-full py-1.5 text-center text-xs bg-slate-900 hover:bg-slate-800 text-white font-bold rounded cursor-pointer transition-ui"
               >
                 + Simulation einpflegen
               </button>

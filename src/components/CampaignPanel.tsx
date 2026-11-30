@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CheckCircle2, Circle, Flag, Lock, MinusCircle, PartyPopper, Users } from 'lucide-react';
 import type { CampaignChapter, TeamGoal } from '../campaign';
+import { BarFill } from './motion';
 
 const STATUS_LABEL = { kommend: 'Kommend', laufend: 'Laufend', abgeschlossen: 'Abgeschlossen' } as const;
 
@@ -151,7 +152,7 @@ export function TeamGoalsPanel({ goals }: { goals: TeamGoal[] }) {
                 aria-valuemax={100}
                 aria-label={`${g.title}: ${g.current} von ${g.target}`}
               >
-                <div className={`h-full ${style.bar} transition-all duration-300`} style={{ width: `${g.progressPct}%` }} />
+                <BarFill pct={g.progressPct} className={style.bar} />
                 <div
                   className="absolute top-0 bottom-0 w-0.5 bg-zs-blau-schwarz/60"
                   style={{ left: `${g.expectedPct}%` }}

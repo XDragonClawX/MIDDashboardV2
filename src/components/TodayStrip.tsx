@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { AlertTriangle, ArrowRight, CheckCircle2, Clock } from 'lucide-react';
 
 export interface TodayItem {
@@ -43,11 +44,11 @@ export function TodayStrip({
         <span className="text-xs text-zinc-500 tabular-nums">{sorted.length} offen</span>
       </div>
       <ul className="grid grid-cols-1 lg:grid-cols-2 gap-2">
-        {visible.map((item) => {
+        {visible.map((item, idx) => {
           const high = item.severity === 'high';
           const Icon = high ? AlertTriangle : Clock;
           return (
-            <li key={item.id}>
+            <li key={item.id} className="stagger-in" style={{ '--i': idx } as CSSProperties}>
               <button
                 type="button"
                 onClick={() => onOpen(item.page, item.subTab)}
@@ -107,7 +108,7 @@ export function CockpitTabs({
           aria-selected={view === v}
           aria-controls="cockpit-panel"
           onClick={() => onChange(v)}
-          className={`min-h-[44px] px-4 text-sm font-bold border-b-2 -mb-px cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zs-blau-schwarz ${
+          className={`min-h-[44px] px-4 text-sm font-bold border-b-2 -mb-px cursor-pointer transition-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zs-blau-schwarz ${
             view === v
               ? 'border-zs-blau-schwarz text-zs-blau-schwarz'
               : 'border-transparent text-zinc-600 hover:text-zs-blau-schwarz'

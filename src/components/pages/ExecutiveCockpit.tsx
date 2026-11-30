@@ -57,6 +57,8 @@ import { computeWeeklyMissions, todayISO } from '../../missions';
 import ExecutiveAdvisorsPanel from '../ExecutiveAdvisorsPanel';
 import ResourceSankeyPipeline from '../ResourceSankeyPipeline';
 import ChronikScrubber from '../ChronikScrubber';
+import { AnimatedEuro, BarFill } from '../motion';
+import { prefersReducedMotion } from '../../hooks/useAnimatedNumber';
 import { BudgetFocus, BudgetTab } from './BudgetPage';
 import { AbrufStatusFilter, MittelabrufeSubTab } from './MittelabrufePage';
 import {
@@ -564,7 +566,8 @@ export default function ExecutiveCockpit({
               budgetFocus: 'bundesmittel',
             })
           }
-          className="text-left bg-white p-6 rounded-xl border border-zinc-200 hover:border-zs-blau-schwarz transition-all flex flex-col justify-between cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zs-blau-schwarz focus-visible:ring-offset-2"
+          style={{ '--i': 0 } as React.CSSProperties}
+          className="stagger-in press text-left bg-white p-6 rounded-xl border border-zinc-200 hover:border-zs-blau-schwarz transition-ui flex flex-col justify-between cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zs-blau-schwarz focus-visible:ring-offset-2"
         >
           <div>
             <div className="flex items-center justify-between">
@@ -576,8 +579,8 @@ export default function ExecutiveCockpit({
                 <ArrowRight className="w-3 h-3" />
               </span>
             </div>
-            <div className="text-3xl font-bold text-zs-blau-schwarz mt-3">
-              {formatEuro(bafaRest, 2)}
+            <div className="text-3xl font-bold text-zs-blau-schwarz mt-3 tabular-nums">
+              <AnimatedEuro value={bafaRest} />
             </div>
             <p className="text-xs text-zinc-500 mt-1 tabular-nums">
               Restbudget Bund aus {formatEuro(planSplit.bund90, 2)} ({bafaQuotePct.toFixed(1)} % abgerufen)
@@ -591,10 +594,7 @@ export default function ExecutiveCockpit({
             aria-valuemax={100}
             aria-valuenow={Math.round(Math.min(100, Math.max(0, bafaQuotePct)))}
           >
-            <div
-              className="bg-zs-blau-schwarz h-full transition-all duration-300"
-              style={{ width: `${bafaQuotePct}%` }}
-            />
+            <BarFill pct={bafaQuotePct} className="bg-zs-blau-schwarz" />
           </div>
         </button>
 
@@ -606,7 +606,8 @@ export default function ExecutiveCockpit({
               budgetFocus: 'eigenanteil',
             })
           }
-          className="text-left bg-white p-6 rounded-xl border border-zinc-200 hover:border-[#BA8B68] transition-all flex flex-col justify-between cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zs-blau-schwarz focus-visible:ring-offset-2"
+          style={{ '--i': 1 } as React.CSSProperties}
+          className="stagger-in press text-left bg-white p-6 rounded-xl border border-zinc-200 hover:border-[#BA8B68] transition-ui flex flex-col justify-between cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zs-blau-schwarz focus-visible:ring-offset-2"
         >
           <div>
             <div className="flex items-center justify-between">
@@ -618,8 +619,8 @@ export default function ExecutiveCockpit({
                 <ArrowRight className="w-3 h-3" />
               </span>
             </div>
-            <div className="text-3xl font-bold text-zs-blau-schwarz mt-3">
-              {formatEuro(istSplit.eigen10, 2)}
+            <div className="text-3xl font-bold text-zs-blau-schwarz mt-3 tabular-nums">
+              <AnimatedEuro value={istSplit.eigen10} />
             </div>
             <p className="text-xs text-zinc-500 mt-1 tabular-nums">
               Erbrachter Eigenanteil von {formatEuro(planSplit.eigen10, 2)} Plan-Soll ({eigenQuotePct.toFixed(1)} %)
@@ -633,10 +634,7 @@ export default function ExecutiveCockpit({
             aria-valuemax={100}
             aria-valuenow={Math.round(Math.min(100, Math.max(0, eigenQuotePct)))}
           >
-            <div
-              className="bg-[#BA8B68] h-full transition-all duration-300"
-              style={{ width: `${eigenQuotePct}%` }}
-            />
+            <BarFill pct={eigenQuotePct} className="bg-[#BA8B68]" />
           </div>
         </button>
 
@@ -648,7 +646,8 @@ export default function ExecutiveCockpit({
               mittelabrufeStatusFilter: 'open',
             })
           }
-          className="text-left bg-white p-6 rounded-xl border border-zinc-200 hover:border-[#58B49D] transition-all flex flex-col justify-between cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zs-blau-schwarz focus-visible:ring-offset-2"
+          style={{ '--i': 2 } as React.CSSProperties}
+          className="stagger-in press text-left bg-white p-6 rounded-xl border border-zinc-200 hover:border-[#58B49D] transition-ui flex flex-col justify-between cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zs-blau-schwarz focus-visible:ring-offset-2"
         >
           <div>
             <div className="flex items-center justify-between">
@@ -660,8 +659,8 @@ export default function ExecutiveCockpit({
                 <ArrowRight className="w-3 h-3" />
               </span>
             </div>
-            <div className="text-3xl font-bold text-zs-blau-schwarz mt-3">
-              {formatEuro(offeneForderungen, 2)}
+            <div className="text-3xl font-bold text-zs-blau-schwarz mt-3 tabular-nums">
+              <AnimatedEuro value={offeneForderungen} />
             </div>
             <p className="text-xs text-zinc-500 mt-1 tabular-nums">
               {latestZa
@@ -678,7 +677,13 @@ export default function ExecutiveCockpit({
 
       <CockpitTabs view={view} views={views} onChange={changeView} />
 
-      <div id="cockpit-panel" role="tabpanel" aria-labelledby={`cockpit-tab-${view}`} className="space-y-6">
+      <div
+        key={view}
+        id="cockpit-panel"
+        role="tabpanel"
+        aria-labelledby={`cockpit-tab-${view}`}
+        className="space-y-6 animate-page-in"
+      >
         {view === 'ueberblick' && (
           <>
       {/* Berater-Stab (Simulation Mode) ODER schlichte Compliance-Warnleisten (Gremien-Stealth-Modus) */}
@@ -968,8 +973,25 @@ export default function ExecutiveCockpit({
                   }}
                 />
                 <Legend iconType="plainline" wrapperStyle={{ fontSize: 11, paddingTop: 6 }} />
-                <Bar dataKey="Plan" fill="#8b95a5" radius={[4, 4, 0, 0]} maxBarSize={22} />
-                <Bar dataKey="Ist" fill="#041422" radius={[4, 4, 0, 0]} maxBarSize={22} />
+                <Bar
+                  dataKey="Plan"
+                  fill="#8b95a5"
+                  radius={[4, 4, 0, 0]}
+                  maxBarSize={22}
+                  isAnimationActive={!prefersReducedMotion()}
+                  animationDuration={500}
+                  animationEasing="ease-out"
+                />
+                <Bar
+                  dataKey="Ist"
+                  fill="#041422"
+                  radius={[4, 4, 0, 0]}
+                  maxBarSize={22}
+                  isAnimationActive={!prefersReducedMotion()}
+                  animationDuration={500}
+                  animationBegin={120}
+                  animationEasing="ease-out"
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>

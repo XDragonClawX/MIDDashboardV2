@@ -529,7 +529,7 @@ export default function MittelabrufePage({
 
             <div className={`w-full h-1.5 rounded-full overflow-hidden ${gamificationEnabled ? 'bg-white/10' : 'bg-zinc-100'}`}>
               <div
-                className={`h-full transition-all duration-500 ${
+                className={`h-full transition-ui duration-500 ${
                   bossEvent.trophyUnlocked
                     ? 'bg-emerald-500'
                     : gamificationEnabled
@@ -595,7 +595,7 @@ export default function MittelabrufePage({
                     <div
                       key={z.id}
                       onClick={() => setSelectedZaId(z.id)}
-                      className={`p-3 rounded-xl border transition-all cursor-pointer ${
+                      className={`p-3 rounded-xl border transition-ui cursor-pointer ${
                         isSel
                           ? 'border-zs-blau-schwarz bg-[#041422]/[0.03]'
                           : 'border-zinc-200 hover:border-zinc-300 bg-white'

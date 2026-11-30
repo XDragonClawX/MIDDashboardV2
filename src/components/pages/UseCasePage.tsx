@@ -520,7 +520,7 @@ export default function UseCasePage({
             <button
               type="button"
               onClick={handleExportBatchMarkdown}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-mono font-bold rounded-full border border-zinc-300 bg-white text-zs-blau-schwarz hover:bg-zinc-100 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-mono font-bold rounded-full border border-zinc-300 bg-white text-zs-blau-schwarz hover:bg-zinc-100 transition-ui cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Steckbrief-Export (.md)</span>
@@ -528,7 +528,7 @@ export default function UseCasePage({
           )}
           <button
             onClick={handleOpenAddModal}
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold rounded-full bg-zs-signal-gelb text-zs-blau-schwarz hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition-all shadow-sm cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold rounded-full bg-zs-signal-gelb text-zs-blau-schwarz hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition-ui shadow-sm cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Neuen Use-Case anlegen</span>
@@ -595,7 +595,7 @@ export default function UseCasePage({
               <button
                 key={tab.id}
                 onClick={() => setSelectedBatch(tab.id)}
-                className={`flex-1 min-w-[170px] flex items-center justify-between px-4 py-3 rounded-xl transition-all cursor-pointer text-left border ${
+                className={`flex-1 min-w-[170px] flex items-center justify-between px-4 py-3 rounded-xl transition-ui cursor-pointer text-left border ${
                   isSelected
                     ? `${tab.activeBg} border-zs-blau-schwarz shadow-md`
                     : 'bg-zinc-50/70 hover:bg-zinc-100/90 border-transparent text-zinc-650'
@@ -644,7 +644,7 @@ export default function UseCasePage({
                     setBatch2SyncToast('Batch 2 Vorbereitungsliste erfolgreich mit allen 7 Industrie- & Startup-Partnern synchronisiert!');
                     setTimeout(() => setBatch2SyncToast(null), 4000);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-amber-100/70 border border-amber-300 text-amber-950 font-mono text-[11px] font-semibold transition-all shadow-2xs cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-amber-100/70 border border-amber-300 text-amber-950 font-mono text-[11px] font-semibold transition-ui shadow-2xs cursor-pointer"
                   title="Batch 2 Vorbereitungsprojekte mit Seed synchronisieren"
                 >
                   <span>Standard-Batch-2 neu laden</span>
@@ -708,7 +708,7 @@ export default function UseCasePage({
                 setFilterBranche('');
                 setFilterStatus('');
               }}
-              className="text-xs font-mono text-zinc-400 hover:text-zs-blau-schwarz transition-all cursor-pointer underline"
+              className="text-xs font-mono text-zinc-400 hover:text-zs-blau-schwarz transition-ui cursor-pointer underline"
             >
               Filter zurücksetzen
             </button>
@@ -756,7 +756,7 @@ export default function UseCasePage({
                   setDrawerMode('operativ');
                   setSelectedUcId(u.id);
                 }}
-                className="bg-white rounded-2xl border border-zinc-200/80 shadow-xs hover:shadow-lg hover:border-zs-blau-schwarz transition-all cursor-pointer flex flex-col justify-between overflow-hidden group"
+                className="bg-white rounded-2xl border border-zinc-200/80 shadow-xs hover:shadow-lg hover:border-zs-blau-schwarz transition-ui cursor-pointer flex flex-col justify-between overflow-hidden group"
               >
                 <div className="p-5">
                   {/* Top Header: Clean metadata & Controls */}
@@ -800,14 +800,14 @@ export default function UseCasePage({
                         <>
                           <button
                             onClick={(e) => handleEditClick(u, e)}
-                            className="p-1 px-1.5 rounded border border-zinc-200 text-zinc-400 hover:bg-zs-blau-schwarz hover:text-white transition-all text-xs cursor-pointer"
+                            className="p-1 px-1.5 rounded border border-zinc-200 text-zinc-400 hover:bg-zs-blau-schwarz hover:text-white transition-ui text-xs cursor-pointer"
                             title="Bearbeiten"
                           >
                             ✏️
                           </button>
                           <button
                             onClick={(e) => handleDeleteClick(u.id, e)}
-                            className="p-1 px-1.5 rounded border border-red-100 text-red-400 hover:bg-red-500 hover:text-white transition-all text-xs cursor-pointer"
+                            className="p-1 px-1.5 rounded border border-red-100 text-red-400 hover:bg-red-500 hover:text-white transition-ui text-xs cursor-pointer"
                             title="Löschen"
                           >
                             ✕
@@ -880,7 +880,7 @@ export default function UseCasePage({
                     {totalTodos > 0 && (
                       <div className="w-full bg-zinc-100 h-1 rounded-full overflow-hidden mb-2.5">
                         <div
-                          className="h-full bg-zs-textil-gruen rounded-full transition-all"
+                          className="h-full bg-zs-textil-gruen rounded-full transition-ui"
                           style={{ width: `${(doneCount / totalTodos) * 100}%` }}
                         />
                       </div>
@@ -897,7 +897,7 @@ export default function UseCasePage({
                           <div
                             key={todo.id}
                             onClick={() => handleToggleTodo(u.id, todo.id)}
-                            className={`flex items-start gap-2 p-1.5 rounded-lg text-[11px] transition-all cursor-pointer group/item ${
+                            className={`flex items-start gap-2 p-1.5 rounded-lg text-[11px] transition-ui cursor-pointer group/item ${
                               todo.completed
                                 ? 'bg-zinc-50/60 text-zinc-400'
                                 : 'bg-zinc-50 hover:bg-zinc-100/80 text-zinc-750'
@@ -984,7 +984,7 @@ export default function UseCasePage({
                     >
                       Steckbrief
                     </button>
-                    <span className="text-[11px] font-mono text-zinc-400 group-hover:text-zs-blau-schwarz group-hover:translate-x-0.5 transition-all flex items-center gap-1 font-semibold">
+                    <span className="text-[11px] font-mono text-zinc-400 group-hover:text-zs-blau-schwarz group-hover:translate-x-0.5 transition-ui flex items-center gap-1 font-semibold">
                       Details &rarr;
                     </span>
                   </div>
@@ -1042,7 +1042,7 @@ export default function UseCasePage({
                 <button
                   type="button"
                   onClick={() => setDrawerMode('operativ')}
-                  className={`px-3 py-1.5 rounded-md text-[11px] font-mono font-bold transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-md text-[11px] font-mono font-bold transition-ui cursor-pointer ${
                     drawerMode === 'operativ' ? 'bg-zs-blau-schwarz text-zs-signal-gelb' : 'text-zinc-600 hover:text-zs-blau-schwarz'
                   }`}
                 >
@@ -1051,7 +1051,7 @@ export default function UseCasePage({
                 <button
                   type="button"
                   onClick={() => setDrawerMode('steckbrief')}
-                  className={`px-3 py-1.5 rounded-md text-[11px] font-mono font-bold transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-md text-[11px] font-mono font-bold transition-ui cursor-pointer ${
                     drawerMode === 'steckbrief' ? 'bg-zs-blau-schwarz text-zs-signal-gelb' : 'text-zinc-600 hover:text-zs-blau-schwarz'
                   }`}
                 >
@@ -1224,7 +1224,7 @@ export default function UseCasePage({
                     activeUc.todos.map((todo) => (
                       <div
                         key={todo.id}
-                        className={`flex items-center justify-between p-2.5 rounded-xl border text-xs transition-all ${
+                        className={`flex items-center justify-between p-2.5 rounded-xl border text-xs transition-ui ${
                           todo.completed
                             ? 'bg-zinc-50 border-zinc-200/60 text-zinc-400'
                             : 'bg-white border-zinc-200 hover:border-zs-blau-schwarz text-zinc-800'
@@ -1322,7 +1322,7 @@ export default function UseCasePage({
                       href={activeUc.sharepointUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 font-mono text-[10.5px] font-semibold text-zinc-700 bg-zinc-50 hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb border border-zinc-200 rounded-full transition-all"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 font-mono text-[10.5px] font-semibold text-zinc-700 bg-zinc-50 hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb border border-zinc-200 rounded-full transition-ui"
                     >
                       📂 SharePoint-Ordner öffnen
                     </a>
@@ -1334,7 +1334,7 @@ export default function UseCasePage({
                       href={activeUc.websiteUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 font-mono text-[10.5px] font-semibold text-[#2a7060] bg-[#58B49D]/10 hover:bg-zs-textil-gruen hover:text-white border border-[#58B49D]/20 rounded-full transition-all"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 font-mono text-[10.5px] font-semibold text-[#2a7060] bg-[#58B49D]/10 hover:bg-zs-textil-gruen hover:text-white border border-[#58B49D]/20 rounded-full transition-ui"
                     >
                       🌐 zukunftsstoff.de Pilotsteckbrief
                     </a>
@@ -1395,7 +1395,7 @@ export default function UseCasePage({
                     </select>
                     <button
                       onClick={handleAddInvoiceAssociation}
-                      className="px-3.5 py-1.5 rounded-full bg-zs-blau-schwarz text-zs-signal-gelb text-xs font-bold transition-all hover:opacity-90 cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-full bg-zs-blau-schwarz text-zs-signal-gelb text-xs font-bold transition-ui hover:opacity-90 cursor-pointer"
                     >
                       Verknüpfen
                     </button>
@@ -1416,7 +1416,7 @@ export default function UseCasePage({
                         key={type}
                         type="button"
                         onClick={() => setNewNoteType(type)}
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold cursor-pointer transition-all border ${
+                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold cursor-pointer transition-ui border ${
                           newNoteType === type
                             ? 'bg-zs-blau-schwarz border-zs-blau-schwarz text-zs-signal-gelb'
                             : 'bg-white border-zinc-200 text-zinc-500 hover:border-zinc-300'
@@ -1501,7 +1501,7 @@ export default function UseCasePage({
       {/* ── MODAL: CREATE / EDIT USE CASES ── */}
       {showFormModal && (
         <div className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-xl w-full overflow-hidden animate-fade-in animate-scale-up">
+          <div className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-xl w-full overflow-hidden animate-pop-in">
             <div className="p-5 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/50">
               <div>
                 <h3 className="font-display font-bold text-lg text-zs-blau-schwarz">

@@ -510,7 +510,7 @@ export default function ResourceSankeyPipeline({
                 key={id}
                 type="button"
                 onClick={() => setSelectedStage(id)}
-                className={`text-left rounded-xl border p-3.5 flex flex-col justify-between transition-all cursor-pointer ${
+                className={`text-left rounded-xl border p-3.5 flex flex-col justify-between transition-ui cursor-pointer ${
                   isSelected
                     ? `${accentBorder} bg-zinc-50`
                     : 'border-zinc-200 bg-white hover:border-zinc-300'
