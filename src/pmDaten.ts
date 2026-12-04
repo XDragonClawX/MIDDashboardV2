@@ -42,6 +42,10 @@ export interface PmDaten {
   antragBegruendungen: string[];
   antragFreitext: string;
   pruefer: string;
+  /** frei ergänzbare Kategorien der Aufgabenliste */
+  aufgabenKategorien: string[];
+  /** Tagesziel erledigter Aufgaben (Spielelement) */
+  aufgabenTagesziel: number;
 }
 
 export const LEERE_PM: PmDaten = {
@@ -53,6 +57,8 @@ export const LEERE_PM: PmDaten = {
   antragBegruendungen: ['personalaufbau', 'vergabe'],
   antragFreitext: '',
   pruefer: '',
+  aufgabenKategorien: ['Öffentlichkeitsarbeit', 'Gremien', 'Verwaltung'],
+  aufgabenTagesziel: 3,
 };
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -112,6 +118,10 @@ export function sanitizePm(raw: unknown): PmDaten {
       : LEERE_PM.antragBegruendungen,
     antragFreitext: str(r.antragFreitext, 5000),
     pruefer: str(r.pruefer, 120),
+    aufgabenKategorien: Array.isArray(r.aufgabenKategorien)
+      ? [...new Set((r.aufgabenKategorien as unknown[]).filter((x): x is string => typeof x === 'string').map((x) => x.trim().slice(0, 60)).filter(Boolean))]
+      : [...LEERE_PM.aufgabenKategorien],
+    aufgabenTagesziel: num(r.aufgabenTagesziel) >= 1 && num(r.aufgabenTagesziel) <= 20 ? Math.round(num(r.aufgabenTagesziel)) : LEERE_PM.aufgabenTagesziel,
   };
 }
 

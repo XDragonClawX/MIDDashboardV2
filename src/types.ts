@@ -183,8 +183,18 @@ export interface UseCase {
   statusNextSteps?: string;
   standortMehrwert?: string;
   todos?: UseCaseTodo[];
+  /** To-dos wurden in die zentrale Aufgabenliste überführt */
+  todosMigriert?: boolean;
   createdAt?: string;
   updatedAt?: string;
+}
+
+/** Wozu eine Aufgabe gehört; eine Aufgabe kann mehrere Bezüge haben. */
+export type BezugTyp = 'usecase' | 'vergabe' | 'za' | 'rechnung' | 'personal' | 'partner' | 'oekoprofit' | 'meilenstein';
+
+export interface TaskBezug {
+  typ: BezugTyp;
+  id: number;
 }
 
 export interface Task {
@@ -194,6 +204,16 @@ export interface Task {
   dueDate: string | null;
   status: 'offen' | 'in_bearbeitung' | 'erledigt';
   priority: 'niedrig' | 'mittel' | 'hoch';
+  /** alle Bezüge (führend); useCaseId/vergabeId/rechnungId werden daraus gespiegelt */
+  bezuege?: TaskBezug[];
+  /** frei definierbare Kategorien, z. B. Öffentlichkeitsarbeit, Gremien */
+  kategorien?: string[];
+  /** Herkunft bei automatisch übernommenen Aufgaben, z. B. uc-todo:3:t1 */
+  quelle?: string;
+  /** Tag, an dem die Aufgabe erledigt wurde (YYYY-MM-DD); entfällt beim Wiederöffnen */
+  erledigtAm?: string;
+  /** Tag, an dem die Aufgabe aus dem Eingang zugeordnet wurde */
+  zugeordnetAm?: string;
   useCaseId?: number | null;
   vergabeId?: number | null;
   rechnungId?: number | null;

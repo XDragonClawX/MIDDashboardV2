@@ -100,6 +100,8 @@ export function empfehlungenAlsAufgaben(c: OekoprofitCheckup, heuteISO: string):
       dueDate: addDaysISO(heuteISO, 30 * (i + 1)),
       status: 'offen' as const,
       priority: i === 0 ? ('hoch' as const) : ('mittel' as const),
+      bezuege: [{ typ: 'oekoprofit' as const, id: c.id }, ...(c.useCaseId ? [{ typ: 'usecase' as const, id: c.useCaseId }] : [])],
+      useCaseId: c.useCaseId ?? null,
     }));
 }
 

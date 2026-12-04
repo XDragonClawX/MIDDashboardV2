@@ -121,6 +121,8 @@ import VergabePage from './components/pages/VergabePage';
 import UseCasePage from './components/pages/UseCasePage';
 import PartnerPage from './components/pages/PartnerPage';
 import AufgabenPage from './components/pages/AufgabenPage';
+import { stempleAlle, spielstand, aufgabenAbzeichen } from './aufgabenSpiel';
+import { migriereUcTodos, todosAusTasks, todoDiff, normalisiereTask, mitBezuegen, bezuegeVon, istEingang } from './aufgaben';
 import ExcelImportPage from './components/pages/ExcelImportPage';
 import ReportingPage from './components/pages/ReportingPage';
 import AuditLogPage from './components/pages/AuditLogPage';
@@ -306,6 +308,9 @@ export default function App() {
   const [tasks, setTasks] = useState<Task[]>(() =>
     sanitizeAndDeduplicate(injected?.tasks || loadFromStorage('midpct_tasks', INITIAL_TASKS), INITIAL_TASKS)
   );
+  /** Änderungen aus der Bedienung: setzt dabei die neutralen Zeitstempel erledigtAm / zugeordnetAm. */
+  const setTasksGestempelt = (fn: (prev: Task[]) => Task[]) =>
+    setTasks((prev) => stempleAlle(prev, fn(prev), heuteLokalISO()));
 
   const [mitarbeiterList, setMitarbeiterList] = useState<string[]>(() =>
     injected?.mitarbeiterList ||
@@ -368,7 +373,7 @@ export default function App() {
           ...matchedSeed,
           ...uc,
           startupPartner: uc.startupPartner || matchedSeed.startupPartner || uc.loesung || matchedSeed.loesung,
-          todos: uc.todos && uc.todos.length > 0 ? uc.todos : matchedSeed.todos,
+          todos: uc.todosMigriert ? [] : uc.todos && uc.todos.length > 0 ? uc.todos : matchedSeed.todos,
           projektbeschreibung: uc.projektbeschreibung || matchedSeed.projektbeschreibung,
         };
       }
@@ -380,6 +385,20 @@ export default function App() {
   const [deletedUcs, setDeletedUcs] = useState<string[]>(() =>
     injected?.deletedUcs || loadFromStorage('midpct_deleted_usecases', [])
   );
+
+  // Use-Case-To-dos leben seit dem Umbau in der zentralen Aufgabenliste:
+  // noch nicht überführte To-dos (Altdaten, Seeds, Snapshots) einmalig übernehmen.
+  useEffect(() => {
+    if (!usecases.some((u) => !u.todosMigriert || (u.todos && u.todos.length > 0))) return;
+    const r = migriereUcTodos(usecases, tasks, new Date().toISOString().slice(0, 10));
+    setUsecases(r.usecases);
+    if (r.anzahl > 0) setTasks(r.tasks);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [usecases]);
+
+  /** Use Cases mit ihren Aufgaben als To-do-Liste, für alle bestehenden Ansichten. */
+  const usecasesView = useMemo(() => usecases.map((u) => ({ ...u, todos: todosAusTasks(tasks, u.id) })), [usecases, tasks]);
+  const eingangAnzahl = useMemo(() => tasks.filter(istEingang).length, [tasks]);
 
   // Navigation & filter states
   const [activePage, setActivePage] = useState<string>('cockpit');
@@ -491,9 +510,14 @@ export default function App() {
     [rechnungen, zas, backupTick]
   );
 
+  const aufgabenSpielstand = useMemo(
+    () => spielstand(tasks, heuteLokalISO(), pmDaten.aufgabenTagesziel),
+    [tasks, pmDaten.aufgabenTagesziel]
+  );
+
   const projectAchievements = useMemo(
-    () =>
-      evaluateProjectAchievements({
+    () => [
+      ...evaluateProjectAchievements({
         personal,
         rechnungen,
         zas,
@@ -504,8 +528,10 @@ export default function App() {
         streaks: complianceStreaks,
         auditChain: { valid: auditVerify.valid, checkedCount: auditVerify.checkedCount },
       }),
+      ...aufgabenAbzeichen(aufgabenSpielstand),
+    ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [personal, rechnungen, zas, vergaben, usecases, oekoprofitCheckups, settings, complianceStreaks, auditVerify, backupTick]
+    [personal, rechnungen, zas, vergaben, usecases, oekoprofitCheckups, settings, complianceStreaks, auditVerify, backupTick, aufgabenSpielstand]
   );
 
   const displayAchievements = useMemo(
@@ -1427,7 +1453,41 @@ export default function App() {
     });
   };
 
-  const handleUpdateUseCase = (id: number, uc: Partial<any>) => {
+  const handleUpdateUseCase = (id: number, ucPatch: Partial<any>) => {
+    const { todos: neueTodos, ...uc } = ucPatch || {};
+    if (Array.isArray(neueTodos)) {
+      const d = todoDiff(todosAusTasks(tasks, id), neueTodos);
+      const heute = new Date().toISOString().slice(0, 10);
+      setTasksGestempelt((prev) => {
+        // Entfernen im Use Case löst nur diesen Bezug; gelöscht wird nur, was sonst nirgends hängt.
+        let next = prev
+          .flatMap((t) => {
+            if (!d.entfernt.includes(t.id)) return [t];
+            const rest = bezuegeVon(t).filter((b) => !(b.typ === 'usecase' && b.id === id));
+            return rest.length || (t.kategorien || []).length ? [mitBezuegen(t, rest)] : [];
+          })
+          .map((t) => {
+            const g = d.geaendert.find((x) => x.id === t.id);
+            return g ? { ...t, ...g.patch, updatedAt: heute } : t;
+          });
+        let nextId = next.length ? Math.max(...next.map((t) => t.id)) + 1 : 1;
+        d.neu.forEach((td) => {
+          next = [
+            ...next,
+            mitBezuegen(
+              { id: nextId++, title: td.text, description: '', dueDate: td.dueDate || null, status: td.completed ? 'erledigt' : 'offen', priority: 'mittel', kategorien: [], createdAt: heute } as Task,
+              [{ typ: 'usecase', id }]
+            ),
+          ];
+        });
+        return next;
+      });
+      const ucTitel = usecases.find((u) => u.id === id)?.titel;
+      if (d.neu.length) writeLog('TASKS', 'CREATE', `${d.neu.length} Aufgabe(n) zu Use Case "${ucTitel}" angelegt.`);
+      if (d.entfernt.length) writeLog('TASKS', 'DELETE', `${d.entfernt.length} Aufgabe(n) von Use Case "${ucTitel}" gelöscht.`);
+      if (d.geaendert.length) writeLog('TASKS', 'UPDATE', `${d.geaendert.length} Aufgabe(n) von Use Case "${ucTitel}" aktualisiert.`);
+      if (Object.keys(uc).length === 0) return;
+    }
     setUsecases((prev) =>
       prev.map((u) => {
         if (u.id === id) {
@@ -1451,6 +1511,12 @@ export default function App() {
         return prev;
       });
       setUsecases((prev) => prev.filter((u) => u.id !== id));
+      setTasks((prev) =>
+        prev.map((t) => {
+          const b = bezuegeVon(t);
+          return b.some((x) => x.typ === 'usecase' && x.id === id) ? mitBezuegen(t, b.filter((x) => !(x.typ === 'usecase' && x.id === id))) : t;
+        })
+      );
       writeLog('USECASES', 'DELETE', `Pilotusecase "${matched.titel}" gelöscht.`);
     }
   };
@@ -1519,29 +1585,42 @@ export default function App() {
 
   // Tasks Handlers
   const handleAddTask = (task: Omit<Task, 'id' | 'createdAt'>) => {
-    setTasks((prev) => {
+    setTasksGestempelt((prev) => {
       const nextId = prev.length > 0 ? Math.max(...prev.map((x) => x.id)) + 1 : 1;
-      const item: Task = {
+      const item: Task = normalisiereTask({
         ...task,
         id: nextId,
         createdAt: new Date().toISOString().slice(0, 10),
-      };
+      } as Task);
       writeLog('TASKS', 'CREATE', `Neue Aufgabe "${item.title}" angelegt. Fällig: ${item.dueDate || 'Keine Frist'}`);
       return [...prev, item];
     });
   };
 
   const handleUpdateTask = (id: number, updated: Partial<Task>) => {
-    setTasks((prev) =>
+    setTasksGestempelt((prev) =>
       prev.map((t) => {
         if (t.id === id) {
-          const item = { ...t, ...updated, updatedAt: new Date().toISOString().slice(0, 10) };
+          // Wer Bezüge mitschickt, ersetzt sie; sonst gelten geänderte Einzelfelder als neuer erster Bezug.
+          const basis = updated.bezuege ? { ...t, useCaseId: null, vergabeId: null, rechnungId: null } : { ...t, bezuege: t.bezuege?.filter(
+                  (b) =>
+                    !(b.typ === 'usecase' && 'useCaseId' in updated && updated.useCaseId !== t.useCaseId) &&
+                    !(b.typ === 'vergabe' && 'vergabeId' in updated && updated.vergabeId !== t.vergabeId) &&
+                    !(b.typ === 'rechnung' && 'rechnungId' in updated && updated.rechnungId !== t.rechnungId)
+                ) };
+          const item = normalisiereTask({ ...basis, ...updated, updatedAt: new Date().toISOString().slice(0, 10) } as Task);
           writeLog('TASKS', 'UPDATE', `Aufgabe "${item.title}" aktualisiert (Status: ${item.status}).`);
           return item;
         }
         return t;
       })
     );
+  };
+
+  /** Sammeländerung (Mehrfachauswahl, Kategorien umbenennen/entfernen) in einem Schritt. */
+  const handleSetTasks = (fn: (prev: Task[]) => Task[], logText: string) => {
+    setTasksGestempelt((prev) => fn(prev).map(normalisiereTask));
+    writeLog('TASKS', 'UPDATE', logText);
   };
 
   const handleDeleteTask = (id: number) => {
@@ -2031,8 +2110,8 @@ export default function App() {
                   { key: 'wirkung', label: 'Wirkung & Transformation', icon: Sprout },
                   { key: 'partner', label: 'Partner Datenbank', icon: Database },
                   { key: 'netzwerk', label: 'Startups & Netzwerk', icon: Rocket },
-                  { key: 'aufgaben', label: 'Aufgaben & To-Dos', icon: CheckSquare },
-                ].map((item) => {
+                  { key: 'aufgaben', label: 'Aufgaben & To-Dos', icon: CheckSquare, badge: eingangAnzahl },
+                ].map((item: { key: string; label: string; icon: typeof TrendingUp; badge?: number }) => {
                   const Icon = item.icon;
                   const isSelected = activePage === item.key;
                   return (
@@ -2047,7 +2126,16 @@ export default function App() {
                       }`}
                     >
                       <Icon className="w-4 h-4 shrink-0" />
-                      <span className="text-left">{item.label}</span>
+                      <span className="text-left flex-1">{item.label}</span>
+                      {!!item.badge && (
+                        <span
+                          className="min-w-5 h-5 px-1.5 rounded-full bg-white/15 text-white text-[11px] font-semibold tabular-nums flex items-center justify-center"
+                          aria-label={`${item.badge} Aufgaben im Eingang`}
+                          title="Aufgaben im Eingang, noch nicht zugeordnet"
+                        >
+                          {item.badge}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -2447,7 +2535,7 @@ export default function App() {
                 rechnungen={rechnungen}
                 mittelabrufe={mittelabrufe}
                 zas={zas}
-                usecases={usecases}
+                usecases={usecasesView}
                 vergaben={vergaben}
                 oekoprofitCheckups={oekoprofitCheckups}
                 mitarbeiterStamm={mitarbeiterStamm}
@@ -2505,7 +2593,7 @@ export default function App() {
               <RechnungsPage
                 rechnungen={rechnungen}
                 vergaben={vergaben}
-                usecases={usecases}
+                usecases={usecasesView}
                 settings={settings}
                 activeYear={activeYear}
                 activeYearLabel={activeYearLabel}
@@ -2541,6 +2629,10 @@ export default function App() {
                 onBackToCockpit={() => setActivePage('cockpit')}
                 onQuickBackupSnapshot={handleQuickBackupSnapshot}
                 onNavigateToRechnungen={() => navigateDirectFromMenu('rechnungen')}
+                tasks={tasks}
+                onAddTask={handleAddTask}
+                onUpdateTask={handleUpdateTask}
+                onOpenAufgaben={() => navigateDirectFromMenu('aufgaben')}
               />
             )}
             {activePage === 'liqui' && (
@@ -2557,7 +2649,7 @@ export default function App() {
             {activePage === 'vergaben' && (
               <VergabePage
                 vergaben={vergaben}
-                usecases={usecases}
+                usecases={usecasesView}
                 oekoprofitCheckups={oekoprofitCheckups}
                 settings={settings}
                 activeYear={activeYear}
@@ -2576,7 +2668,7 @@ export default function App() {
             )}
             {activePage === 'usecase' && (
               <UseCasePage
-                usecases={usecases}
+                usecases={usecasesView}
                 deletedUcs={deletedUcs}
                 rechnungen={rechnungen}
                 activeYear={activeYear}
@@ -2604,7 +2696,7 @@ export default function App() {
                 partners={partners}
                 matches={matches}
                 oekoprofitCheckups={oekoprofitCheckups}
-                usecases={usecases}
+                usecases={usecasesView}
                 onAddPartner={handleAddPartner}
                 onUpdatePartner={handleUpdatePartner}
                 onDeletePartner={handleDeletePartner}
@@ -2615,7 +2707,7 @@ export default function App() {
             )}
             {activePage === 'wirkung' && (
               <WirkungPage
-                usecases={usecases}
+                usecases={usecasesView}
                 partners={partners}
                 vergaben={vergaben}
                 oekoprofitCheckups={oekoprofitCheckups}
@@ -2644,7 +2736,7 @@ export default function App() {
                 personal={personal}
                 rechnungen={rechnungen}
                 mitarbeiterStamm={mitarbeiterStamm}
-                usecases={usecases}
+                usecases={usecasesView}
                 vergaben={vergaben}
                 oekoprofitCheckups={oekoprofitCheckups}
                 zas={zas}
@@ -2660,12 +2752,15 @@ export default function App() {
             {activePage === 'netzwerk' && (
               <NetzwerkPage
                 partners={partners}
-                usecases={usecases}
+                usecases={usecasesView}
                 matches={matches}
                 oekoprofitCheckups={oekoprofitCheckups}
                 onAddOekoprofit={handleAddOekoprofit}
                 onUpdateOekoprofit={handleUpdateOekoprofit}
                 onAddTask={handleAddTask}
+                tasks={tasks}
+                onUpdateTask={handleUpdateTask}
+                onOpenAufgaben={() => navigateDirectFromMenu('aufgaben')}
                 onToggleMatch={(i, pr, t) => handleToggleMatch(i, pr, t as PartnerMatch['type'])}
                 pm={pmDaten}
                 onPmChange={updatePm}
@@ -2680,9 +2775,18 @@ export default function App() {
             {activePage === 'aufgaben' && (
               <AufgabenPage
                 tasks={tasks}
-                usecases={usecases}
+                usecases={usecasesView}
                 vergaben={vergaben}
                 rechnungen={rechnungen}
+                zas={zas}
+                partners={partners}
+                oekoprofitCheckups={oekoprofitCheckups}
+                mitarbeiterStamm={mitarbeiterStamm}
+                pmDaten={pmDaten}
+                onUpdatePm={updatePm}
+                onSetTasks={handleSetTasks}
+                spielstand={gamificationEnabled ? aufgabenSpielstand : null}
+                onNavigate={(page) => navigateDirectFromMenu(page)}
                 onAddTask={handleAddTask}
                 onUpdateTask={handleUpdateTask}
                 onDeleteTask={handleDeleteTask}

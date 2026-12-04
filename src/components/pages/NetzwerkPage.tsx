@@ -11,6 +11,7 @@ import {
 } from '../../netzwerk';
 import { Kontakt, KONTAKT_ARTEN, KontaktArt, naechsteId, PmDaten } from '../../pmDaten';
 import { datumDE } from '../../dokument';
+import AufgabenKasten from '../ui/AufgabenKasten';
 import { btnPrimaer, btnSekundaer, eingabe, Kachel, Karte, Leer, PageHeader, Pill, Tabs } from '../ui/PmUi';
 
 type Tab = 'pipeline' | 'matching' | 'kontakte';
@@ -23,6 +24,9 @@ interface Props {
   onAddOekoprofit: (item: Omit<OekoprofitCheckup, 'id'>) => void;
   onUpdateOekoprofit: (id: number, patch: Partial<OekoprofitCheckup>) => void;
   onAddTask: (task: Omit<Task, 'id' | 'createdAt'>) => void;
+  tasks: Task[];
+  onUpdateTask: (id: number, patch: Partial<Task>) => void;
+  onOpenAufgaben?: () => void;
   onToggleMatch: (industryId: number, providerId: number, type: string) => void;
   pm: PmDaten;
   onPmChange: (patch: Partial<PmDaten>) => void;
@@ -500,6 +504,17 @@ function KontakteTab(p: Props) {
                 ))}
               </ol>
             )}
+            <div className="mt-5">
+              <AufgabenKasten
+                titel={`Aufgaben zu ${sel.partner.name}`}
+                bezug={{ typ: 'partner', id: sel.partner.id }}
+                tasks={p.tasks}
+                onAddTask={p.onAddTask}
+                onUpdateTask={p.onUpdateTask}
+                onOpenAlle={p.onOpenAufgaben}
+                heuteISO={p.heuteISO}
+              />
+            </div>
           </Karte>
         ) : (
           <Leer>Partner links auswählen.</Leer>
