@@ -1,4 +1,3 @@
-import React from 'react';
 import { motion, type HTMLMotionProps } from 'motion/react';
 import { transitionBase, transitionSlow, DURATION, EASE_EMPHASIZED } from '../../motion';
 
@@ -38,6 +37,19 @@ export function OverlayBackdrop(props: DivMotionProps) {
 export function ModalPanel(props: DivMotionProps) {
   return (
     <motion.div
+      initial={{ opacity: 0, scale: 0.96, y: 8 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.98, y: 4, transition: { duration: DURATION.fast, ease: EASE_EMPHASIZED } }}
+      transition={transitionBase}
+      {...props}
+    />
+  );
+}
+
+/** Dialog als Formular (gleiche Bewegung wie ModalPanel). */
+export function ModalForm(props: HTMLMotionProps<'form'>) {
+  return (
+    <motion.form
       initial={{ opacity: 0, scale: 0.96, y: 8 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.98, y: 4, transition: { duration: DURATION.fast, ease: EASE_EMPHASIZED } }}
