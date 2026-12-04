@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import ScenarioCompare from '../ScenarioCompare';
 import { statusTone } from '../ui/statusTone';
 import {
   PersonalEintrag,
@@ -56,7 +57,7 @@ import { AnimatePresence } from 'motion/react';
 import { ModalPanel, OverlayBackdrop } from '../ui/Overlay';
 import { AnimatedEuro } from '../ui/AnimatedEuro';
 
-export type BudgetTab = 'kategorie' | 'jahre' | 'personal' | 'vergaben' | 'buchungen' | 'dekrete';
+export type BudgetTab = 'kategorie' | 'jahre' | 'personal' | 'vergaben' | 'buchungen' | 'dekrete' | 'szenario';
 export type BudgetFocus = 'all' | 'bundesmittel' | 'eigenanteil';
 
 interface BudgetPageProps {
@@ -408,6 +409,7 @@ export default function BudgetPage({
               { id: 'vergaben', label: 'Sach-/Vergabe-Plan' },
               { id: 'buchungen', label: `Buchungen (${buchungen.length})` },
               { id: 'dekrete', label: 'Dekrete & Sandbox' },
+              { id: 'szenario', label: 'Szenario-Vergleich' },
             ] as { id: BudgetTab; label: string }[]
           ).map((t) => (
             <button
@@ -758,6 +760,14 @@ export default function BudgetPage({
           totalIst={totalIst}
           settings={settings}
           onApplyAzaVersion={(version) => onUpdateSettings?.({ azaVersion: version })}
+        />
+      )}
+
+      {tab === 'szenario' && (
+        <ScenarioCompare
+          aktiveVersion={settings.azaVersion}
+          istJeJahr={Object.fromEntries(yearBreakdown.map((y) => [y.key, y.istTotal]))}
+          onApplyVersion={(version) => onUpdateSettings?.({ azaVersion: version })}
         />
       )}
 

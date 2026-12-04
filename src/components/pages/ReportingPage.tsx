@@ -44,6 +44,7 @@ import {
   Info,
   Calculator,
   FileSpreadsheet,
+  Presentation,
 } from 'lucide-react';
 
 interface ReportingPageProps {
@@ -56,6 +57,7 @@ interface ReportingPageProps {
   settings?: SystemSettings;
   activeYear: string | null;
   activeYearLabel: string;
+  onGremienbericht?: () => void;
 }
 
 interface ForecastSimItem {
@@ -75,6 +77,7 @@ export default function ReportingPage({
   settings = DEFAULT_SETTINGS,
   activeYear,
   activeYearLabel,
+  onGremienbericht,
 }: ReportingPageProps) {
   const [repQ, setRepQ] = useState<1 | 2 | 3 | 4>(1);
   const [repYear, setRepYear] = useState<number>(2026);
@@ -604,6 +607,16 @@ Zeitraum: Q${repQ} / ${repYear}
             <FileSpreadsheet className="w-4 h-4 text-zs-signal-gelb" />
             <span>BAFA-Verwendungsnachweis (.xlsx, 4 Blätter)</span>
           </button>
+          {onGremienbericht && (
+            <button
+              onClick={onGremienbericht}
+              className="px-4 py-2 text-xs font-bold rounded-lg bg-zs-blau-schwarz text-white transition flex items-center gap-1.5 cursor-pointer hover:bg-slate-800"
+              title="Zweiseitiger Bericht für Lenkungskreis bzw. Aufsichtsrat – im Druckdialog „Als PDF speichern“ wählen"
+            >
+              <Presentation className="w-4 h-4 text-zs-signal-gelb" />
+              <span>Gremienbericht (PDF)</span>
+            </button>
+          )}
           <button
             onClick={() => window.print()}
             className="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition flex items-center gap-1.5 cursor-pointer"
