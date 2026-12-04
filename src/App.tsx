@@ -889,7 +889,7 @@ export default function App() {
           {/* Logo and branding */}
           <div className="p-6">
             <div className="text-zs-signal-gelb font-bold text-xl tracking-tighter">ZUKUNFTSSTOFF</div>
-            <div className="text-[10px] uppercase tracking-widest text-[#58B49D] font-bold opacity-80">Made in Düren • MiD-PCT</div>
+            <div className="text-xs uppercase tracking-widest text-[#58B49D] font-bold opacity-80">Made in Düren • MiD-PCT</div>
           </div>
 
           {/* Quick-Access Search Trigger (Design Layout) */}
@@ -898,16 +898,16 @@ export default function App() {
               onClick={() => setSearchOpen(true)}
               className="w-full relative bg-white/10 hover:bg-white/15 transition-all text-left rounded border border-white/20 p-2.5 flex items-center justify-between cursor-pointer"
             >
-              <div className="text-xs text-white/50 flex items-center gap-2">
-                <Search className="w-3.5 h-3.5 text-white/40" />
+              <div className="text-xs text-white/70 flex items-center gap-2">
+                <Search className="w-3.5 h-3.5 text-white/70" />
                 Suche (Strg+K)
               </div>
-              <div className="text-[10px] bg-white/20 text-white/75 px-1 rounded font-mono">⌘K</div>
+              <div className="text-xs bg-white/20 text-white/75 px-1 rounded font-mono">⌘K</div>
             </button>
           </div>
 
           <div className="py-2 px-1 flex-1">
-            <span className="px-5 py-2 block text-[10px] font-mono tracking-widest text-[#58B49D] font-bold uppercase">
+            <span className="px-5 py-2 block text-xs font-mono tracking-widest text-[#58B49D] font-bold uppercase">
               Prozess-Module
             </span>
             <nav className="space-y-0.5">
@@ -941,7 +941,7 @@ export default function App() {
               })}
             </nav>
 
-            <span className="px-5 py-2 mt-4 block text-[10px] font-mono tracking-widest text-[#BA8B68] font-bold uppercase">
+            <span className="px-5 py-2 mt-4 block text-xs font-mono tracking-widest text-[#BA8B68] font-bold uppercase">
               Ecosystem &amp; Netzwerk
             </span>
             <nav className="space-y-0.5">
@@ -973,7 +973,7 @@ export default function App() {
               })}
             </nav>
 
-            <span className="px-5 py-2 mt-4 block text-[10px] font-mono tracking-widest text-zinc-500 font-bold uppercase">
+            <span className="px-5 py-2 mt-4 block text-xs font-mono tracking-widest text-zinc-500 font-bold uppercase">
               Werkzeuge &amp; Audit
             </span>
             <nav className="space-y-0.5">
@@ -1008,8 +1008,8 @@ export default function App() {
 
           {/* DYNAMIC FORDERJAHR BUTTON GRID */}
           <div className="p-4 border-t border-white/10 bg-[#020d18]/40">
-            <div className="text-[10px] uppercase font-bold text-white/40 mb-2 px-1 tracking-wider">Förderjahr</div>
-            <div className="grid grid-cols-3 gap-1 font-mono text-[9px]">
+            <div className="text-xs uppercase font-bold text-white/70 mb-2 px-1 tracking-wider">Förderjahr</div>
+            <div className="grid grid-cols-3 gap-1 font-mono text-xs">
               {[
                 { val: 'gesamt25', label: '2025' },
                 { val: '2026', label: '2026' },
@@ -1038,9 +1038,9 @@ export default function App() {
         </div>
 
         {/* Sidebar Footer */}
-        <div className="p-4 border-t border-[#112435] bg-[#020d18]/45 text-[10px] font-mono text-zinc-500 leading-snug">
+        <div className="p-4 border-t border-[#112435] bg-[#020d18]/45 text-xs font-mono text-zinc-400 leading-snug">
           <div>ERP Stand: Mai 2026</div>
-          <div className="text-[9px] text-[#58B49D] font-bold mt-1">WIN.DN GmbH &middot; Düren</div>
+          <div className="text-xs text-[#58B49D] font-bold mt-1">WIN.DN GmbH &middot; Düren</div>
         </div>
       </aside>
 
@@ -1060,7 +1060,7 @@ export default function App() {
 
             {/* Global Year select filters dropdown */}
             <div className="flex items-center gap-1">
-              <span className="text-[10px] font-mono text-zinc-400 font-bold uppercase hidden sm:inline">Active Scope:</span>
+              <span className="text-xs font-mono text-zinc-400 font-bold uppercase hidden sm:inline">Active Scope:</span>
               <select
                 value={activeYear || ''}
                 onChange={(e) => setActiveYear(e.target.value === '' ? null : e.target.value)}
@@ -1089,7 +1089,7 @@ export default function App() {
             <div className="w-px h-6 bg-zinc-200" />
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#58B49D] animate-pulse" />
-              <span className="text-[10px] font-mono font-bold tracking-wider text-zs-blau-schwarz uppercase">DIN-CONNECTED</span>
+              <span className="text-xs font-mono font-bold tracking-wider text-zs-blau-schwarz uppercase">DIN-CONNECTED</span>
             </div>
           </div>
         </header>
@@ -1277,7 +1277,7 @@ export default function App() {
       {searchOpen && (
         <div className="fixed inset-0 bg-[#041422]/60 backdrop-blur-xs flex items-center justify-center z-50 p-4" onClick={() => setSearchOpen(false)}>
           <div
-            className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-lg w-full overflow-hidden animate-fade-in animate-scale-up"
+            className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-lg w-full overflow-hidden animate-scale-up"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Input bar */}
@@ -1291,7 +1291,7 @@ export default function App() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full text-xs font-sans outline-none text-zinc-800"
               />
-              <kbd className="px-2 py-0.5 rounded border border-zinc-200 bg-zinc-50 font-mono text-[9px] text-[#041422] font-semibold">ESC</kbd>
+              <kbd className="px-2 py-0.5 rounded border border-zinc-200 bg-zinc-50 font-mono text-xs text-[#041422] font-semibold">ESC</kbd>
             </div>
 
             {/* Live Search listings */}
@@ -1317,7 +1317,7 @@ export default function App() {
                       className="flex justify-between items-center p-2.5 rounded-lg hover:bg-zs-signal-gelb/25 cursor-pointer text-xs transition-all border border-transparent hover:border-zinc-200"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="text-[10px] font-mono font-bold bg-[#041422]/10 px-2 py-0.5 rounded text-zs-blau-schwarz text-left">
+                        <span className="text-xs font-mono font-bold bg-[#041422]/10 px-2 py-0.5 rounded text-zs-blau-schwarz text-left">
                           {res.category}
                         </span>
                         <span className="text-zinc-700 font-medium truncate max-w-[280px]">{res.text}</span>
@@ -1329,7 +1329,7 @@ export default function App() {
               )}
             </div>
 
-            <div className="p-3 border-t border-zinc-150 bg-zinc-50/50 flex justify-between text-[9px] font-mono text-zinc-400">
+            <div className="p-3 border-t border-zinc-150 bg-zinc-50/50 flex justify-between text-xs font-mono text-zinc-400">
               <span>Navigieren Sie per Mausklick</span>
               <span>Made in Düren &bull; WIN.DN</span>
             </div>

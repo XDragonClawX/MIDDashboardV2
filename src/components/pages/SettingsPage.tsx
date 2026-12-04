@@ -246,7 +246,7 @@ export default function SettingsPage({
           <Database className="w-96 h-96" />
         </div>
         <div className="relative z-10 space-y-2">
-          <div className="inline-flex items-center gap-2 bg-[#5d9487] text-[#041422] text-[10px] font-mono font-bold tracking-widest uppercase px-2.5 py-1 rounded-full">
+          <div className="inline-flex items-center gap-2 bg-[#5d9487] text-[#041422] text-xs font-mono font-bold tracking-widest uppercase px-2.5 py-1 rounded-full">
             <Clock className="w-3.5 h-3.5" /> SNAPSHOT ENGINE ACTIVE &bull; LOCAL PERSISTENT
           </div>
           <h1 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight">
@@ -296,27 +296,27 @@ export default function SettingsPage({
                   return (
                     <>
                       <div className="bg-white/80 p-2 rounded-lg border border-emerald-100 flex flex-col justify-between">
-                        <span className="text-[#134e4a] font-mono text-[10px] uppercase font-bold text-zinc-400">Personal</span>
+                        <span className="text-[#134e4a] font-mono text-xs uppercase font-bold text-zinc-500">Personal</span>
                         <span className="text-md font-bold text-emerald-950">{counts.personal} Einträge</span>
                       </div>
                       <div className="bg-white/80 p-2 rounded-lg border border-emerald-100 flex flex-col justify-between">
-                        <span className="text-[#134e4a] font-mono text-[10px] uppercase font-bold text-zinc-400">Rechnungen</span>
+                        <span className="text-[#134e4a] font-mono text-xs uppercase font-bold text-zinc-500">Rechnungen</span>
                         <span className="text-md font-bold text-emerald-950">{counts.rechnungen} Belege</span>
                       </div>
                       <div className="bg-white/80 p-2 rounded-lg border border-emerald-100 flex flex-col justify-between">
-                        <span className="text-[#134e4a] font-mono text-[10px] uppercase font-bold text-zinc-400">Mittelabrufe</span>
+                        <span className="text-[#134e4a] font-mono text-xs uppercase font-bold text-zinc-500">Mittelabrufe</span>
                         <span className="text-md font-bold text-emerald-950">{counts.mittelabrufe} Claims</span>
                       </div>
                       <div className="bg-white/80 p-2 rounded-lg border border-emerald-100 flex flex-col justify-between">
-                        <span className="text-[#134e4a] font-mono text-[10px] uppercase font-bold text-zinc-400">Ausschreibungen</span>
+                        <span className="text-[#134e4a] font-mono text-xs uppercase font-bold text-zinc-500">Ausschreibungen</span>
                         <span className="text-md font-bold text-emerald-950">{counts.vergaben} Vorgänge</span>
                       </div>
                       <div className="bg-white/80 p-2 rounded-lg border border-emerald-100 flex flex-col justify-between">
-                        <span className="text-[#134e4a] font-mono text-[10px] uppercase font-bold text-zinc-400">Transformationspiloten</span>
+                        <span className="text-[#134e4a] font-mono text-xs uppercase font-bold text-zinc-500">Transformationspiloten</span>
                         <span className="text-md font-bold text-emerald-950">{counts.usecases} Use Cases</span>
                       </div>
                       <div className="bg-[#cbd5e1]/20 p-2 rounded-lg border border-emerald-100 flex flex-col justify-between">
-                        <span className="text-[#134e4a] font-mono text-[10px] uppercase font-bold text-zinc-400">Partner &amp; Match</span>
+                        <span className="text-[#134e4a] font-mono text-xs uppercase font-bold text-zinc-500">Partner &amp; Match</span>
                         <span className="text-md font-bold text-emerald-950">{counts.partners} Einträge</span>
                       </div>
                     </>
@@ -362,7 +362,7 @@ export default function SettingsPage({
               }`}
             >
               <div className="flex flex-col items-center justify-center gap-2">
-                <UploadCloud className="w-8 h-8 text-zinc-400" />
+                <UploadCloud className="w-8 h-8 text-zinc-500" />
                 <p className="text-xs text-zinc-600 font-sans">
                   Fördermittel-Snapshot <strong>hierher herüberziehen</strong> oder
                 </p>
@@ -390,11 +390,11 @@ export default function SettingsPage({
                 <h3 className="font-display font-black text-sm text-[#041422] flex items-center gap-2">
                   <Clock className="w-4 h-4 text-[#58B49D]" /> Virtuelle Snapshot-Historie
                 </h3>
-                <p className="text-zinc-500 text-[11px] font-sans mt-0.5">
+                <p className="text-zinc-500 text-xs font-sans mt-0.5">
                   Erstellen Sie sekundenschnelle Wiederherstellungspunkte lokal in Ihrem Webbrowser-Speicher.
                 </p>
               </div>
-              <span className="text-[10px] font-mono font-bold bg-[#cbd5e1]/30 text-[#041422] border border-[#cbd5e1] self-start px-2 py-0.5 rounded">
+              <span className="text-xs font-mono font-bold bg-[#cbd5e1]/30 text-[#041422] border border-[#cbd5e1] self-start px-2 py-0.5 rounded">
                 Slots: {localSlots.length} benutzt
               </span>
             </div>
@@ -414,7 +414,7 @@ export default function SettingsPage({
                 className={`px-4 py-2 text-xs font-bold rounded-full flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-all ${
                   newSlotName.trim()
                     ? 'bg-[#58B49D] text-[#041422] hover:bg-[#4ea28c]'
-                    : 'bg-zinc-100 text-zinc-400 cursor-not-allowed'
+                    : 'bg-zinc-100 text-zinc-500 cursor-not-allowed'
                 }`}
               >
                 <Save className="w-3.5 h-3.5" /> Snapshot sichern
@@ -425,8 +425,8 @@ export default function SettingsPage({
               {localSlots.length === 0 ? (
                 <div className="text-center py-8 bg-zinc-50/50 rounded-xl border border-zinc-100">
                   <Clock className="w-6 h-6 text-zinc-300 mx-auto mb-2" />
-                  <p className="text-xs font-sans text-zinc-400">Keine lokalen Snapshots im Browser-Cache vorhanden.</p>
-                  <p className="text-[10px] font-sans text-zinc-400 mt-0.5">Nutzen Sie das Eingabefeld oben, um einen schnellen Sicherungspunkt anzulegen.</p>
+                  <p className="text-xs font-sans text-zinc-500">Keine lokalen Snapshots im Browser-Cache vorhanden.</p>
+                  <p className="text-xs font-sans text-zinc-500 mt-0.5">Nutzen Sie das Eingabefeld oben, um einen schnellen Sicherungspunkt anzulegen.</p>
                 </div>
               ) : (
                 localSlots.map((slot) => (
@@ -437,13 +437,13 @@ export default function SettingsPage({
                     <div className="space-y-1">
                       <div className="flex items-center gap-1.5">
                         <span className="font-bold text-zinc-800 text-sm leading-tight">{slot.name}</span>
-                        <span className="text-[9px] font-mono bg-zinc-100 text-zinc-500 rounded border border-zinc-200 p-0.5 px-1 inline-flex items-center gap-0.5 whitespace-nowrap">
+                        <span className="text-xs font-mono bg-zinc-100 text-zinc-500 rounded border border-zinc-200 p-0.5 px-1 inline-flex items-center gap-0.5 whitespace-nowrap">
                           <Calendar className="w-2.5 h-2.5" />
                           {new Date(slot.timestamp).toLocaleDateString('de-DE')} {new Date(slot.timestamp).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}
                         </span>
                       </div>
                       
-                      <div className="flex flex-wrap gap-x-2.5 gap-y-1 text-[10px] font-mono text-zinc-500 font-bold uppercase">
+                      <div className="flex flex-wrap gap-x-2.5 gap-y-1 text-xs font-mono text-zinc-500 font-bold uppercase">
                         <span>👥 Lohnstufen: <strong className="text-zinc-700">{slot.recordCounts.personal}</strong></span>
                         <span>📄 Rechnungen: <strong className="text-zinc-700">{slot.recordCounts.rechnungen}</strong></span>
                         <span>💰 Claims: <strong className="text-zinc-700">{slot.recordCounts.mittelabrufe}</strong></span>
@@ -454,7 +454,7 @@ export default function SettingsPage({
                     <div className="flex gap-1.5 self-end sm:self-center">
                       <button
                         onClick={() => handleRestoreSlot(slot)}
-                        className="bg-white hover:bg-[#041422] text-[#041422] hover:text-[#58B49D] p-2 hover:border-[#041422] font-semibold rounded-lg border border-zinc-200 transition-all cursor-pointer flex items-center justify-center gap-1 text-[11px]"
+                        className="bg-white hover:bg-[#041422] text-[#041422] hover:text-[#58B49D] p-2 hover:border-[#041422] font-semibold rounded-lg border border-zinc-200 transition-all cursor-pointer flex items-center justify-center gap-1 text-xs"
                         title="Snapshot einspielen"
                       >
                         <RotateCcw className="w-3.5 h-3.5" /> Einspielen
@@ -517,7 +517,7 @@ export default function SettingsPage({
             </button>
             
             {resetConfirmed && (
-              <div className="bg-red-50/50 p-3 rounded-xl border border-red-100 flex items-start gap-2 animate-fade-in text-red-800 text-[11px] leading-snug">
+              <div className="bg-red-50/50 p-3 rounded-xl border border-red-100 flex items-start gap-2 animate-fade-in text-red-800 text-xs leading-snug">
                 <Info className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
                 <span>Dieser Schritt ist unwiderruflich! Wenn Sie Ihren derzeitigen Stand nicht verlieren wollen, erstellen Sie oben einen lokalen Snapshot.</span>
               </div>
@@ -526,7 +526,7 @@ export default function SettingsPage({
 
           {/* Quick-Stats box */}
           <div className="bg-zinc-50 p-5 rounded-2xl border border-zinc-200 space-y-3">
-            <h4 className="font-mono text-[10px] uppercase tracking-wider font-extrabold text-zinc-400">Aktuelle Speicher-Belegung</h4>
+            <h4 className="font-mono text-xs uppercase tracking-wider font-extrabold text-zinc-500">Aktuelle Speicher-Belegung</h4>
             <div className="space-y-1.5 text-xs">
               <div className="flex justify-between font-sans">
                 <span className="text-zinc-600">Lokale SNAPSHOT-Slots:</span>
@@ -536,7 +536,7 @@ export default function SettingsPage({
                 <span className="text-zinc-600">Verwendetes System-Protokoll:</span>
                 <span className="font-bold text-zinc-800 font-mono">HTML5 LocalStorage</span>
               </div>
-              <div className="flex justify-between font-sans pt-1 border-t border-zinc-205">
+              <div className="flex justify-between font-sans pt-1 border-t border-zinc-200">
                 <span className="text-zinc-650 font-bold">Laufender Speicherzustand:</span>
                 <span className="text-[#58B49D] font-mono font-black uppercase">Aktiv &bull; Konsistent</span>
               </div>
@@ -548,7 +548,7 @@ export default function SettingsPage({
       {/* 3. Regulatory Constants Bottom panel */}
       <div className="bg-white rounded-2xl border border-zinc-200 shadow-xs overflow-hidden">
         <div className="p-4 border-b border-zinc-100 bg-zinc-50/70">
-          <span className="font-mono text-[10px] font-extrabold text-zinc-400 uppercase tracking-wider">Regulatorische Konstanten (BAFA-STARK &bull; LHO NRW)</span>
+          <span className="font-mono text-xs font-extrabold text-zinc-500 uppercase tracking-wider">Regulatorische Konstanten (BAFA-STARK &bull; LHO NRW)</span>
         </div>
         <div className="divide-y divide-zinc-100">
           {constants.map((c, i) => (

@@ -184,7 +184,7 @@ export default function ExecutiveCockpit({
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-zs-blau-schwarz text-white p-3 rounded-lg border border-white/10 shadow-xl font-mono text-[11px] space-y-1">
+        <div className="bg-zs-blau-schwarz text-white p-3 rounded-lg border border-white/10 shadow-xl font-mono text-xs space-y-1">
           <p className="font-bold border-b border-white/15 pb-1 select-none">{`Eintrag: ${label}`}</p>
           {payload.map((entry: any, i: number) => (
             <div key={i} className="flex justify-between gap-6">
@@ -262,9 +262,9 @@ export default function ExecutiveCockpit({
         <div className="absolute top-0 right-0 w-80 h-80 bg-zs-textil-gruen/10 rounded-full blur-[100px] pointer-events-none"></div>
         <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-zs-chemie-violett/10 rounded-full blur-[80px] pointer-events-none"></div>
         
-        <div className="space-y-2 z-10 w-full md:w-3/4">
-          <div className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-mono tracking-widest text-[#58B49D] font-bold uppercase border border-white/5">
-            <span className="w-2 h-2 rounded-full bg-[#58B49D] bubble-pulse"></span>
+        <div className="space-y-2 z-10 w-full md:flex-1 md:min-w-0 md:pr-6">
+          <div className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-md px-3 py-1 rounded-full text-xs font-mono tracking-widest text-[#58B49D] font-bold uppercase border border-white/5">
+            <span className="w-2 h-2 rounded-full bg-[#58B49D] animate-bubble-pulse"></span>
             IT-Projektsteuerung &middot; MiD-PCT
           </div>
           <h1 className="font-display text-3xl md:text-4xl font-extrabold tracking-tight">
@@ -272,17 +272,17 @@ export default function ExecutiveCockpit({
           </h1>
           
           {/* Main streamlined status bar - Responsive row */}
-          <div className="pt-2 flex flex-col sm:flex-row sm:items-center gap-3 w-full text-xs">
+          <div className="pt-2 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 w-full text-xs">
             {/* Stat 1 */}
             <div className="flex items-center justify-between sm:justify-start gap-1.5 bg-white/5 px-2.5 py-1.5 rounded-lg border border-white/10 flex-1 sm:flex-none">
               <div className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#58B49D]"></span>
-                <span className="text-zinc-400 font-mono text-[9px] uppercase tracking-wider">Mittelzufluss:</span>
+                <span className="text-zinc-400 font-mono text-xs uppercase tracking-wider">Mittelzufluss:</span>
                 <span className="font-mono font-bold text-white">{formatEuro(totalFuerderungEingegangen, 0)}</span>
               </div>
               <div className="flex items-center gap-1">
-                <span className="text-zinc-500 font-mono text-[10px]">/ {formatEuro(totalFoerderungPlanSoll, 0)}</span>
-                <span className="text-[#58B49D] font-mono text-[10px] font-bold">({targetReachingPercentage.toFixed(1)}%)</span>
+                <span className="text-zinc-500 font-mono text-xs">/ {formatEuro(totalFoerderungPlanSoll, 0)}</span>
+                <span className="text-[#58B49D] font-mono text-xs font-bold">({targetReachingPercentage.toFixed(1)}%)</span>
               </div>
             </div>
 
@@ -290,12 +290,12 @@ export default function ExecutiveCockpit({
             <div className="flex items-center justify-between sm:justify-start gap-1.5 bg-white/5 px-2.5 py-1.5 rounded-lg border border-white/10 flex-1 sm:flex-none">
               <div className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-zs-signal-gelb"></span>
-                <span className="text-zinc-400 font-mono text-[9px] uppercase tracking-wider">Sachkosten:</span>
+                <span className="text-zinc-400 font-mono text-xs uppercase tracking-wider">Sachkosten:</span>
                 <span className="font-mono font-bold text-white">{formatEuro(actualInvoicesSum, 0)}</span>
               </div>
               <div className="flex items-center gap-1">
-                <span className="text-zinc-500 font-mono text-[10px]">/ {formatEuro(sachkosten, 0)}</span>
-                <span className={`font-mono text-[10px] font-bold ${allowanceUtilizationRate > 100 ? 'text-red-400' : 'text-zs-signal-gelb'}`}>({allowanceUtilizationRate.toFixed(1)}%)</span>
+                <span className="text-zinc-500 font-mono text-xs">/ {formatEuro(sachkosten, 0)}</span>
+                <span className={`font-mono text-xs font-bold ${allowanceUtilizationRate > 100 ? 'text-red-400' : 'text-zs-signal-gelb'}`}>({allowanceUtilizationRate.toFixed(1)}%)</span>
               </div>
             </div>
 
@@ -303,20 +303,20 @@ export default function ExecutiveCockpit({
             <div className="flex items-center justify-between sm:justify-start gap-1.5 bg-white/5 px-2.5 py-1.5 rounded-lg border border-white/10 flex-1 sm:flex-none">
               <div className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#BA8B68]"></span>
-                <span className="text-zinc-400 font-mono text-[9px] uppercase tracking-wider">Lohnkosten:</span>
+                <span className="text-zinc-400 font-mono text-xs uppercase tracking-wider">Lohnkosten:</span>
                 <span className="font-mono font-bold text-white">{formatEuro(agGesamt, 0)}</span>
               </div>
-              <span className="text-[8px] bg-emerald-500/10 text-emerald-400 font-mono px-1 rounded uppercase font-bold border border-emerald-500/20">REVISION</span>
+              <span className="text-xs bg-emerald-500/10 text-emerald-400 font-mono px-1 rounded uppercase font-bold border border-emerald-500/20">REVISION</span>
             </div>
           </div>
         </div>
 
         <div className="mt-6 md:mt-0 flex flex-col items-start md:items-end gap-1.5 z-10 border-t border-white/10 pt-4 md:pt-0 md:border-0 font-mono text-xs text-zinc-400 self-stretch md:self-auto justify-between md:justify-start">
           <div className="bg-white/5 border border-white/10 rounded-lg p-2.5 px-4 text-right">
-            <span className="text-[10px] uppercase text-zinc-400 block tracking-wider">Ausgewähltes Jahr</span>
+            <span className="text-xs uppercase text-zinc-400 block tracking-wider">Ausgewähltes Jahr</span>
             <span className="text-lg font-bold text-zs-signal-gelb font-mono block">{activeYearLabel}</span>
           </div>
-          <span className="text-[10px] italic mt-auto">WIN.DN GmbH &middot; Revisionskonform</span>
+          <span className="text-xs italic mt-auto">WIN.DN GmbH &middot; Revisionskonform</span>
         </div>
       </div>
 
@@ -326,7 +326,7 @@ export default function ExecutiveCockpit({
         {/* KPI 1: BAFA eingegangen */}
         <div className="bg-white p-5 rounded-2xl border border-zinc-200/80 shadow-xs relative overflow-hidden transition-all duration-300 hover:shadow-md hover:border-zinc-300">
           <div className="flex justify-between items-start">
-            <span className="text-[10px] font-mono font-bold tracking-widest text-zinc-400 uppercase">
+            <span className="text-xs font-mono font-bold tracking-widest text-zinc-500 uppercase">
               BAFA EINGEGANGEN (IST)
             </span>
             <div className="p-2 bg-yellow-50 rounded-xl">
@@ -338,14 +338,14 @@ export default function ExecutiveCockpit({
             <span className="text-2xl font-mono font-extrabold text-zs-blau-schwarz block">
               {formatEuro(totalBafaEingegangen, 2)}
             </span>
-            <span className="text-[11px] text-zinc-500 font-mono mt-0.5 block">
+            <span className="text-xs text-zinc-500 font-mono mt-0.5 block">
               Soll Bund (90%): <strong className="text-zinc-800">{formatEuro(bafaAnteil)}</strong>
             </span>
           </div>
 
           {/* Mini progress bar of payouts received */}
           <div className="mt-4 space-y-1">
-            <div className="flex justify-between text-[10px] font-mono text-zinc-400">
+            <div className="flex justify-between text-xs font-mono text-zinc-500">
               <span>Auszahlungsgrad</span>
               <span>{bafaAnteil > 0 ? ((totalBafaEingegangen / bafaAnteil) * 100).toFixed(1) : 0}%</span>
             </div>
@@ -361,7 +361,7 @@ export default function ExecutiveCockpit({
         {/* KPI 2: LHO NRW eingegangen */}
         <div className="bg-white p-5 rounded-2xl border border-zinc-200/80 shadow-xs relative overflow-hidden transition-all duration-300 hover:shadow-md hover:border-zinc-300">
           <div className="flex justify-between items-start">
-            <span className="text-[10px] font-mono font-bold tracking-widest text-zinc-400 uppercase">
+            <span className="text-xs font-mono font-bold tracking-widest text-zinc-500 uppercase">
               LHO NRW EINGEGANGEN
             </span>
             <div className="p-2 bg-[#58B49D]/10 rounded-xl">
@@ -373,14 +373,14 @@ export default function ExecutiveCockpit({
             <span className="text-2xl font-mono font-extrabold text-zs-textil-gruen block">
               {formatEuro(totalLhoEingegangen, 2)}
             </span>
-            <span className="text-[11px] text-zinc-500 font-mono mt-0.5 block">
+            <span className="text-xs text-zinc-500 font-mono mt-0.5 block">
               Soll NRW (7.5%): <strong className="text-zinc-800">{formatEuro(lhoAnteil)}</strong>
             </span>
           </div>
 
           {/* Mini progress bar of payouts received */}
           <div className="mt-4 space-y-1">
-            <div className="flex justify-between text-[10px] font-mono text-zinc-400">
+            <div className="flex justify-between text-xs font-mono text-zinc-500">
               <span>Zuweisungsgrad</span>
               <span>{lhoAnteil > 0 ? ((totalLhoEingegangen / lhoAnteil) * 100).toFixed(1) : 0}%</span>
             </div>
@@ -396,7 +396,7 @@ export default function ExecutiveCockpit({
         {/* KPI 3: Global project volume */}
         <div className="bg-white p-5 rounded-2xl border border-zinc-200/80 shadow-xs relative overflow-hidden transition-all duration-300 hover:shadow-md hover:border-zinc-300">
           <div className="flex justify-between items-start">
-            <span className="text-[10px] font-mono font-bold tracking-widest text-zinc-400 uppercase">
+            <span className="text-xs font-mono font-bold tracking-widest text-zinc-500 uppercase">
               PROJEKTVOLUMEN GESAMT
             </span>
             <div className="p-2 bg-amber-50 rounded-xl">
@@ -408,21 +408,21 @@ export default function ExecutiveCockpit({
             <span className="text-2xl font-mono font-extrabold text-zs-papier-braun block">
               1.545.876,29 €
             </span>
-            <span className="text-[11px] text-zinc-500 font-mono mt-0.5 block">
+            <span className="text-xs text-zinc-500 font-mono mt-0.5 block">
               Rechtsverbindlicher Planwert
             </span>
           </div>
 
-          <div className="mt-4 pt-1.5 border-t border-zinc-100 flex items-center justify-between text-[10px] font-mono text-zinc-400">
+          <div className="mt-4 pt-1.5 border-t border-zinc-100 flex items-center justify-between gap-2 text-xs font-mono text-zinc-500">
             <span>Projektzeitraum:</span>
-            <span className="font-bold text-zinc-600">04/2025 – 03/2029</span>
+            <span className="font-bold text-zinc-600 whitespace-nowrap">04/2025 – 03/2029</span>
           </div>
         </div>
 
         {/* KPI 4: Active entities */}
         <div className="bg-white p-5 rounded-2xl border border-zinc-200/80 shadow-xs relative overflow-hidden transition-all duration-300 hover:shadow-md hover:border-zinc-300">
           <div className="flex justify-between items-start">
-            <span className="text-[10px] font-mono font-bold tracking-widest text-zinc-400 uppercase">
+            <span className="text-xs font-mono font-bold tracking-widest text-zinc-500 uppercase">
               STRUKTURELLE AKTIVITÄT
             </span>
             <div className="p-2 bg-purple-50 rounded-xl">
@@ -434,12 +434,12 @@ export default function ExecutiveCockpit({
             <span className="text-2xl font-mono font-extrabold text-[#7F6DBA] block">
               {activeUseCasesCount} Use Cases
             </span>
-            <span className="text-[11px] text-zinc-500 font-mono mt-0.5 block">
+            <span className="text-xs text-zinc-500 font-mono mt-0.5 block">
               {activeVergabenCount} Ausschreibungen im Lauf
             </span>
           </div>
 
-          <div className="mt-4 pt-1.5 border-t border-zinc-100 flex items-center justify-between text-[10px] font-mono text-zinc-400">
+          <div className="mt-4 pt-1.5 border-t border-zinc-100 flex items-center justify-between gap-2 text-xs font-mono text-zinc-500">
             <span>To-Dos Pending:</span>
             <span className="font-bold text-red-650 bg-red-50 px-1.5 rounded border border-red-100">
               {tasks.filter(t => t.status !== 'erledigt').length} offen
@@ -472,7 +472,7 @@ export default function ExecutiveCockpit({
           </h2>
           
           <div className="flex items-center gap-2 ml-auto">
-            <span className="text-[9px] bg-zinc-100 font-mono px-2 py-0.5 rounded border border-zinc-250 text-zinc-500 font-bold uppercase hidden sm:inline-block">
+            <span className="text-xs bg-zinc-100 font-mono px-2 py-0.5 rounded border border-zinc-250 text-zinc-500 font-bold uppercase hidden sm:inline-block">
               Rechtsverbindliche Schablone
             </span>
             <div className="p-1 hover:bg-zinc-100 rounded-md transition-colors">
@@ -493,20 +493,20 @@ export default function ExecutiveCockpit({
               {/* Step 1: Base Wages Inputs */}
               <div className="md:col-span-3 space-y-3">
                 <div className="bg-zinc-50 p-4 rounded-xl border border-zinc-200/60 relative">
-                  <div className="text-[9px] font-mono text-zinc-400 uppercase tracking-widest">A. Arbeitgeber-Kosten</div>
+                  <div className="text-xs font-mono text-zinc-500 uppercase tracking-widest">A. Arbeitgeber-Kosten</div>
                   <div className="text-base font-mono font-black text-zs-blau-schwarz mt-1">{formatEuro(agGesamt)}</div>
-                  <div className="text-[10px] text-zinc-400 font-mono mt-1">Lohnkosten Projektpartner</div>
+                  <div className="text-xs text-zinc-500 font-mono mt-1">Lohnkosten Projektpartner</div>
                   <div className="absolute -right-3.5 top-1/2 -translate-y-1/2 bg-zinc-200 rounded-full p-0.5 hidden md:block">
-                    <ChevronRight className="w-3 h-3 text-zinc-400" />
+                    <ChevronRight className="w-3 h-3 text-zinc-500" />
                   </div>
                 </div>
                 
                 <div className="bg-zinc-50 p-4 rounded-xl border border-zinc-200/60 relative">
-                  <div className="text-[9px] font-mono text-zinc-400 uppercase tracking-widest">B. Sachkostenpauschale</div>
+                  <div className="text-xs font-mono text-zinc-500 uppercase tracking-widest">B. Sachkostenpauschale</div>
                   <div className="text-base font-mono font-black text-zinc-500 mt-1">{formatEuro(sachkosten)}</div>
-                  <div className="text-[10px] text-zinc-400 font-mono mt-1">Flat-Rate (10% von A)</div>
+                  <div className="text-xs text-zinc-500 font-mono mt-1">Flat-Rate (10% von A)</div>
                   <div className="absolute -right-3.5 top-1/2 -translate-y-1/2 bg-zinc-200 rounded-full p-0.5 hidden md:block">
-                    <ChevronRight className="w-3 h-3 text-zinc-400" />
+                    <ChevronRight className="w-3 h-3 text-zinc-500" />
                   </div>
                 </div>
               </div>
@@ -520,13 +520,13 @@ export default function ExecutiveCockpit({
               {/* Step 2: Summed Eligible volume */}
               <div className="md:col-span-3">
                 <div className="bg-gradient-to-br from-zinc-50 to-zinc-100 p-5 rounded-2xl border-2 border-zs-blau-schwarz/25 relative text-center">
-                  <div className="text-[9px] font-mono text-zs-blau-schwarz/70 uppercase tracking-wider font-bold">C. Gesamt Förderfähig (A + B)</div>
+                  <div className="text-xs font-mono text-zs-blau-schwarz/70 uppercase tracking-wider font-bold">C. Gesamt Förderfähig (A + B)</div>
                   <div className="text-xl font-mono font-black text-zs-blau-schwarz mt-1.5">{formatEuro(foerderfaehig)}</div>
-                  <div className="text-[10px] text-zinc-500 font-mono mt-1">100% veranschlagte Summe</div>
+                  <div className="text-xs text-zinc-500 font-mono mt-1">100% veranschlagte Summe</div>
                   
                   {/* Receipt validation metrics */}
                   <div className="mt-3 pt-2 border-t border-zinc-250 text-left">
-                    <div className="flex justify-between text-[9px] font-mono text-zinc-600 font-semibold">
+                    <div className="flex justify-between text-xs font-mono text-zinc-600 font-semibold">
                       <span>Rechnungen Ist:</span>
                       <span>{formatEuro(actualInvoicesSum)}</span>
                     </div>
@@ -536,13 +536,13 @@ export default function ExecutiveCockpit({
                         style={{ width: `${Math.min(100, allowanceUtilizationRate)}%` }}
                       ></div>
                     </div>
-                    <span className="text-[8px] text-zinc-450 block text-right mt-0.5 font-mono">
+                    <span className="text-xs text-zinc-450 block text-right mt-0.5 font-mono">
                       Sachbeleg-Ausschöpfung: {allowanceUtilizationRate.toFixed(1)}%
                     </span>
                   </div>
 
                   <div className="absolute -right-3.5 top-1/2 -translate-y-1/2 bg-zinc-200 rounded-full p-0.5 hidden md:block">
-                    <ChevronRight className="w-3 h-3 text-zinc-400" />
+                    <ChevronRight className="w-3 h-3 text-zinc-500" />
                   </div>
                 </div>
               </div>
@@ -558,30 +558,30 @@ export default function ExecutiveCockpit({
                 
                 <div className="bg-[#041422]/5 p-3 rounded-xl border border-zs-blau-schwarz/15 flex items-center justify-between">
                   <div>
-                    <span className="text-[9px] font-mono text-[#041422]/70 uppercase font-semibold">BAFA Bund (90%)</span>
+                    <span className="text-xs font-mono text-[#041422]/70 uppercase font-semibold">BAFA Bund (90%)</span>
                     <span className="text-sm font-mono font-black text-zs-blau-schwarz block mt-0.5">{formatEuro(bafaAnteil)}</span>
                   </div>
-                  <div className="text-[10px] font-mono font-bold bg-white p-1 px-1.5 rounded border border-zinc-200">
+                  <div className="text-xs font-mono font-bold bg-white p-1 px-1.5 rounded border border-zinc-200">
                     Bund
                   </div>
                 </div>
 
                 <div className="bg-[#58B49D]/10 p-3 rounded-xl border border-zs-textil-gruen/20 flex items-center justify-between">
                   <div>
-                    <span className="text-[9px] font-mono text-zs-textil-gruen/80 uppercase font-semibold">LHO NRW (7.5%)</span>
+                    <span className="text-xs font-mono text-zs-textil-gruen/80 uppercase font-semibold">LHO NRW (7.5%)</span>
                     <span className="text-sm font-mono font-black text-emerald-800 block mt-0.5">{formatEuro(lhoAnteil)}</span>
                   </div>
-                  <div className="text-[10px] font-mono font-bold bg-white text-zs-textil-gruen p-1 px-1.5 rounded border border-[#58B49D]/20">
+                  <div className="text-xs font-mono font-bold bg-white text-zs-textil-gruen p-1 px-1.5 rounded border border-[#58B49D]/20">
                     Land
                   </div>
                 </div>
 
                 <div className="bg-[#F9FF00]/10 p-3 rounded-xl border border-amber-300/30 flex items-center justify-between">
                   <div>
-                    <span className="text-[9px] font-mono text-amber-800 uppercase font-semibold">Eigenanteil WIN.DN (2.5%)</span>
+                    <span className="text-xs font-mono text-amber-800 uppercase font-semibold">Eigenanteil WIN.DN (2.5%)</span>
                     <span className="text-sm font-mono font-black text-amber-700 block mt-0.5">{formatEuro(eigenAnteil)}</span>
                   </div>
-                  <div className="text-[10px] font-mono font-bold bg-white text-amber-600 p-1 px-1.5 rounded border border-amber-100">
+                  <div className="text-xs font-mono font-bold bg-white text-amber-600 p-1 px-1.5 rounded border border-amber-100">
                     Eigen
                   </div>
                 </div>
@@ -606,14 +606,14 @@ export default function ExecutiveCockpit({
                 <Coins className="w-4 h-4" />
               </div>
               <div>
-                <span className="text-[9px] text-zinc-400 font-mono block tracking-wider uppercase">Fördermittel-Steuerung</span>
+                <span className="text-xs text-zinc-500 font-mono block tracking-wider uppercase">Fördermittel-Steuerung</span>
                 <h3 className="font-display font-black text-xs text-zs-blau-schwarz uppercase">1. Budget &amp; Fördersplit</h3>
               </div>
             </div>
 
             {/* NEW GRAPH: Budget splits donut chart */}
             <div className="bg-zinc-50/50 p-3.5 rounded-xl border border-zinc-150 mb-5 text-center">
-              <span className="text-[10px] font-mono font-bold text-zinc-500 block mb-2 uppercase">Soll-Förderquote Anteilig</span>
+              <span className="text-xs font-mono font-bold text-zinc-500 block mb-2 uppercase">Soll-Förderquote Anteilig</span>
               <div className="h-40 flex items-center justify-center relative">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
@@ -649,17 +649,17 @@ export default function ExecutiveCockpit({
                 </ResponsiveContainer>
                 {/* Center text on donut chart */}
                 <div className="absolute flex flex-col items-center justify-center">
-                  <span className="text-[9px] font-mono text-zinc-400 uppercase">Förderung</span>
+                  <span className="text-xs font-mono text-zinc-500 uppercase">Förderung</span>
                   <span className="text-xs font-mono font-black text-zs-blau-schwarz mt-0.5">97.5%</span>
                 </div>
               </div>
 
               {/* Donut Legend */}
-              <div className="grid grid-cols-3 gap-1.5 mt-3 pt-3 border-t border-zinc-200/60 font-mono text-[9px]">
+              <div className="grid grid-cols-3 gap-1.5 mt-3 pt-3 border-t border-zinc-200/60 font-mono text-xs">
                 {budgetSplitData.map((item, i) => (
                   <div key={i} className="flex flex-col items-center p-1 rounded hover:bg-zinc-100 transition-colors">
                     <span className="w-2.5 h-1.5 rounded-xs" style={{ backgroundColor: item.color }}></span>
-                    <span className="text-[10px] font-bold text-zinc-800 mt-1 block truncate max-w-full" title={item.name}>{item.name.split(' ')[0]}</span>
+                    <span className="text-xs font-bold text-zinc-800 mt-1 block truncate max-w-full" title={item.name}>{item.name.split(' ')[0]}</span>
                     <span className="text-zinc-500 font-semibold">{((item.value / foerderfaehig) * 100).toFixed(1)}%</span>
                   </div>
                 ))}
@@ -669,8 +669,8 @@ export default function ExecutiveCockpit({
             {/* QUARTERLY PERSONNEL SPENT */}
             <div className="space-y-2">
               <div className="flex justify-between items-center px-1">
-                <span className="text-[10px] font-mono font-extrabold text-zinc-400 uppercase">Laufende Lohnkosten (Quartal)</span>
-                <span className="text-[9px] font-mono bg-zinc-100 p-0.5 px-1.5 rounded border border-zinc-200 text-zinc-650">AG-Ist</span>
+                <span className="text-xs font-mono font-extrabold text-zinc-500 uppercase">Laufende Lohnkosten (Quartal)</span>
+                <span className="text-xs font-mono bg-zinc-100 p-0.5 px-1.5 rounded border border-zinc-200 text-zinc-650">AG-Ist</span>
               </div>
               <div id="cockpit-chart-container" className="h-44 bg-zinc-50/50 p-2.5 rounded-xl border border-zinc-150">
                 <ResponsiveContainer width="100%" height="100%">
@@ -713,9 +713,9 @@ export default function ExecutiveCockpit({
             </div>
           </div>
 
-          <div className="pt-3 border-t border-zinc-100 flex items-center justify-between font-mono text-[9px] text-zinc-500">
+          <div className="pt-3 border-t border-zinc-100 flex items-center justify-between gap-2 font-mono text-xs text-zinc-500">
             <span>Finanzierungsplan:</span>
-            <span className="font-bold text-zs-blau-schwarz text-[10px]">Maximalrechnung gesichert</span>
+            <span className="font-bold text-zs-blau-schwarz text-xs">Maximalrechnung gesichert</span>
           </div>
         </div>
 
@@ -729,14 +729,14 @@ export default function ExecutiveCockpit({
                 <ArrowDownCircle className="w-4 h-4" />
               </div>
               <div>
-                <span className="text-[9px] text-zinc-400 font-mono block tracking-wider uppercase">Fördertranche &amp; Liquidität</span>
+                <span className="text-xs text-zinc-500 font-mono block tracking-wider uppercase">Fördertranche &amp; Liquidität</span>
                 <h3 className="font-display font-black text-xs text-zs-blau-schwarz uppercase">2. Abruf vs. Inflow</h3>
               </div>
             </div>
 
             {/* NEW GRAPH: Inflow performance Comparison Line / Area chart */}
             <div className="bg-zinc-50/50 p-3.5 rounded-xl border border-zinc-150 mb-5">
-              <span className="text-[10px] font-mono font-bold text-zinc-500 block mb-2 text-center uppercase">Beantragung vs. Auszahlung (Ist)</span>
+              <span className="text-xs font-mono font-bold text-zinc-500 block mb-2 text-center uppercase">Beantragung vs. Auszahlung (Ist)</span>
               
               <div className="h-40">
                 <ResponsiveContainer width="100%" height="100%">
@@ -793,7 +793,7 @@ export default function ExecutiveCockpit({
               </div>
 
               {/* Analytical KPI feedback */}
-              <div className="mt-2.5 pt-2 border-t border-zinc-200/65 flex justify-between items-center text-[10px] font-mono">
+              <div className="mt-2.5 pt-2 border-t border-zinc-200/65 flex justify-between items-center text-xs font-mono">
                 <span className="text-zinc-500">Mittelrückstand gesamt:</span>
                 <span className="font-bold text-amber-700">
                   {formatEuro(Math.max(0, totalFuerderungBeantragt - totalFuerderungEingegangen))}
@@ -805,8 +805,8 @@ export default function ExecutiveCockpit({
             {catChartData.length > 0 ? (
               <div className="space-y-2">
                 <div className="flex justify-between items-center px-1">
-                  <span className="text-[10px] font-mono font-extrabold text-zinc-400 uppercase">Beleg-Zuschüsse (Kategorie)</span>
-                  <span className="text-[9px] font-mono text-zinc-500">Max: {formatEuro(sachkosten, 0)}</span>
+                  <span className="text-xs font-mono font-extrabold text-zinc-500 uppercase">Beleg-Zuschüsse (Kategorie)</span>
+                  <span className="text-xs font-mono text-zinc-500">Max: {formatEuro(sachkosten, 0)}</span>
                 </div>
                 <div className="h-44 bg-zinc-50/50 p-2.5 rounded-xl border border-zinc-150">
                   <ResponsiveContainer width="100%" height="100%">
@@ -831,14 +831,14 @@ export default function ExecutiveCockpit({
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center p-6 bg-zinc-50 rounded-xl border border-dashed border-zinc-200 text-center text-xs text-zinc-400">
+              <div className="flex flex-col items-center justify-center p-6 bg-zinc-50 rounded-xl border border-dashed border-zinc-200 text-center text-xs text-zinc-500">
                 <FileText className="w-8 h-8 text-zinc-300 mb-1.5" />
                 Noch keine Sachkostenrechnungen für diese Periode hinterlegt.
               </div>
             )}
           </div>
 
-          <div className="pt-3 border-t border-zinc-100 flex justify-between items-center font-mono text-[9px]">
+          <div className="pt-3 border-t border-zinc-100 flex justify-between items-center font-mono text-xs">
             <span className="text-zinc-500">Liquiditätsprognose:</span>
             <span className="font-bold text-[#58B49D] uppercase">Valide</span>
           </div>
@@ -854,7 +854,7 @@ export default function ExecutiveCockpit({
                 <CheckSquare className="w-4 h-4" />
               </div>
               <div>
-                <span className="text-[9px] text-zinc-400 font-mono block tracking-wider uppercase">Operatives Controlling</span>
+                <span className="text-xs text-zinc-500 font-mono block tracking-wider uppercase">Operatives Controlling</span>
                 <h3 className="font-display font-black text-xs text-zs-blau-schwarz uppercase">3. Meilensteine &amp; Tasks</h3>
               </div>
             </div>
@@ -862,7 +862,7 @@ export default function ExecutiveCockpit({
             {/* NEW GRAPH: Task completion progress or Vergabe states */}
             {tasks.length > 0 ? (
               <div className="bg-zinc-50/50 p-3.5 rounded-xl border border-zinc-150 mb-5 text-center">
-                <span className="text-[10px] font-mono font-bold text-zinc-500 block mb-2 uppercase">Aufgaben-Reisegrad</span>
+                <span className="text-xs font-mono font-bold text-zinc-500 block mb-2 uppercase">Aufgaben-Reisegrad</span>
                 
                 <div className="h-28 flex items-center justify-center relative">
                   <ResponsiveContainer width="100%" height="100%">
@@ -897,11 +897,11 @@ export default function ExecutiveCockpit({
                     <span className="text-sm font-mono font-black text-zs-blau-schwarz">
                       {tasks.length > 0 ? ((tasksCompletedCount / tasks.length) * 100).toFixed(0) : 0}%
                     </span>
-                    <span className="text-[7px] text-zinc-400 font-mono uppercase font-bold">Erfüllt</span>
+                    <span className="text-[7px] text-zinc-500 font-mono uppercase font-bold">Erfüllt</span>
                   </div>
                 </div>
 
-                <div className="flex justify-center gap-4 mt-2.5 text-[10px] font-mono">
+                <div className="flex justify-center gap-4 mt-2.5 text-xs font-mono">
                   <span className="flex items-center gap-1">
                     <span className="w-2 h-2 rounded bg-[#58B49D]"></span> Erledigt ({tasksCompletedCount})
                   </span>
@@ -911,7 +911,7 @@ export default function ExecutiveCockpit({
                 </div>
               </div>
             ) : (
-              <div className="bg-zinc-50/50 p-4 rounded-xl border border-zinc-150 mb-5 text-center text-xs text-zinc-400">
+              <div className="bg-zinc-50/50 p-4 rounded-xl border border-zinc-150 mb-5 text-center text-xs text-zinc-500">
                 <ListTodo className="w-6 h-6 text-zinc-300 mx-auto mb-1.5" />
                 Übergeordnetes Steuerungsorgan: Keine Aufgaben definiert.
               </div>
@@ -919,11 +919,11 @@ export default function ExecutiveCockpit({
 
             {/* LIVE EDITABLE URGENT TO-DO ACTION COMPONENT */}
             <div className="space-y-2">
-              <span className="text-[10px] font-mono font-extrabold text-[#D04C3D] uppercase block px-1">Dringende Handlungsaufforderungen</span>
+              <span className="text-xs font-mono font-extrabold text-[#D04C3D] uppercase block px-1">Dringende Handlungsaufforderungen</span>
               
               <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
                 {tasks.filter(t => t.status !== 'erledigt').slice(0, 3).length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-6 bg-zinc-50 border border-zinc-200/80 rounded-xl text-zinc-400 font-mono text-[10px] text-center italic">
+                  <div className="flex flex-col items-center justify-center py-6 bg-zinc-50 border border-zinc-200/80 rounded-xl text-zinc-500 font-mono text-xs text-center italic">
                     <CheckCircle2 className="w-6 h-6 text-emerald-500 mb-1" />
                     Revisionsfreigaben erfolgt &amp; alle Tasks erledigt!
                   </div>
@@ -936,17 +936,17 @@ export default function ExecutiveCockpit({
                       <div className="flex items-start gap-2 min-w-0">
                         <button 
                           onClick={() => handleToggleTask(t.id, t.status)}
-                          className="mt-0.5 text-zinc-400 hover:text-zs-blau-schwarz transition cursor-pointer"
+                          className="mt-0.5 text-zinc-500 hover:text-zs-blau-schwarz transition cursor-pointer"
                           title="Als erledigt kennzeichnen"
                         >
                           <div className="w-3.5 h-3.5 rounded-sm border border-zinc-300 hover:border-zs-blau-schwarz bg-white flex items-center justify-center">
-                            <span className="text-[8px] font-black scale-75 opacity-0 hover:opacity-80">✓</span>
+                            <span className="text-xs font-black scale-75 opacity-0 hover:opacity-80">✓</span>
                           </div>
                         </button>
                         <div className="min-w-0">
                           <span className="font-bold text-zinc-800 truncate line-clamp-1 block leading-tight">{t.title}</span>
                           {t.dueDate && (
-                            <span className="text-[9px] text-[#D04C3D] font-mono flex items-center gap-1 mt-0.5 font-semibold">
+                            <span className="text-xs text-[#D04C3D] font-mono flex items-center gap-1 mt-0.5 font-semibold">
                               <Calendar className="w-2.5 h-2.5 text-[#D04C3D]/60" />
                               Frist: {t.dueDate}
                             </span>
@@ -954,10 +954,10 @@ export default function ExecutiveCockpit({
                         </div>
                       </div>
                       {/* Priority badge */}
-                      <span className={`text-[8px] font-mono uppercase font-bold px-1.5 py-0.5 rounded border leading-none shrink-0 ${
-                        t.priority === 'hoch' ? 'bg-red-50 text-red-650 border-red-150' :
-                        t.priority === 'mittel' ? 'bg-amber-50 text-amber-600 border-amber-105' :
-                        'bg-slate-50 text-slate-500 border-slate-105'
+                      <span className={`text-xs font-mono uppercase font-bold px-1.5 py-0.5 rounded border leading-none shrink-0 ${
+                        t.priority === 'hoch' ? 'bg-red-50 text-red-650 border-red-100' :
+                        t.priority === 'mittel' ? 'bg-amber-50 text-amber-600 border-amber-100' :
+                        'bg-slate-50 text-slate-500 border-slate-100'
                       }`}>
                         {t.priority}
                       </span>
@@ -969,7 +969,7 @@ export default function ExecutiveCockpit({
 
           </div>
 
-          <div className="pt-3 border-t border-zinc-100 flex items-center justify-between font-mono text-[9px] text-zinc-500">
+          <div className="pt-3 border-t border-zinc-100 flex items-center justify-between gap-2 font-mono text-xs text-zinc-500">
             <span>Meilensteine gesamt (WIN.DN):</span>
             <span className="font-bold text-zs-blau-schwarz">{activeUseCasesCount} Use-Cases aktiv</span>
           </div>

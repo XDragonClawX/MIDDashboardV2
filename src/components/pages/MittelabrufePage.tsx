@@ -149,8 +149,8 @@ export default function MittelabrufePage({
         <div className="bg-[#BA8B68]/10 border border-zs-papier-braun/25 p-5 rounded-2xl flex flex-col justify-between">
           <div>
             <div className="flex justify-between items-center">
-              <span className="text-[10px] font-mono font-bold text-zinc-500 tracking-wider">JÄHRLICHER KASSENSCHLUSS</span>
-              <span className="text-[10px] font-mono bg-zs-papier-braun text-white font-bold px-2 py-0.5 rounded">15. November</span>
+              <span className="text-xs font-mono font-bold text-zinc-500 tracking-wider">JÄHRLICHER KASSENSCHLUSS</span>
+              <span className="text-xs font-mono bg-zs-papier-braun text-white font-bold px-2 py-0.5 rounded">15. November</span>
             </div>
             <div className="text-5xl font-mono font-black text-zs-papier-braun mt-4 tracking-tighter">
               {daysLeft > 0 ? `${daysLeft} Tage` : 'Frist fällig'}
@@ -169,7 +169,7 @@ export default function MittelabrufePage({
         {/* Priority 1 Checklist */}
         <div className="bg-white p-5 rounded-2xl border border-zinc-200 shadow-xs lg:col-span-2">
           <div className="flex justify-between items-center mb-3">
-            <h3 className="text-xs font-mono font-bold tracking-wider text-zinc-400 uppercase">
+            <h3 className="text-xs font-mono font-bold tracking-wider text-zinc-500 uppercase">
               Checkliste Kassenschluss-Vorbereitung (15. Nov.)
             </h3>
             <span className="text-xs font-mono font-bold text-zs-textil-gruen bg-zs-textil-gruen/10 px-2 py-0.5 rounded">
@@ -184,7 +184,7 @@ export default function MittelabrufePage({
                 onClick={() => toggleCheck(item.id)}
                 className={`flex gap-3 text-xs items-start p-2.5 rounded-lg border cursor-pointer select-none transition-all ${
                   item.completed
-                    ? 'bg-zinc-50 border-zinc-150 text-zinc-400'
+                    ? 'bg-zinc-50 border-zinc-150 text-zinc-500'
                     : 'bg-white border-zinc-200 text-zs-blau-schwarz hover:border-zinc-300'
                 }`}
               >
@@ -194,7 +194,7 @@ export default function MittelabrufePage({
                   onChange={() => {}} // toggled on container tap
                   className="w-4 h-4 rounded border-zinc-300 text-zs-blau-schwarz focus:ring-zs-blau-schwarz mt-0.5 cursor-pointer"
                 />
-                <span className={item.completed ? 'line-through text-zinc-400' : 'font-medium'}>
+                <span className={item.completed ? 'line-through text-zinc-500' : 'font-medium'}>
                   {item.text}
                 </span>
               </div>
@@ -207,19 +207,19 @@ export default function MittelabrufePage({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="space-y-4">
           <div className="bg-white p-5 rounded-2xl border border-zinc-200">
-            <div className="text-[10px] font-mono text-zinc-400">BEANTRAGT IN PERIODE</div>
+            <div className="text-xs font-mono text-zinc-500">BEANTRAGT IN PERIODE</div>
             <div className="text-2xl font-mono font-bold text-zs-blau-schwarz mt-1">
               {formatEuro(totBeantragt, 2)}
             </div>
           </div>
           <div className="bg-white p-5 rounded-2xl border border-zinc-200">
-            <div className="text-[10px] font-mono text-zinc-400 font-semibold text-zs-textil-gruen">EINGEGANGEN</div>
+            <div className="text-xs font-mono text-zinc-500 font-semibold text-zs-textil-gruen">EINGEGANGEN</div>
             <div className="text-2xl font-mono font-bold text-zs-textil-gruen mt-1">
               {formatEuro(totEingegangen, 2)}
             </div>
           </div>
           <div className="bg-white p-5 rounded-2xl border border-zinc-200">
-            <div className="text-[10px] font-mono text-zinc-400 font-semibold text-amber-500">AUSSTEHENDER BETRAG</div>
+            <div className="text-xs font-mono text-zinc-500 font-semibold text-amber-500">AUSSTEHENDER BETRAG</div>
             <div className="text-2xl font-mono font-bold text-amber-500 mt-1">
               {formatEuro(pendingFunds, 2)}
             </div>
@@ -227,10 +227,10 @@ export default function MittelabrufePage({
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-zinc-200 shadow-xs lg:col-span-2">
-          <h3 className="text-xs font-mono font-bold tracking-wider text-zinc-400 uppercase mb-4">Beantragter vs. Eingegangener Cashflow (Prüfzyklus)</h3>
+          <h3 className="text-xs font-mono font-bold tracking-wider text-zinc-500 uppercase mb-4">Beantragter vs. Eingegangener Cashflow (Prüfzyklus)</h3>
           <div className="h-64">
             {chartsData.length === 0 ? (
-              <div className="h-full flex items-center justify-center font-mono text-xs text-zinc-400">Keine Daten vorhanden</div>
+              <div className="h-full flex items-center justify-center font-mono text-xs text-zinc-500">Keine Daten vorhanden</div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartsData} margin={{ left: -15, right: 10 }}>
@@ -251,7 +251,7 @@ export default function MittelabrufePage({
       {/* Interactive Mittelgeber Filter row */}
       <div className="bg-white p-4 rounded-xl border border-zinc-200 flex flex-wrap gap-4 items-center justify-between">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs font-mono font-bold text-zinc-400 uppercase">Mittelgeber filtern:</span>
+          <span className="text-xs font-mono font-bold text-zinc-500 uppercase">Mittelgeber filtern:</span>
           <div className="flex flex-wrap gap-1">
             {[
               { key: 'all', label: 'Alle Mittelgeber' },
@@ -289,7 +289,7 @@ export default function MittelabrufePage({
                 onGeberChange('all');
               }
             }}
-            className="text-[10px] font-mono font-bold text-[#D04C3D] hover:underline flex items-center gap-1 bg-red-50 px-2 py-1 rounded border border-red-200/50 cursor-pointer"
+            className="text-xs font-mono font-bold text-[#D04C3D] hover:underline flex items-center gap-1 bg-red-50 px-2 py-1 rounded border border-red-200/50 cursor-pointer"
           >
             ✕ Filter aufheben
           </button>
@@ -299,13 +299,13 @@ export default function MittelabrufePage({
       {/* Tabular view of Abrufe */}
       <div className="bg-white rounded-2xl border border-zinc-200 shadow-xs overflow-hidden">
         <div className="p-5 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/50">
-          <span className="font-mono text-xs font-bold text-zinc-400 uppercase tracking-wider">Ergebnisliste</span>
+          <span className="font-mono text-xs font-bold text-zinc-500 uppercase tracking-wider">Ergebnisliste</span>
           <span className="text-xs text-zinc-500 font-mono">{filteredAbrufe.length} drawings found</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-[10px] text-zinc-400 tracking-wider">
+              <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 tracking-wider">
                 <th className="p-3 pl-5">Abrufnummer</th>
                 <th className="p-3">Zeitraum</th>
                 <th className="p-3">Mittelgeber</th>
@@ -319,7 +319,7 @@ export default function MittelabrufePage({
             <tbody>
               {filteredAbrufe.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="p-8 text-center text-xs text-zinc-400 font-mono">
+                  <td colSpan={8} className="p-8 text-center text-xs text-zinc-500 font-mono">
                     Keine Mittelabrufe registriert für {activeYearLabel}.
                   </td>
                 </tr>
@@ -331,7 +331,7 @@ export default function MittelabrufePage({
                       <td className="p-3 pl-5 font-mono text-xs font-bold text-zs-blau-schwarz">{a.abrufnummer}</td>
                       <td className="p-3 text-xs text-zinc-600">{formatDate(a.zeitraumVon)} – {formatDate(a.zeitraumBis)}</td>
                       <td className="p-3 text-xs">
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold ${
+                        <span className={`px-2 py-0.5 rounded text-xs font-mono font-semibold ${
                           isBafa ? 'bg-[#041422]/10 text-zs-blau-schwarz' : 'bg-[#BA8B68]/15 text-[#7a4a1e]'
                         }`}>
                           {isBafa ? 'BAFA (Mitte)' : 'LHO (Düsseldorf)'}
@@ -344,7 +344,7 @@ export default function MittelabrufePage({
                       <td className="p-3 text-center text-xs relative">
                         <button
                           onClick={() => setActiveDropdownId(activeDropdownId === a.id ? null : a.id)}
-                          className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono tracking-wider transition-all border cursor-pointer ${
+                          className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold font-mono tracking-wider transition-all border cursor-pointer ${
                             a.status === 'EINGEREICHT' ? 'bg-[#58B49D]/10 text-[#2a7060] border-[#58B49D]/35' :
                             a.status === 'IN_PRUEFUNG' ? 'bg-[#7F6DBA]/10 text-[#54468f] border-[#7F6DBA]/35' :
                             a.status === 'ARCHIVIERT' ? 'bg-zinc-100 text-zinc-600 border-zinc-200' :
@@ -390,12 +390,12 @@ export default function MittelabrufePage({
           <div className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-md w-full overflow-hidden animate-fade-in">
             <div className="p-5 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/30">
               <h3 className="font-display font-bold text-lg text-zs-blau-schwarz">Mittelabruf registrieren</h3>
-              <button onClick={() => setShowAddModal(false)} className="text-zinc-400 hover:text-zs-blau-schwarz transition-all text-xl font-bold cursor-pointer">✕</button>
+              <button onClick={() => setShowAddModal(false)} className="text-zinc-500 hover:text-zs-blau-schwarz transition-all text-xl font-bold cursor-pointer">✕</button>
             </div>
             <form onSubmit={handleAddSubmit}>
               <div className="p-6 space-y-4">
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Abrufnummer <span className="text-red-500">*</span></label>
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Abrufnummer <span className="text-red-500">*</span></label>
                   <input
                     type="text"
                     placeholder="z.B. BAFA-2025-Q4-01"
@@ -407,7 +407,7 @@ export default function MittelabrufePage({
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Mittelgeber</label>
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Mittelgeber</label>
                   <select
                     value={maGeber}
                     onChange={(e) => setMaGeber(e.target.value as 'BAFA_BUND' | 'LHO_LAND')}
@@ -420,7 +420,7 @@ export default function MittelabrufePage({
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Von</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Von</label>
                     <input
                       type="date"
                       value={maVon}
@@ -430,7 +430,7 @@ export default function MittelabrufePage({
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Bis</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Bis</label>
                     <input
                       type="date"
                       value={maBis}
@@ -443,7 +443,7 @@ export default function MittelabrufePage({
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Beantragter Wert (€)</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Beantragter Wert (€)</label>
                     <input
                       type="number"
                       step="0.01"
@@ -455,7 +455,7 @@ export default function MittelabrufePage({
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Eingegangener Wert (€)</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Eingegangener Wert (€)</label>
                     <input
                       type="number"
                       step="0.01"
@@ -469,7 +469,7 @@ export default function MittelabrufePage({
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Auszahlungsquartal</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Auszahlungsquartal</label>
                     <select
                       value={maQ}
                       onChange={(e) => setMaQ(Number(e.target.value))}
@@ -482,7 +482,7 @@ export default function MittelabrufePage({
                     </select>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Status</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Status</label>
                     <select
                       value={maStatus}
                       onChange={(e) => setMaStatus(e.target.value as Mittelabruf['status'])}

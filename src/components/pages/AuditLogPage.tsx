@@ -59,7 +59,7 @@ export default function AuditLogPage({ logs }: AuditLogPageProps) {
 
       {/* Filter console bar */}
       <div className="bg-white p-4 rounded-xl border border-zinc-200 flex flex-wrap gap-4 items-center">
-        <span className="font-mono text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Filter:</span>
+        <span className="font-mono text-xs font-bold text-zinc-500 uppercase tracking-widest">Filter:</span>
         <input
           type="text"
           placeholder="Auszüge suchen (z.B. 'Rechnungsnr', 'Stelle Elena')..."
@@ -67,7 +67,7 @@ export default function AuditLogPage({ logs }: AuditLogPageProps) {
           onChange={(e) => setSearchQuery(e.target.value)}
           className="text-xs border border-zinc-300 rounded-md px-3 py-1.5 outline-none focus:border-zs-blau-schwarz w-full sm:w-80"
         />
-        <div className="text-xs text-zinc-400 font-mono ml-auto">
+        <div className="text-xs text-zinc-500 font-mono ml-auto">
           Geladene Einträge: <strong>{filteredLogs.length} Buchungen</strong>
         </div>
       </div>
@@ -77,7 +77,7 @@ export default function AuditLogPage({ logs }: AuditLogPageProps) {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-[9px] text-zinc-400 tracking-wider">
+              <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 tracking-wider">
                 <th className="p-3 pl-5 w-40">Zeitstempel</th>
                 <th className="p-3 w-32">ERP-Modul</th>
                 <th className="p-3 w-28">Vorgang</th>
@@ -88,24 +88,24 @@ export default function AuditLogPage({ logs }: AuditLogPageProps) {
             <tbody>
               {filteredLogs.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="p-8 text-center text-xs text-zinc-400 font-mono">Keine Logfiles vorhanden.</td>
+                  <td colSpan={5} className="p-8 text-center text-xs text-zinc-500 font-mono">Keine Logfiles vorhanden.</td>
                 </tr>
               ) : (
                 filteredLogs.map((l) => {
                   const isCreate = l.action.toLowerCase() === 'create';
                   const isDelete = l.action.toLowerCase() === 'delete';
                   return (
-                    <tr key={l.id} className="border-b border-zinc-100 hover:bg-zinc-50/50 transition-colors font-mono text-[11px]">
-                      <td className="p-3 pl-5 text-zinc-400">{formatDate(l.timestamp)} &middot; {new Date(l.timestamp).toLocaleTimeString('de-DE')}</td>
+                    <tr key={l.id} className="border-b border-zinc-100 hover:bg-zinc-50/50 transition-colors font-mono text-xs">
+                      <td className="p-3 pl-5 text-zinc-500">{formatDate(l.timestamp)} &middot; {new Date(l.timestamp).toLocaleTimeString('de-DE')}</td>
                       <td className="p-3">
-                        <span className="px-2 py-0.5 rounded text-[10px] bg-zinc-100 text-zinc-700 font-bold">
+                        <span className="px-2 py-0.5 rounded text-xs bg-zinc-100 text-zinc-700 font-bold">
                           {l.module}
                         </span>
                       </td>
                       <td className="p-3">
-                        <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
+                        <span className={`inline-block px-2 py-0.5 rounded text-xs font-bold ${
                           isCreate ? 'bg-emerald-50 text-emerald-800' :
-                          isDelete ? 'bg-red-50 text-red-00' :
+                          isDelete ? 'bg-red-50 text-red-700' :
                           'bg-amber-50 text-amber-800'
                         }`}>
                           {l.action}
