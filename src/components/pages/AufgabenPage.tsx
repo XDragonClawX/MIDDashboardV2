@@ -207,7 +207,7 @@ export default function AufgabenPage({
       case 'erledigt':
         return <CheckCircle2 className="w-5 h-5 text-emerald-500 cursor-pointer transition" />;
       case 'in_bearbeitung':
-        return <Clock className="w-5 h-5 text-amber-500 cursor-pointer transition" />;
+        return <Clock className="w-5 h-5 text-amber-700 cursor-pointer transition" />;
       default:
         return <Circle className="w-5 h-5 text-zinc-400 cursor-pointer transition" />;
     }
@@ -239,7 +239,7 @@ export default function AufgabenPage({
           <span>🧠 Systematik der Verknüpfung: Relationaler Poly-Assoziations-Ansatz</span>
         </div>
         <p className="leading-relaxed">
-          Für dieses IT-Projektsteuerungssystem wurde ein <strong>zentralisiertes relationales Modell</strong> als die am besten geeignete Methode ermittelt. Die Verknüpfung erfolgt über optionale, indexierte Fremdschlüssel (<code className="font-mono text-zs-textil-gruen-text bg-[#58B49D]/15 px-1 rounded-md">useCaseId</code>, <code className="font-mono text-zs-textil-gruen-text bg-[#58B49D]/15 px-1 rounded-md">vergabeId</code>, <code className="font-mono text-zs-textil-gruen-text bg-[#58B49D]/15 px-1 rounded-md">rechnungId</code>).
+          Für dieses IT-Projektsteuerungssystem wurde ein <strong>zentralisiertes relationales Modell</strong> als die am besten geeignete Methode ermittelt. Die Verknüpfung erfolgt über optionale, indexierte Fremdschlüssel (<code className="font-mono text-emerald-800 bg-[#58B49D]/15 px-1 rounded-md">useCaseId</code>, <code className="font-mono text-emerald-800 bg-[#58B49D]/15 px-1 rounded-md">vergabeId</code>, <code className="font-mono text-emerald-800 bg-[#58B49D]/15 px-1 rounded-md">rechnungId</code>).
         </p>
         <ul className="list-disc leading-relaxed list-inside pl-1 space-y-1 text-zinc-600">
           <li><strong>Zentrale Aufgabensteuerung (Single Source of Truth)</strong>: Verhindert Daten-Silos. Alle To-Dos werden in einer Datenbank gepflegt und sind instantan global auswertbar (KPIs).</li>
@@ -259,12 +259,12 @@ export default function AufgabenPage({
           <div className="text-2xl font-mono font-bold text-zinc-600 mt-1">{openCount}</div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
-          <div className="text-xs text-zinc-500 font-semibold text-amber-500">IN BEARBEITUNG</div>
-          <div className="text-2xl font-mono font-bold text-amber-500 mt-1">{progCount}</div>
+          <div className="text-xs text-zinc-500 font-semibold text-amber-700">IN BEARBEITUNG</div>
+          <div className="text-2xl font-mono font-bold text-amber-700 mt-1">{progCount}</div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
-          <div className="text-xs text-zinc-500 font-semibold text-emerald-600">ERLEDIGT</div>
-          <div className="text-2xl font-mono font-bold text-emerald-600 mt-1">{doneCount}</div>
+          <div className="text-xs text-zinc-500 font-semibold text-emerald-700">ERLEDIGT</div>
+          <div className="text-2xl font-mono font-bold text-emerald-700 mt-1">{doneCount}</div>
         </div>
       </div>
 
@@ -394,10 +394,10 @@ export default function AufgabenPage({
           {/* COLUMN: IN BEARBEITUNG */}
           <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-4 flex flex-col min-h-96">
             <div className="flex justify-between items-center pb-2 border-b border-zinc-200 mb-4">
-              <span className="text-xs font-medium text-amber-500 flex items-center gap-1.5">
+              <span className="text-xs font-medium text-amber-700 flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span> In Bearbeitung
               </span>
-              <span className="font-mono text-xs text-amber-600 bg-amber-50 p-0.5 px-2 rounded-md border border-amber-200 font-bold">
+              <span className="font-mono text-xs text-amber-700 bg-amber-50 p-0.5 px-2 rounded-md border border-amber-200 font-bold">
                 {filteredTasks.filter(t => t.status === 'in_bearbeitung').length}
               </span>
             </div>
@@ -433,7 +433,7 @@ export default function AufgabenPage({
           {/* COLUMN: ERLEDIGT */}
           <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-4 flex flex-col min-h-96">
             <div className="flex justify-between items-center pb-2 border-b border-zinc-200 mb-4">
-              <span className="text-xs font-medium text-emerald-600 flex items-center gap-1.5">
+              <span className="text-xs font-medium text-emerald-700 flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Erledigt
               </span>
               <span className="font-mono text-xs text-emerald-700 bg-emerald-50 p-0.5 px-2 rounded-md border border-emerald-200 font-bold">
@@ -550,7 +550,7 @@ export default function AufgabenPage({
                     </td>
                     <td className="p-4 text-right">
                       {deleteConfirmId === t.id ? (
-                        <div className="inline-flex items-center gap-1.5 p-1 px-2 bg-red-50 border border-red-200 rounded-md text-xs font-mono">
+                        <div className="inline-flex items-center gap-1.5 p-1 px-2 bg-red-50 border border-red-200 rounded-md text-xs tabular-nums">
                           <span className="text-red-700 font-bold">Löschen?</span>
                           <button
                             onClick={() => {
@@ -579,7 +579,7 @@ export default function AufgabenPage({
                           </button>
                           <button
                             onClick={() => setDeleteConfirmId(t.id)}
-                            className="p-1.5 border border-zinc-200 text-red-500 hover:bg-red-50 rounded-md transition cursor-pointer"
+                            className="p-1.5 border border-zinc-200 text-red-600 hover:bg-red-50 rounded-md transition cursor-pointer"
                             title="Löschen"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -616,7 +616,7 @@ export default function AufgabenPage({
               {/* Title */}
               <div className="space-y-1">
                 <label className="text-xs font-medium text-zinc-500">
-                  Titel der Aufgabe <span className="text-red-500">*</span>
+                  Titel der Aufgabe <span className="text-red-600">*</span>
                 </label>
                 <input
                   type="text"
@@ -719,7 +719,7 @@ export default function AufgabenPage({
                 {/* Vergabe Selection */}
                 <div className="space-y-1">
                   <label className="text-xs font-medium text-zinc-500 flex items-center gap-1">
-                    <Award className="w-3 h-3 text-amber-600" /> Ausgeschriebenes Vergabeverfahren
+                    <Award className="w-3 h-3 text-amber-700" /> Ausgeschriebenes Vergabeverfahren
                   </label>
                   <select
                     value={taskVergabeId}
@@ -886,7 +886,7 @@ function TaskCard({
       {/* Card actions */}
       <div className="border-t border-zinc-100 pt-2 flex items-center justify-end gap-1.5 h-7">
         {deleteConfirmId === task.id ? (
-          <div className="flex items-center gap-1 px-1 text-xs font-mono bg-red-50 border border-red-200 rounded-md w-full justify-between">
+          <div className="flex items-center gap-1 px-1 text-xs bg-red-50 border border-red-200 rounded-md w-full justify-between tabular-nums">
             <span className="text-red-700 font-bold">Löschen?</span>
             <div className="flex gap-1">
               <button
@@ -913,7 +913,7 @@ function TaskCard({
             </button>
             <button
               onClick={() => onDeleteClick(task.id)}
-              className="p-1 text-red-500 hover:bg-red-50 rounded-md transition cursor-pointer text-xs"
+              className="p-1 text-red-600 hover:bg-red-50 rounded-md transition cursor-pointer text-xs"
             >
               ✕
             </button>

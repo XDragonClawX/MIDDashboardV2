@@ -201,7 +201,7 @@ export default function AuditLogPage({ logs }: AuditLogPageProps) {
                       {isExpanded && hasDiff && (
                         <tr className="bg-zinc-50/90 border-b border-zinc-200">
                           <td colSpan={6} className="p-4">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs tabular-nums">
                               <div className="p-3 rounded-md bg-white border border-zinc-200">
                                 <div className="font-bold text-zinc-500 uppercase mb-1">Vorher (Before)</div>
                                 <pre className="whitespace-pre-wrap break-all text-zinc-700">

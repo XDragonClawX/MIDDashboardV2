@@ -302,7 +302,7 @@ export default function PartnerPage({
       {importError && (
         <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl flex items-center justify-between gap-3 text-xs font-semibold">
           <div>{importError}</div>
-          <button onClick={() => setImportError(null)} className="text-red-500 hover:text-red-700 font-bold cursor-pointer">
+          <button onClick={() => setImportError(null)} className="text-red-600 hover:text-red-700 font-bold cursor-pointer">
             ✕
           </button>
         </div>
@@ -472,7 +472,7 @@ export default function PartnerPage({
                         </button>
                         <button
                           onClick={() => setDeleteConfirmId(p.id)}
-                          className="px-2 py-1 text-red-500 rounded-md hover:bg-red-50 transition cursor-pointer"
+                          className="px-2 py-1 text-red-600 rounded-md hover:bg-red-50 transition cursor-pointer"
                         >
                           Löschen
                         </button>
@@ -531,7 +531,7 @@ export default function PartnerPage({
                         {p.email && <div className="text-xs font-mono text-zinc-500">{p.email}</div>}
                       </td>
                       <td className="p-3 text-xs text-zinc-500">{p.ort || 'Düren'}</td>
-                      <td className="p-3 text-xs font-medium text-emerald-600">
+                      <td className="p-3 text-xs font-medium text-emerald-700">
                         {p.status}
                       </td>
                       <td className="p-3 text-right space-x-1.5 whitespace-nowrap pl-4">
@@ -563,7 +563,7 @@ export default function PartnerPage({
                             </button>
                             <button
                               onClick={() => setDeleteConfirmId(p.id)}
-                              className="px-2 py-1 rounded-md text-red-500 hover:bg-red-50 transition text-xs font-semibold cursor-pointer"
+                              className="px-2 py-1 rounded-md text-red-600 hover:bg-red-50 transition text-xs font-semibold cursor-pointer"
                             >
                               Löschen
                             </button>
@@ -692,7 +692,7 @@ export default function PartnerPage({
               </table>
             </div>
 
-            <div className="flex gap-4 pt-2 text-xs font-mono text-zinc-500 justify-end">
+            <div className="flex gap-4 pt-2 text-xs text-zinc-500 justify-end tabular-nums">
               <span className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-[#58B49D]" /> ★ PILOT (Active Use Case)
               </span>
@@ -813,7 +813,7 @@ export default function PartnerPage({
               <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
                 <div className="flex flex-col gap-1">
                   <label className="text-xs font-medium text-zinc-500">
-                    Partner-/Firmenname <span className="text-red-500">*</span>
+                    Partner-/Firmenname <span className="text-red-600">*</span>
                   </label>
                   <input
                     type="text"

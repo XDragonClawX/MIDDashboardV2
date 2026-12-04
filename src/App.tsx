@@ -2321,7 +2321,7 @@ export default function App() {
                 WIN.DN Wirtschaftsförderung Düren GmbH &middot; STARK-Förderkennzeichen {PROFI_STARK_FKZ}
               </div>
             </div>
-            <div className="text-right text-xs font-mono text-zinc-600">
+            <div className="text-right text-xs text-zinc-600 tabular-nums">
               <div>Scope: {activeYearLabel} &middot; 90 % Bund / 10 % Eigenanteil</div>
               <div>
                 Planstand: {AZA_VERSION_META[settings.azaVersion].shortLabel} &middot; Druckdatum:{' '}
@@ -2634,7 +2634,7 @@ export default function App() {
               )}
             </div>
 
-            <div className="p-3 border-t border-zinc-200 bg-zinc-50/50 flex justify-between text-xs font-mono text-zinc-500">
+            <div className="p-3 border-t border-zinc-200 bg-zinc-50/50 flex justify-between text-xs text-zinc-500 tabular-nums">
               <span>Navigieren Sie per Mausklick</span>
               <span>Made in Düren &bull; WIN.DN</span>
             </div>

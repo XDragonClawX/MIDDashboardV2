@@ -82,6 +82,8 @@
   --color-zinc-250: #dcdce0;
   --color-zinc-450: #8d8d96;
   --color-zinc-650: #494951;
+  /* zinc-500 etwas dunkler als Standard: auf der warm-grauen Fläche sonst nur 4,4:1 */
+  --color-zinc-500: #66666e;
 
   /* Motion-Tokens: eine Kurve für Ein- und Ausblenden, Standarddauer 150 ms.
      Gleiche Werte in src/motion.ts für motion und Recharts. */

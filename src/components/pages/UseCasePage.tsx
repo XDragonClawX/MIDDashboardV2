@@ -657,9 +657,9 @@ export default function UseCasePage({
         </div>
 
         {batch2SyncToast && (
-          <div className="mt-2.5 p-2.5 px-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-mono flex items-center justify-between">
+          <div className="mt-2.5 p-2.5 px-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between tabular-nums">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
               <span>{batch2SyncToast}</span>
             </div>
             <button
@@ -809,7 +809,7 @@ export default function UseCasePage({
                           </button>
                           <button
                             onClick={(e) => handleDeleteClick(u.id, e)}
-                            className="p-1 px-1.5 rounded-md border border-red-100 text-red-400 hover:bg-red-500 hover:text-white transition text-xs cursor-pointer"
+                            className="p-1 px-1.5 rounded-md border border-red-100 text-red-600 hover:bg-red-500 hover:text-white transition text-xs cursor-pointer"
                             title="Löschen"
                           >
                             ✕
@@ -859,7 +859,7 @@ export default function UseCasePage({
                   </div>
 
                   {/* Quiet metadata row with dot separator */}
-                  <div className="mt-3 text-xs font-mono text-zinc-500">
+                  <div className="mt-3 text-xs text-zinc-500 tabular-nums">
                     {u.branche} &middot; {u.reifegrad}{u.deadline ? ` · Frist ${formatDate(u.deadline)}` : ''}
                   </div>
 
@@ -1084,7 +1084,7 @@ export default function UseCasePage({
                           }}
                           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-zinc-300 bg-white text-xs font-bold text-zinc-700 hover:bg-zinc-100 cursor-pointer"
                         >
-                          {steckbriefCopied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                          {steckbriefCopied ? <Check className="w-3 h-3 text-emerald-700" /> : <Copy className="w-3 h-3" />}
                           {steckbriefCopied ? 'Kopiert' : 'Text kopieren'}
                         </button>
                         <button
@@ -1258,7 +1258,7 @@ export default function UseCasePage({
                           )}
                           <button
                             onClick={() => handleDeleteTodo(activeUc.id, todo.id)}
-                            className="text-red-400 hover:text-red-600 hover:bg-red-50 p-1 rounded-md cursor-pointer"
+                            className="text-red-600 hover:text-red-600 hover:bg-red-50 p-1 rounded-md cursor-pointer"
                             title="Löschen"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -1368,11 +1368,11 @@ export default function UseCasePage({
                         <div className="truncate max-w-[70%] font-semibold text-zinc-800">
                           {r.rechnungsnummer} &middot; {r.rechnungssteller}
                         </div>
-                        <div className="flex items-center gap-2 font-mono">
+                        <div className="flex items-center gap-2 tabular-nums">
                           <strong>{formatEuro(r.betragNetto)}</strong>
                           <button
                             onClick={() => onUnlinkInvoice(activeUc.id, r.id)}
-                            className="text-red-500 font-bold hover:bg-red-50 p-1 rounded-md cursor-pointer"
+                            className="text-red-600 font-bold hover:bg-red-50 p-1 rounded-md cursor-pointer"
                             title="Zuordnung entfernen"
                           >
                             ✕
@@ -1438,7 +1438,7 @@ export default function UseCasePage({
                     className="w-full px-3 py-2 bg-white border border-zinc-200 outline-none focus:border-zs-blau-schwarz rounded-lg text-xs"
                     required
                   />
-                  <div className="flex justify-between items-center text-xs font-mono text-zinc-500">
+                  <div className="flex justify-between items-center text-xs text-zinc-500 tabular-nums">
                     <span>Revisionssicher protokolliert</span>
                     <button
                       type="submit"
@@ -1461,11 +1461,11 @@ export default function UseCasePage({
                           n.type === 'meeting' ? 'bg-zs-textil-gruen' :
                           'bg-zs-blau-schwarz'
                         }`} />
-                        <div className="flex justify-between items-baseline font-mono text-xs text-zinc-500 mb-0.5">
+                        <div className="flex justify-between items-baseline text-xs text-zinc-500 mb-0.5 tabular-nums">
                           <span className="font-semibold uppercase text-zinc-500">{n.type} &middot; {formatDate(n.date)}</span>
                           <button
                             onClick={() => onDeleteUcNote(activeUc.id, n.id)}
-                            className="text-red-400 opacity-40 hover:opacity-100 hover:text-red-600 font-bold ml-2 cursor-pointer"
+                            className="text-red-600 opacity-40 hover:opacity-100 hover:text-red-600 font-bold ml-2 cursor-pointer"
                           >
                             Löschen
                           </button>
@@ -1530,7 +1530,7 @@ export default function UseCasePage({
                 {/* Titel */}
                 <div className="flex flex-col gap-1">
                   <label className="text-xs font-medium text-zinc-500">
-                    Titel / Bezeichnung des Use-Cases <span className="text-red-500">*</span>
+                    Titel / Bezeichnung des Use-Cases <span className="text-red-600">*</span>
                   </label>
                   <input
                     type="text"

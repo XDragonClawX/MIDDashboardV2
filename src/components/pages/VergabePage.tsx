@@ -645,14 +645,14 @@ export default function VergabePage({
                             </div>
                           )}
                           {!v.bafaFreigabe && v.status !== 'abgeschlossen' && (
-                            <div className="text-xs font-mono text-red-700 font-semibold flex items-center gap-1 mt-0.5">
+                            <div className="text-xs text-red-700 font-semibold flex items-center gap-1 mt-0.5 tabular-nums">
                               <AlertTriangle className="w-3 h-3 shrink-0" />
                               <span>BAFA-Freigabe fehlt</span>
                             </div>
                           )}
 
                           {tasks && tasks.filter((t) => t.vergabeId === v.id).length > 0 && (
-                            <div className="mt-2 space-y-1 text-xs font-mono border-t border-zinc-100 pt-2">
+                            <div className="mt-2 space-y-1 text-xs border-t border-zinc-100 pt-2 tabular-nums">
                               <span className="text-zinc-500 block font-semibold">
                                 Aufgaben ({tasks.filter((t) => t.vergabeId === v.id && t.status === 'erledigt').length}/
                                 {tasks.filter((t) => t.vergabeId === v.id).length}):
@@ -708,7 +708,7 @@ export default function VergabePage({
                               </div>
                             </div>
                           ) : (
-                            <div className="flex gap-1.5 mt-2 pt-1.5 border-t border-zinc-100 text-xs font-mono">
+                            <div className="flex gap-1.5 mt-2 pt-1.5 border-t border-zinc-100 text-xs tabular-nums">
                               <button
                                 onClick={() => handleEditClick(v)}
                                 className="px-2 py-1 border border-zinc-200 rounded-md hover:bg-zs-blau-schwarz hover:text-white hover:border-zs-blau-schwarz transition-colors cursor-pointer flex-1"
@@ -904,8 +904,8 @@ export default function VergabePage({
               </div>
               {gamificationEnabled ? (
                 <div className="mt-1 flex items-baseline justify-between">
-                  <div className="text-2xl font-mono font-bold text-[#10B981] tabular-nums flex items-center gap-1.5">
-                    <Flame className="w-5 h-5 text-amber-500" />
+                  <div className="text-2xl font-mono font-bold text-emerald-700 tabular-nums flex items-center gap-1.5">
+                    <Flame className="w-5 h-5 text-amber-700" />
                     <span>
                       {oekoMetrics.protocolsInTime} / {oekoMetrics.protocolsExpected}
                     </span>
@@ -970,7 +970,7 @@ export default function VergabePage({
                         </h3>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2 font-mono text-xs tabular-nums">
+                      <div className="flex flex-wrap items-center gap-2 text-xs tabular-nums">
                         <span className="text-zinc-600">
                           Freigabe: <strong className="text-zs-blau-schwarz">{formatEuro(releasedSum, 2)}</strong> /{' '}
                           {formatEuro(basis, 2)}
@@ -1077,7 +1077,7 @@ export default function VergabePage({
                             />
                             <span>Ergebnisprotokoll 1 (1–2 S.) liegt vor</span>
                           </label>
-                          <label className="flex items-center gap-2 cursor-pointer font-mono text-xs tabular-nums">
+                          <label className="flex items-center gap-2 cursor-pointer text-xs tabular-nums">
                             <input
                               type="checkbox"
                               checked={c.abschlag1Freigegeben}
@@ -1149,7 +1149,7 @@ export default function VergabePage({
                             />
                             <span>Ergebnisprotokoll 2 (1–2 S.) liegt vor</span>
                           </label>
-                          <label className="flex items-center gap-2 cursor-pointer font-mono text-xs tabular-nums">
+                          <label className="flex items-center gap-2 cursor-pointer text-xs tabular-nums">
                             <input
                               type="checkbox"
                               checked={c.abschlag2Freigegeben}
@@ -1223,7 +1223,7 @@ export default function VergabePage({
                             />
                             <span>Abschluss-Reporting (5–10 S.) abgenommen</span>
                           </label>
-                          <label className="flex items-center gap-2 cursor-pointer font-mono text-xs tabular-nums">
+                          <label className="flex items-center gap-2 cursor-pointer text-xs tabular-nums">
                             <input
                               type="checkbox"
                               checked={c.schlusszahlungFreigegeben}
@@ -1304,7 +1304,7 @@ export default function VergabePage({
 
                 <div className="flex flex-col gap-1">
                   <label className="text-xs font-medium text-zinc-500">
-                    Vergabetitel <span className="text-red-500">*</span>
+                    Vergabetitel <span className="text-red-600">*</span>
                   </label>
                   <input
                     type="text"

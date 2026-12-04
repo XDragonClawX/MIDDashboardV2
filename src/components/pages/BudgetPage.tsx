@@ -377,7 +377,7 @@ export default function BudgetPage({
           <strong className="text-zs-blau-schwarz">{azaMeta.label}:</strong>{' '}
           <span className="text-zinc-600">{azaMeta.beschreibung}</span>
         </div>
-        <div className="font-mono text-xs tabular-nums shrink-0 text-right">
+        <div className="text-xs tabular-nums shrink-0 text-right">
           <span className="text-zinc-500">Gesamtplan: </span>
           <strong className="text-zs-blau-schwarz">{formatEuro(totalPlan, 2)}</strong>
           <span className="text-zinc-500"> ({formatEuro(plan9010.bund90, 2)} Bund)</span>
@@ -422,7 +422,7 @@ export default function BudgetPage({
           ))}
         </div>
 
-        <div className="inline-flex items-center gap-1 p-1 bg-zinc-100 rounded-lg border border-zinc-200 text-xs font-mono">
+        <div className="inline-flex items-center gap-1 p-1 bg-zinc-100 rounded-lg border border-zinc-200 text-xs tabular-nums">
           {(
             [
               { id: 'all', label: '100 % Gesamt' },
@@ -569,7 +569,7 @@ export default function BudgetPage({
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-100 pb-3">
               <div>
                 <h2 className="font-display font-semibold text-base text-zs-blau-schwarz flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-amber-600" />
+                  <Clock className="w-4 h-4 text-amber-700" />
                   <span>Verfalls-Radar &amp; Übertragungs-Assistent (Kassenschluss 15.11.)</span>
                 </h2>
                 <p className="text-xs text-zinc-500 mt-0.5">

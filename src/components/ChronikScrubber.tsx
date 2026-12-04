@@ -104,7 +104,7 @@ export default function ChronikScrubber({ frames }: ChronikScrubberProps) {
             aria-label="48-Monate Zeitstrahl-Scrubber"
             className="w-full accent-[#00B4D8] cursor-pointer"
           />
-          <div className="flex justify-between text-xs font-mono text-zinc-400">
+          <div className="flex justify-between text-xs text-zinc-400 tabular-nums">
             <span>04/2025 · Kickoff</span>
             <span>2026 · Pilotjahr</span>
             <span>2027 · Batch 2</span>

@@ -134,7 +134,7 @@ const STAGE_STYLE: Record<
     rightFace: '#075985',
     stroke: '#67e8f9',
     rimHighlight: '#cffafe',
-    badgeText: 'text-[#0284c7]',
+    badgeText: 'text-sky-700',
     accentHex: '#00B4D8',
     tailwindTopClass: 'fill-[#00B4D8] stroke-cyan-300',
     depth: 13,
@@ -149,7 +149,7 @@ const STAGE_STYLE: Record<
     rightFace: '#065f46',
     stroke: '#a7f3d0',
     rimHighlight: '#ecfdf5',
-    badgeText: 'text-[#10B981]',
+    badgeText: 'text-emerald-700',
     accentHex: '#10B981',
     tailwindTopClass: 'fill-[#10B981] stroke-emerald-200',
     depth: 19,
@@ -260,7 +260,7 @@ export default function HexTransformationMap({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono tabular-nums">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs tabular-nums">
           <div>
             <span className="text-zinc-500">Transformations-Index: </span>
             <strong className="text-zs-blau-schwarz">{indexMetrics.score}</strong>
@@ -269,12 +269,12 @@ export default function HexTransformationMap({
           <span className="text-zinc-300" aria-hidden="true">&middot;</span>
           <div>
             <span className="text-zinc-500">Booster: </span>
-            <strong className="text-[#10B981]">{indexMetrics.boosterCount} / {indexMetrics.boosterMax}</strong>
+            <strong className="text-emerald-700">{indexMetrics.boosterCount} / {indexMetrics.boosterMax}</strong>
           </div>
           <span className="text-zinc-300" aria-hidden="true">&middot;</span>
           <div>
             <span className="text-zinc-500">Ökoprofit: </span>
-            <strong className="text-[#00B4D8]">{indexMetrics.oekoCount} / {indexMetrics.oekoMax}</strong>
+            <strong className="text-cyan-700">{indexMetrics.oekoCount} / {indexMetrics.oekoMax}</strong>
           </div>
           <span className="text-zinc-300" aria-hidden="true">&middot;</span>
           <div className="text-zinc-500">
@@ -289,7 +289,7 @@ export default function HexTransformationMap({
         <div className="xl:col-span-7 bg-[#f8fafc] p-4 border-b xl:border-b-0 xl:border-r border-zinc-100 flex flex-col justify-between">
           {/* Status filter bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div className="inline-flex flex-wrap items-center gap-1 bg-white p-1 rounded-lg border border-zinc-200 text-xs font-mono">
+            <div className="inline-flex flex-wrap items-center gap-1 bg-white p-1 rounded-lg border border-zinc-200 text-xs tabular-nums">
               <button
                 type="button"
                 onClick={() => setStageFilter('all')}
@@ -606,7 +606,7 @@ export default function HexTransformationMap({
           </div>
 
           {/* Color Legend */}
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-zinc-600">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-600 tabular-nums">
             <div className="flex flex-wrap items-center gap-4">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-md bg-[#475569] border border-dashed border-slate-400 inline-block" />
@@ -665,7 +665,7 @@ export default function HexTransformationMap({
                   </div>
 
                   {onUpdateUseCase ? (
-                    <div className="grid grid-cols-3 gap-1.5 text-xs font-mono">
+                    <div className="grid grid-cols-3 gap-1.5 text-xs tabular-nums">
                       <button
                         type="button"
                         onClick={() => handleStageUpdate(activePreview.uc, 'vorbereitung')}

@@ -169,7 +169,7 @@ export default function PolicyDecreeDeck({
       <div className="px-5 py-4 border-b border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h2 className="font-display font-semibold text-base text-zs-deep-teal flex items-center gap-2">
-            <SlidersHorizontal className="w-4 h-4 text-[#00B4D8]" />
+            <SlidersHorizontal className="w-4 h-4 text-cyan-700" />
             <span>Strategische Verwaltungs-Dekrete &amp; Sandbox-Simulator (Dry-Run)</span>
           </h2>
           <p className="text-xs text-zinc-500 mt-0.5">
@@ -213,7 +213,7 @@ export default function PolicyDecreeDeck({
                     </button>
                   </div>
 
-                  <p className="text-xs text-[#0284c7] leading-relaxed">
+                  <p className="text-xs text-sky-700 leading-relaxed">
                     BAFA/STARK-Aktion: {card.bafaAction}
                   </p>
                   <p className="text-xs text-zinc-600 leading-relaxed">{card.effectSummary}</p>
@@ -222,7 +222,7 @@ export default function PolicyDecreeDeck({
                 {/* Parameter Sliders for Transfer & Sponsor */}
                 {card.id === 'transfer-0835' && active && (
                   <div className="pt-2 border-t border-zinc-200/70 space-y-1">
-                    <div className="flex justify-between text-xs font-mono text-zinc-600 tabular-nums">
+                    <div className="flex justify-between text-xs text-zinc-600 tabular-nums">
                       <span>Übertragungs-Volumen (2026 &rarr; 2027)</span>
                       <strong className="text-zs-blau-schwarz">{formatEuro(transferAmount, 0)}</strong>
                     </div>
@@ -240,7 +240,7 @@ export default function PolicyDecreeDeck({
 
                 {card.id === 'sponsor-lever' && active && (
                   <div className="pt-2 border-t border-zinc-200/70 space-y-1">
-                    <div className="flex justify-between text-xs font-mono text-zinc-600 tabular-nums">
+                    <div className="flex justify-between text-xs text-zinc-600 tabular-nums">
                       <span>Externe Kofinanzierung (Events)</span>
                       <strong className="text-zs-blau-schwarz">{formatEuro(sponsorOffset, 0)}</strong>
                     </div>

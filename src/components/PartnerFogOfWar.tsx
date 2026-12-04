@@ -131,7 +131,7 @@ export default function PartnerFogOfWar({
           </p>
         </div>
 
-        <div className="inline-flex flex-wrap items-center gap-1 bg-zinc-100 p-1 rounded-lg text-xs font-mono">
+        <div className="inline-flex flex-wrap items-center gap-1 bg-zinc-100 p-1 rounded-lg text-xs tabular-nums">
           <button
             type="button"
             onClick={() => setStageFilter('all')}
@@ -195,8 +195,8 @@ export default function PartnerFogOfWar({
                       isMapped
                         ? 'text-[#047857]'
                         : isScouted
-                        ? 'text-[#0284c7]'
-                        : 'text-slate-500'
+                        ? 'text-sky-700'
+                        : 'text-slate-600'
                     }`}
                   >
                     {isMapped ? (
@@ -226,7 +226,7 @@ export default function PartnerFogOfWar({
 
                 <div className="text-xs text-zinc-600">
                   {isFog ? (
-                    <span className="italic text-slate-500">
+                    <span className="italic text-slate-600">
                       Bedarfs-Tags noch im Nebel (Erstgespräch / Ökoprofit Termin 1 ausstehend)
                     </span>
                   ) : (

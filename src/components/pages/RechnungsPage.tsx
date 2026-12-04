@@ -611,7 +611,7 @@ export default function RechnungsPage({
               </div>
             </div>
 
-            <div className="p-3 rounded-lg bg-zinc-50 border border-zinc-200 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+            <div className="p-3 rounded-lg bg-zinc-50 border border-zinc-200 flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
               <div className="flex items-center gap-2">
                 <input
                   type="checkbox"

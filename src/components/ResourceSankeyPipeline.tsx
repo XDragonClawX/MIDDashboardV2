@@ -141,7 +141,7 @@ export default function ResourceSankeyPipeline({
       <div className="px-5 py-4 border-b border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h2 className="font-display font-semibold text-base text-zs-deep-teal flex items-center gap-2">
-            <Layers className="w-4 h-4 text-[#00B4D8]" />
+            <Layers className="w-4 h-4 text-cyan-700" />
             <span>4-Stufen Fördermittel-Fluss &amp; Sankey-Pipeline</span>
           </h2>
           <p className="text-xs text-zinc-500 mt-0.5">
@@ -149,7 +149,7 @@ export default function ResourceSankeyPipeline({
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-1.5 text-xs font-mono text-zinc-600 tabular-nums">
+        <div className="inline-flex items-center gap-1.5 text-xs text-zinc-600 tabular-nums">
           <FlaskConical className="w-3.5 h-3.5 text-zs-papier-braun-text" />
           <span>
             Katalysator: <strong className="text-zs-blau-schwarz">90 € Bund</strong> +{' '}
@@ -187,7 +187,7 @@ export default function ResourceSankeyPipeline({
           </div>
         ) : (
           <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 flex items-center gap-2.5 text-xs text-emerald-900">
-            <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
             <span>
               <strong>Pipeline im Gleichgewicht:</strong> Keine offenen Rückstaus zwischen gebundenem Obligo (0835) und erfassten Sachbelegen.
             </span>
@@ -538,7 +538,7 @@ export default function ResourceSankeyPipeline({
 
         {/* profi-online Silos Breakdown (0812–0843) */}
         <div className="rounded-xl border border-zinc-200 bg-zinc-50/60 p-3.5">
-          <div className="flex items-center justify-between text-xs font-mono text-zinc-500 mb-2.5">
+          <div className="flex items-center justify-between text-xs text-zinc-500 mb-2.5 tabular-nums">
             <span className="font-bold uppercase text-zs-deep-teal">
               Silo-Durchfluss je profi-online Position (0812–0843)
             </span>
@@ -573,7 +573,7 @@ export default function ResourceSankeyPipeline({
                 >
                   <div className="flex items-center justify-between text-xs font-mono">
                     <strong className="text-zs-blau-schwarz">{pos.displayCode}</strong>
-                    <span className={hasStau ? 'text-amber-700 font-bold' : 'text-[#10B981] font-bold'}>
+                    <span className={hasStau ? 'text-amber-700 font-bold' : 'text-emerald-700 font-bold'}>
                       {pct.toFixed(0)} %
                     </span>
                   </div>
@@ -586,7 +586,7 @@ export default function ResourceSankeyPipeline({
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                  <div className="text-xs font-mono text-zinc-500 mt-1 tabular-nums">
+                  <div className="text-xs text-zinc-500 mt-1 tabular-nums">
                     {hasStau ? `Stau: ${formatEuro(pos.stau, 0)}` : `Ist: ${formatEuro(pos.ist, 0)}`}
                   </div>
                 </button>

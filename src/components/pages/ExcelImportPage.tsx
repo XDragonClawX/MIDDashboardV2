@@ -849,7 +849,7 @@ export default function ExcelImportPage({
           {parseError && (
             <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl flex items-center justify-between gap-3 text-xs font-semibold">
               <div>{parseError}</div>
-              <button onClick={() => setParseError(null)} className="text-red-500 hover:text-red-700 font-bold cursor-pointer">
+              <button onClick={() => setParseError(null)} className="text-red-600 hover:text-red-700 font-bold cursor-pointer">
                 ✕
               </button>
             </div>
@@ -861,7 +861,7 @@ export default function ExcelImportPage({
             </div>
           )}
 
-          <div className="bg-white p-5 rounded-xl border border-zinc-200 flex justify-between items-center text-xs font-mono">
+          <div className="bg-white p-5 rounded-xl border border-zinc-200 flex justify-between items-center text-xs tabular-nums">
             <div className="flex gap-4 items-center">
               <span
                 className={`w-6 h-6 rounded-full flex items-center justify-center font-bold ${
@@ -990,9 +990,9 @@ export default function ExcelImportPage({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
                   {currentTargetFields.map((field) => (
-                    <div key={field.label} className="grid grid-cols-3 items-center gap-4 text-xs font-mono">
+                    <div key={field.label} className="grid grid-cols-3 items-center gap-4 text-xs tabular-nums">
                       <span className="text-zinc-600 font-medium">
-                        {field.label} {field.req && <span className="text-red-500">*</span>}
+                        {field.label} {field.req && <span className="text-red-600">*</span>}
                       </span>
                       <span className="text-zinc-500 text-xs italic">mapped to ➜</span>
                       <select

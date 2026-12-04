@@ -369,7 +369,7 @@ export default function SettingsPage({
               className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer border ${
                 settings.vorsteuerabzugsberechtigt
                   ? 'bg-amber-100 text-amber-900 border-amber-300 hover:bg-amber-200'
-                  : 'bg-[#041422] text-zs-textil-gruen-text border-[#041422] hover:opacity-90'
+                  : 'bg-[#041422] text-[#58B49D] border-[#041422] hover:opacity-90'
               }`}
             >
               {settings.vorsteuerabzugsberechtigt ? 'Vorsteuer: JA (Netto)' : 'Vorsteuer: NEIN (Brutto)'}
@@ -535,7 +535,7 @@ export default function SettingsPage({
                 onClick={() => onUpdateSettings({ boardroomMode: !settings.boardroomMode })}
                 className={`px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer transition whitespace-nowrap ${
                   settings.boardroomMode
-                    ? 'bg-[#041422] text-zs-textil-gruen-text'
+                    ? 'bg-[#041422] text-[#58B49D]'
                     : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
                 }`}
               >
@@ -680,7 +680,7 @@ export default function SettingsPage({
                 <span>{importError}</span>
                 <button
                   onClick={() => setImportError(null)}
-                  className="text-red-500 hover:text-red-700 font-bold cursor-pointer"
+                  className="text-red-600 hover:text-red-700 font-bold cursor-pointer"
                 >
                   ✕
                 </button>
@@ -691,7 +691,7 @@ export default function SettingsPage({
                 <span>{statusMessage}</span>
                 <button
                   onClick={() => setStatusMessage(null)}
-                  className="text-emerald-600 hover:text-emerald-800 font-bold cursor-pointer"
+                  className="text-emerald-700 hover:text-emerald-800 font-bold cursor-pointer"
                 >
                   ✕
                 </button>
@@ -896,7 +896,7 @@ export default function SettingsPage({
           <div className="bg-white p-5 rounded-xl border border-zinc-200 space-y-4">
             <div>
               <h3 className="font-black text-sm text-red-700 flex items-center gap-1.5">
-                <AlertTriangle className="w-4 h-4 text-red-500" /> Datenbank zurücksetzen
+                <AlertTriangle className="w-4 h-4 text-red-600" /> Datenbank zurücksetzen
               </h3>
               <p className="text-xs text-zinc-500 font-sans leading-relaxed mt-2">
                 Setzt das System auf den verifizierten STARK-Seedstand (inkl. 2026er ZAs und Mitarbeiterstamm) zurück.
@@ -918,7 +918,7 @@ export default function SettingsPage({
 
             {resetConfirmed && (
               <div className="bg-red-50/50 p-3 rounded-xl border border-red-100 flex items-start gap-2 animate-fade-in text-red-800 text-xs leading-snug">
-                <Info className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
+                <Info className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
                 <span>
                   Dieser Schritt ist unwiderruflich! Wenn Sie Ihren derzeitigen Stand nicht verlieren wollen, erstellen
                   Sie oben einen lokalen Snapshot.

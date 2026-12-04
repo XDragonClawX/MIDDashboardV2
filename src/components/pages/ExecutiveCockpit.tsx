@@ -957,7 +957,7 @@ export default function ExecutiveCockpit({
           {/* Operation Kassenschluss 15.11. */}
           <div className="lg:col-span-4 bg-[#041422] text-white rounded-xl p-5 flex flex-col justify-between space-y-4">
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs font-mono text-[#58B49D]">
+              <div className="flex items-center justify-between text-xs text-[#58B49D] tabular-nums">
                 <span className="inline-flex items-center gap-1.5 font-bold">
                   <Flag className="w-3.5 h-3.5" /> Operation Kassenschluss {bossEvent.targetYear}
                 </span>
@@ -1125,7 +1125,7 @@ function AchievementCard({ achievement: ach }: { achievement: DisplayAchievement
           <Sparkles className="w-4 h-4 shrink-0 text-[#D4A017]" aria-hidden="true" />
         ) : (
           <CheckCircle2
-            className={`w-4 h-4 shrink-0 ${ach.unlocked ? 'text-[#10B981]' : 'text-zinc-300'}`}
+            className={`w-4 h-4 shrink-0 ${ach.unlocked ? 'text-emerald-700' : 'text-zinc-300'}`}
             aria-hidden="true"
           />
         )}

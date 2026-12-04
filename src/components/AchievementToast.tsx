@@ -81,7 +81,7 @@ export default function AchievementToastStack({ items, onDismiss }: Props) {
                   )}
                 </motion.div>
                 <div className="min-w-0">
-                  <div className="text-xs font-medium text-[#10B981]">
+                  <div className="text-xs font-medium text-emerald-700">
                     {item.hidden ? 'Verstecktes Abzeichen entdeckt' : 'Abzeichen freigeschaltet'}
                   </div>
                   <div className="font-bold text-sm text-zs-blau-schwarz leading-tight mt-0.5">

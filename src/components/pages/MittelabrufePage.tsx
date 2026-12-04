@@ -609,7 +609,7 @@ export default function MittelabrufePage({
                           <div className="font-bold text-xs text-zs-blau-schwarz truncate">
                             {z.bezeichnung}
                           </div>
-                          <div className="text-xs font-mono text-zinc-500 mt-0.5">
+                          <div className="text-xs text-zinc-500 mt-0.5 tabular-nums">
                             {formatDate(z.datum)}
                             {z.kennung ? ` · Kennung ${z.kennung}` : ''}
                           </div>
@@ -619,7 +619,7 @@ export default function MittelabrufePage({
                         </span>
                       </div>
 
-                      <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs font-mono">
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs tabular-nums">
                         <span
                           className={`px-1.5 py-0.5 rounded-md font-semibold ${
                             z.status === 'Abgerechnet'
@@ -893,7 +893,7 @@ export default function MittelabrufePage({
               </div>
 
               {/* Zeile 14–19 profi-online Berechnungsmatrix */}
-              <div className="bg-[#041422] text-white rounded-xl p-5 space-y-3 font-mono text-xs">
+              <div className="bg-[#041422] text-white rounded-xl p-5 space-y-3 text-xs tabular-nums">
                 <div className="text-xs uppercase tracking-wider text-[#58B49D] font-bold">
                   Berechnung Zeilen 14–19 (90 % Bundesanteil)
                 </div>
