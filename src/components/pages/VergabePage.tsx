@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Vergabe, Task } from '../../types';
 import { formatEuro, formatDate } from '../../utils';
+import { AnimatePresence } from 'motion/react';
+import { OverlayBackdrop, ModalPanel } from '../ui/Overlay';
 
 interface VergabePageProps {
   vergaben: Vergabe[];
@@ -152,7 +154,7 @@ export default function VergabePage({
             setVStatus('Vorbereitung');
             setShowFormModal(true);
           }}
-          className="px-5 py-2 text-xs font-bold rounded-full bg-zs-signal-gelb text-zs-blau-schwarz hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition-all shadow-xs cursor-pointer self-start sm:self-auto"
+          className="px-5 py-2 text-xs font-bold rounded-full bg-zs-signal-gelb text-zs-blau-schwarz hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition shadow-xs cursor-pointer self-start sm:self-auto"
         >
           + Neue Vergabe registrieren
         </button>
@@ -160,7 +162,7 @@ export default function VergabePage({
 
       {/* Warning Box */}
       {missingBafaCount > 0 && (
-        <div className="bg-red-50/80 border border-red-200 text-red-800 p-4 rounded-xl flex items-start gap-3 text-xs leading-relaxed animate-fade-in animate-pulse">
+        <div className="bg-red-50/80 border border-red-200 text-red-800 p-4 rounded-xl flex items-start gap-3 text-xs leading-relaxed animate-attention" role="alert">
           <span className="text-lg">🚨</span>
           <div>
             <strong>Achtung:</strong> Es befinden sich <strong className="font-extrabold">{missingBafaCount} aktive Vergabe(n)</strong> ohne schriftliche BAFA-Freigabe (Zustimmung zum vorzeitigen Maßnahmenbeginn) im Umlauf! Vergaben ohne Freigabe riskieren den Verlust von Fördersummen.
@@ -213,7 +215,7 @@ export default function VergabePage({
                   colCards.map((v) => (
                     <div
                       key={v.id}
-                      className="bg-white p-3 border border-zinc-200 rounded-xl shadow-xs hover:border-zs-blau-schwarz transition-all flex flex-col gap-1 text-xs"
+                      className="bg-white p-3 border border-zinc-200 rounded-xl shadow-xs hover:border-zs-blau-schwarz transition flex flex-col gap-1 text-xs"
                     >
                       <div className="font-semibold text-zs-blau-schwarz leading-tight truncate" title={v.titel}>
                         {v.titel}
@@ -240,7 +242,7 @@ export default function VergabePage({
                                     onUpdateTask(t.id, { status: t.status === 'erledigt' ? 'offen' : 'erledigt' });
                                   }
                                 }}
-                                className="cursor-pointer rounded border-zinc-300 h-3 w-3 text-zs-blau-schwarz hover:scale-105"
+                                className="cursor-pointer rounded border-zinc-300 h-3 w-3 text-zs-blau-schwarz"
                               />
                               <span className={`truncate ${t.status === 'erledigt' ? 'line-through text-zinc-500' : ''}`} title={t.title}>
                                 {t.title}
@@ -275,13 +277,13 @@ export default function VergabePage({
                         <div className="flex gap-1.5 mt-2 pt-1 border-t border-zinc-100 text-xs font-mono">
                           <button
                             onClick={() => handleEditClick(v)}
-                            className="px-2 py-0.5 border border-zinc-200 rounded hover:bg-zs-blau-schwarz hover:text-white hover:border-zs-blau-schwarz transition-all cursor-pointer flex-1"
+                            className="px-2 py-0.5 border border-zinc-200 rounded hover:bg-zs-blau-schwarz hover:text-white hover:border-zs-blau-schwarz transition cursor-pointer flex-1"
                           >
                             Bearbeiten
                           </button>
                           <button
                             onClick={() => handleDeleteClick(v.id, v.titel)}
-                            className="px-1 py-0.5 text-red-500 rounded hover:bg-red-50 transition-all cursor-pointer"
+                            className="px-1 py-0.5 text-red-500 rounded hover:bg-red-50 transition cursor-pointer"
                           >
                             ✕
                           </button>
@@ -376,13 +378,13 @@ export default function VergabePage({
                         <>
                           <button
                             onClick={() => handleEditClick(v)}
-                            className="px-2 py-1 rounded bg-zinc-100 hover:bg-zs-blau-schwarz hover:text-white transition-all text-xs font-semibold text-zinc-800 cursor-pointer"
+                            className="px-2 py-1 rounded bg-zinc-100 hover:bg-zs-blau-schwarz hover:text-white transition text-xs font-semibold text-zinc-800 cursor-pointer"
                           >
                             Bearbeiten
                           </button>
                           <button
                             onClick={() => handleDeleteClick(v.id, v.titel)}
-                            className="px-2 py-1 rounded text-red-500 hover:bg-red-50 transition-all text-xs font-semibold cursor-pointer"
+                            className="px-2 py-1 rounded text-red-500 hover:bg-red-50 transition text-xs font-semibold cursor-pointer"
                           >
                             Löschen
                           </button>
@@ -398,14 +400,15 @@ export default function VergabePage({
       </div>
 
       {/* ── MODAL: SAVE / EDIT PROCUREMENTS ── */}
+      <AnimatePresence>
       {showFormModal && (
-        <div className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-xl w-full overflow-hidden animate-fade-in">
+        <OverlayBackdrop className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+          <ModalPanel className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-xl w-full overflow-hidden">
             <div className="p-5 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/30">
               <h3 className="font-display font-bold text-lg text-zs-blau-schwarz">
                 {editingId ? 'Vergabebeleg bearbeiten' : 'Vergabeauftrag erfassen'}
               </h3>
-              <button onClick={() => setShowFormModal(false)} className="text-zinc-500 hover:text-zs-blau-schwarz transition-all text-xl font-bold cursor-pointer">✕</button>
+              <button onClick={() => setShowFormModal(false)} className="text-zinc-500 hover:text-zs-blau-schwarz transition text-xl font-bold cursor-pointer">✕</button>
             </div>
             <form onSubmit={handleFormSubmit}>
               <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
@@ -556,21 +559,22 @@ export default function VergabePage({
                 <button
                   type="button"
                   onClick={() => setShowFormModal(false)}
-                  className="px-4 py-2 rounded-full border border-zinc-200 text-xs font-semibold text-zinc-500 hover:bg-zinc-100 transition-all cursor-pointer"
+                  className="px-4 py-2 rounded-full border border-zinc-200 text-xs font-semibold text-zinc-500 hover:bg-zinc-100 transition cursor-pointer"
                 >
                   Abbrechen
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-full bg-zs-signal-gelb text-zs-blau-schwarz font-bold text-xs hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition-all cursor-pointer"
+                  className="px-5 py-2 rounded-full bg-zs-signal-gelb text-zs-blau-schwarz font-bold text-xs hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition cursor-pointer"
                 >
                   {editingId ? 'Änderungen speichern' : 'Vergabe erstellen'}
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+          </ModalPanel>
+        </OverlayBackdrop>
       )}
+      </AnimatePresence>
     </div>
   );
 }

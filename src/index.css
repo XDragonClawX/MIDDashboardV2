@@ -21,10 +21,26 @@
   --color-zinc-650: #494951;
   --color-red-650: #c42222;
 
-  --animate-slide-in: slideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  --animate-fade-in: fadeIn 0.2s ease-out forwards;
-  --animate-scale-up: scaleUp 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-bubble-pulse: bubblePulse 2s ease-in-out infinite;
+  /* Motion-Tokens: eine Kurve für Ein- und Ausblenden, drei Dauern.
+     Gleiche Werte in src/motion.ts für motion und Recharts. */
+  --ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-slide-in: slideIn 0.3s var(--ease-emphasized) forwards;
+  --animate-fade-in: fadeIn 0.2s var(--ease-emphasized) both;
+  --animate-scale-up: scaleUp 0.2s var(--ease-emphasized) both;
+  /* Einmalige Hervorhebung beim Erscheinen statt Dauer-Pulsieren */
+  --animate-attention: fadeIn 0.2s var(--ease-emphasized) both, attention 0.9s ease-in-out 0.2s 2;
+}
+
+@keyframes attention {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
 }
 
 @keyframes scaleUp {
@@ -33,17 +49,6 @@
   }
   to {
     transform: scale(1);
-  }
-}
-
-@keyframes bubblePulse {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.55;
-    transform: scale(1.25);
   }
 }
 

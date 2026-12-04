@@ -18,6 +18,8 @@ import {
   Check
 } from 'lucide-react';
 import { formatDate } from '../../utils';
+import { AnimatePresence } from 'motion/react';
+import { OverlayBackdrop, ModalPanel } from '../ui/Overlay';
 
 interface AufgabenPageProps {
   tasks: Task[];
@@ -201,11 +203,11 @@ export default function AufgabenPage({
   const getStatusIcon = (status: Task['status']) => {
     switch (status) {
       case 'erledigt':
-        return <CheckCircle2 className="w-5 h-5 text-emerald-500 cursor-pointer hover:scale-105 transition-all" />;
+        return <CheckCircle2 className="w-5 h-5 text-emerald-500 cursor-pointer transition" />;
       case 'in_bearbeitung':
-        return <Clock className="w-5 h-5 text-amber-500 cursor-pointer hover:scale-105 transition-all" />;
+        return <Clock className="w-5 h-5 text-amber-500 cursor-pointer transition" />;
       default:
-        return <Circle className="w-5 h-5 text-zinc-400 cursor-pointer hover:scale-105 transition-all" />;
+        return <Circle className="w-5 h-5 text-zinc-400 cursor-pointer transition" />;
     }
   };
 
@@ -223,7 +225,7 @@ export default function AufgabenPage({
         </div>
         <button
           onClick={handleOpenNewTask}
-          className="px-5 py-2 text-xs font-bold rounded-full bg-zs-signal-gelb text-zs-blau-schwarz hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition-all shadow-xs cursor-pointer flex items-center gap-1.5 self-start sm:self-auto uppercase tracking-wide"
+          className="px-5 py-2 text-xs font-bold rounded-full bg-zs-signal-gelb text-zs-blau-schwarz hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition shadow-xs cursor-pointer flex items-center gap-1.5 self-start sm:self-auto uppercase tracking-wide"
         >
           <Plus className="w-3.5 h-3.5" /> Neue Aufgabe
         </button>
@@ -273,7 +275,7 @@ export default function AufgabenPage({
             placeholder="Aufgaben suchen..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full text-xs pl-9 pr-4 py-2 bg-zinc-50 border border-zinc-200 rounded-lg outline-none focus:bg-white focus:border-zs-blau-schwarz transition-all"
+            className="w-full text-xs pl-9 pr-4 py-2 bg-zinc-50 border border-zinc-200 rounded-lg outline-none focus:bg-white focus:border-zs-blau-schwarz transition"
           />
         </div>
 
@@ -327,7 +329,7 @@ export default function AufgabenPage({
           <div className="border border-zinc-250 p-0.5 rounded-lg flex items-center bg-zinc-50 ml-auto lg:ml-0">
             <button
               onClick={() => setViewMode('board')}
-              className={`px-3 py-1 rounded text-xs font-mono uppercase font-bold transition-all ${
+              className={`px-3 py-1 rounded text-xs font-mono uppercase font-bold transition ${
                 viewMode === 'board' ? 'bg-zs-blau-schwarz text-white' : 'text-zinc-500 hover:text-zinc-800'
               }`}
             >
@@ -335,7 +337,7 @@ export default function AufgabenPage({
             </button>
             <button
               onClick={() => setViewMode('list')}
-              className={`px-3 py-1 rounded text-xs font-mono uppercase font-bold transition-all ${
+              className={`px-3 py-1 rounded text-xs font-mono uppercase font-bold transition ${
                 viewMode === 'list' ? 'bg-zs-blau-schwarz text-white' : 'text-zinc-500 hover:text-zinc-800'
               }`}
             >
@@ -352,7 +354,7 @@ export default function AufgabenPage({
           <div className="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 flex flex-col min-h-96">
             <div className="flex justify-between items-center pb-2 border-b border-zinc-200 mb-4">
               <span className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-widest flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-zinc-400 animate-bubble-pulse"></span> Offen
+                <span className="w-2.5 h-2.5 rounded-full bg-zinc-400"></span> Offen
               </span>
               <span className="font-mono text-xs text-zinc-450 bg-white/80 p-0.5 px-2 rounded-md border border-zinc-200 font-bold">
                 {filteredTasks.filter(t => t.status === 'offen').length}
@@ -488,7 +490,7 @@ export default function AufgabenPage({
                 </tr>
               ) : (
                 filteredTasks.map((t) => (
-                  <tr key={t.id} className="border-b border-zinc-100 hover:bg-zinc-50/40 transition-all">
+                  <tr key={t.id} className="border-b border-zinc-100 hover:bg-zinc-50/40 transition">
                     <td className="p-4 text-center">
                       <button onClick={() => handleToggleStatus(t)} className="outline-none">
                         {getStatusIcon(t.status)}
@@ -592,9 +594,10 @@ export default function AufgabenPage({
       )}
 
       {/* MODAL FORM (NEW & EDIT) */}
+      <AnimatePresence>
       {showModal && (
-        <div className="fixed inset-0 bg-[#041422]/40 z-50 flex items-center justify-center p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-lg mt-10 overflow-hidden flex flex-col max-h-[90vh]">
+        <OverlayBackdrop className="fixed inset-0 bg-[#041422]/40 z-50 flex items-center justify-center p-4 backdrop-blur-xs">
+          <ModalPanel className="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-lg mt-10 overflow-hidden flex flex-col max-h-[90vh]">
             <div className="p-5 border-b border-zinc-150 flex justify-between items-center bg-zinc-50">
               <h3 className="font-display font-black text-zs-blau-schwarz text-base">
                 {editingId ? 'Aufgabe bearbeiten' : 'Neue Aufgabe erstellen'}
@@ -767,9 +770,10 @@ export default function AufgabenPage({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+          </ModalPanel>
+        </OverlayBackdrop>
       )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -806,7 +810,7 @@ function TaskCard({
   getStatusIcon
 }: TaskCardProps) {
   return (
-    <div className="bg-white border border-zinc-200/80 p-4 rounded-xl shadow-3xs flex flex-col gap-3 group relative hover:border-zs-blau-schwarz transition-all text-xs">
+    <div className="bg-white border border-zinc-200/80 p-4 rounded-xl shadow-3xs flex flex-col gap-3 group relative hover:border-zs-blau-schwarz transition text-xs">
       {/* Title + Action toggler */}
       <div className="flex items-start gap-2.5">
         <button onClick={() => onToggleStatus(task)} className="mt-0.5 outline-none flex-shrink-0">

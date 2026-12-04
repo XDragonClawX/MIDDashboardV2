@@ -2,6 +2,7 @@ import React from 'react';
 import { PersonalEintrag, Rechnungsbeleg, Mittelabruf, Buchung } from '../../types';
 import { formatEuro } from '../../utils';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, AreaChart, Area } from 'recharts';
+import { useChartAnimation } from '../../motion';
 
 interface LiquiditaetsPageProps {
   personal: PersonalEintrag[];
@@ -20,6 +21,7 @@ export default function LiquiditaetsPage({
   activeYear,
   activeYearLabel,
 }: LiquiditaetsPageProps) {
+  const chartAnimation = useChartAnimation();
   
   // Months mapping
   const MONTHS_NAMES = [
@@ -205,8 +207,8 @@ export default function LiquiditaetsPage({
                 <YAxis fontSize={9} stroke="#9CA3AF" tickFormatter={(v) => `${v} €`} />
                 <Tooltip formatter={(v: number) => [formatEuro(v, 2), '']} />
                 <Legend iconType="circle" wrapperStyle={{ fontSize: 11 }} />
-                <Bar dataKey="Inflow" name="Einnahmen (Claims)" fill="#58B49D" radius={[3, 3, 0, 0]} maxBarSize={25} />
-                <Bar dataKey="Outflow" name="Ausgaben (Expenses)" fill="#041422" radius={[3, 3, 0, 0]} maxBarSize={25} />
+                <Bar {...chartAnimation} dataKey="Inflow" name="Einnahmen (Claims)" fill="#58B49D" radius={[3, 3, 0, 0]} maxBarSize={25} />
+                <Bar {...chartAnimation} dataKey="Outflow" name="Ausgaben (Expenses)" fill="#041422" radius={[3, 3, 0, 0]} maxBarSize={25} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -227,7 +229,7 @@ export default function LiquiditaetsPage({
                     <stop offset="95%" stopColor="#F9FF00" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
-                <Area type="monotone" dataKey="cumulative" name="Saldo kumuliert" stroke="#BA8B68" fill="url(#colorKum)" strokeWidth={2.5} />
+                <Area {...chartAnimation} type="monotone" dataKey="cumulative" name="Saldo kumuliert" stroke="#BA8B68" fill="url(#colorKum)" strokeWidth={2.5} />
               </AreaChart>
             </ResponsiveContainer>
           </div>

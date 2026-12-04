@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { UseCase, Rechnungsbeleg, Task } from '../../types';
 import { formatEuro, formatDate } from '../../utils';
+import { AnimatePresence } from 'motion/react';
+import { OverlayBackdrop, ModalPanel, DrawerPanel } from '../ui/Overlay';
 
 interface UseCasePageProps {
   usecases: UseCase[];
@@ -306,7 +308,7 @@ export default function UseCasePage({
             setUcSharepoint('');
             setShowFormModal(true);
           }}
-          className="px-5 py-2 text-xs font-bold rounded-full bg-zs-signal-gelb text-zs-blau-schwarz hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition-all shadow-xs cursor-pointer self-start sm:self-auto"
+          className="px-5 py-2 text-xs font-bold rounded-full bg-zs-signal-gelb text-zs-blau-schwarz hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition shadow-xs cursor-pointer self-start sm:self-auto"
         >
           + Pilot UC registrieren
         </button>
@@ -314,7 +316,7 @@ export default function UseCasePage({
 
       {/* Synchronisierungs-Status Banner für zukunftsstoff.de */}
       {syncStatus !== 'idle' && (
-        <div className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs font-medium transition-all ${
+        <div className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs font-medium transition ${
           syncStatus === 'loading' ? 'bg-amber-50/50 border-amber-200 text-amber-800 animate-pulse' :
           syncStatus === 'success' ? 'bg-[#58B49D]/8 border-[#58B49D]/30 text-[#2a7060]' :
           'bg-slate-50 border-slate-200 text-slate-600'
@@ -396,7 +398,7 @@ export default function UseCasePage({
                 setSyncMessage('Schnittstellen-Timeout. Fallback geladen.');
               }
             }}
-            className="px-3.5 py-1.5 rounded-full bg-zs-blau-schwarz text-zs-signal-gelb hover:opacity-90 transition-all font-mono text-xs uppercase font-bold tracking-wider self-start sm:self-auto cursor-pointer"
+            className="px-3.5 py-1.5 rounded-full bg-zs-blau-schwarz text-zs-signal-gelb hover:opacity-90 transition font-mono text-xs uppercase font-bold tracking-wider self-start sm:self-auto cursor-pointer"
           >
             Aktualisieren
           </button>
@@ -435,7 +437,7 @@ export default function UseCasePage({
             setFilterBranche('');
             setFilterStatus('');
           }}
-          className="text-xs font-mono text-zinc-500 hover:text-zs-blau-schwarz transition-all cursor-pointer underline ml-auto"
+          className="text-xs font-mono text-zinc-500 hover:text-zs-blau-schwarz transition cursor-pointer underline ml-auto"
         >
           Einstell. löschen
         </button>
@@ -447,7 +449,7 @@ export default function UseCasePage({
           <div
             key={u.id}
             onClick={() => setSelectedUcId(u.id)}
-            className="bg-white p-5 rounded-2xl border border-zinc-200/80 shadow-xs hover:shadow-md hover:border-zs-blau-schwarz transition-all cursor-pointer flex flex-col justify-between"
+            className="bg-white p-5 rounded-2xl border border-zinc-200/80 shadow-xs hover:shadow-md hover:border-zs-blau-schwarz transition cursor-pointer flex flex-col justify-between"
           >
             <div>
               {/* Card top */}
@@ -488,14 +490,14 @@ export default function UseCasePage({
                     <>
                       <button
                         onClick={(e) => handleEditClick(u, e)}
-                        className="p-1 px-1.5 rounded border border-zinc-200 text-zinc-500 hover:bg-zs-blau-schwarz hover:text-white transition-all text-xs cursor-pointer"
+                        className="p-1 px-1.5 rounded border border-zinc-200 text-zinc-500 hover:bg-zs-blau-schwarz hover:text-white transition text-xs cursor-pointer"
                         title="Bearbeiten"
                       >
                         ✏️
                       </button>
                       <button
                         onClick={(e) => handleDeleteClick(u.id, u.titel, e)}
-                        className="p-1 px-1.5 rounded border border-red-100 text-red-400 hover:bg-red-500 hover:text-white transition-all text-xs cursor-pointer"
+                        className="p-1 px-1.5 rounded border border-red-100 text-red-400 hover:bg-red-500 hover:text-white transition text-xs cursor-pointer"
                         title="Löschen"
                       >
                         ✕
@@ -556,10 +558,11 @@ export default function UseCasePage({
       </div>
 
       {/* ── DETAIL DRAWER (SLIDES IN FROM RIGHT) ── */}
+      <AnimatePresence>
       {selectedUcId && activeUc && (
         <>
-          <div className="fixed inset-0 bg-[#041422]/20 z-40 backdrop-blur-xs" onClick={() => setSelectedUcId(null)}></div>
-          <div className="fixed top-0 right-0 w-full sm:max-w-lg h-full bg-white border-l border-zinc-200 shadow-2xl z-50 flex flex-col justify-between animate-slide-in">
+          <OverlayBackdrop key="uc-backdrop" className="fixed inset-0 bg-[#041422]/20 z-40 backdrop-blur-xs" onClick={() => setSelectedUcId(null)} />
+          <DrawerPanel key="uc-drawer" className="fixed top-0 right-0 w-full sm:max-w-lg h-full bg-white border-l border-zinc-200 shadow-2xl z-50 flex flex-col justify-between">
             {/* Header */}
             <div className="p-5 border-b border-zinc-100 flex justify-between items-start bg-zinc-50/50">
               <div className="space-y-1 max-w-[80%]">
@@ -575,7 +578,7 @@ export default function UseCasePage({
               </div>
               <button
                 onClick={() => setSelectedUcId(null)}
-                className="p-1 px-2 border border-zinc-200 rounded hover:bg-zinc-100 text-zinc-500 font-bold transition-all cursor-pointer"
+                className="p-1 px-2 border border-zinc-200 rounded hover:bg-zinc-100 text-zinc-500 font-bold transition cursor-pointer"
               >
                 ✕
               </button>
@@ -598,7 +601,7 @@ export default function UseCasePage({
                     href={activeUc.sharepointUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-xs font-semibold tracking-wider text-zinc-700 bg-zinc-50 hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb border border-zinc-200 rounded-full transition-all"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-xs font-semibold tracking-wider text-zinc-700 bg-zinc-50 hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb border border-zinc-200 rounded-full transition"
                   >
                     📂 SharePoint-Ordner öffnen
                   </a>
@@ -610,7 +613,7 @@ export default function UseCasePage({
                     href={activeUc.websiteUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-xs font-semibold tracking-wider text-[#2a7060] bg-[#58B49D]/5 hover:bg-zs-textil-gruen hover:text-white border border-[#58B49D]/20 rounded-full transition-all"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-xs font-semibold tracking-wider text-[#2a7060] bg-[#58B49D]/5 hover:bg-zs-textil-gruen hover:text-white border border-[#58B49D]/20 rounded-full transition"
                   >
                     🌐 zukunftsstoff.de
                   </a>
@@ -667,7 +670,7 @@ export default function UseCasePage({
                     </select>
                     <button
                       onClick={handleAddInvoiceAssociation}
-                      className="px-3.5 py-1.5 rounded-full bg-zs-blau-schwarz text-zs-signal-gelb text-xs font-bold transition-all hover:opacity-90 cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-full bg-zs-blau-schwarz text-zs-signal-gelb text-xs font-bold transition hover:opacity-90 cursor-pointer"
                     >
                       Verknüpfen
                     </button>
@@ -726,7 +729,7 @@ export default function UseCasePage({
                         key={type}
                         type="button"
                         onClick={() => setNewNoteType(type)}
-                        className={`px-2.5 py-0.5 rounded-full text-xs font-mono font-bold cursor-pointer transition-all border ${
+                        className={`px-2.5 py-0.5 rounded-full text-xs font-mono font-bold cursor-pointer transition border ${
                           newNoteType === type
                             ? 'bg-zs-blau-schwarz border-zs-blau-schwarz text-zs-signal-gelb'
                             : 'bg-white border-zinc-200 text-zinc-500 hover:border-zinc-300'
@@ -790,24 +793,26 @@ export default function UseCasePage({
             <div className="p-4 border-t border-zinc-100 bg-zinc-50/50 flex justify-end">
               <button
                 onClick={() => setSelectedUcId(null)}
-                className="px-5 py-1.5 rounded-full bg-zs-blau-schwarz text-zs-signal-gelb text-xs font-bold transition-all hover:opacity-90 cursor-pointer"
+                className="px-5 py-1.5 rounded-full bg-zs-blau-schwarz text-zs-signal-gelb text-xs font-bold transition hover:opacity-90 cursor-pointer"
               >
                 Schließen
               </button>
             </div>
-          </div>
+          </DrawerPanel>
         </>
       )}
+      </AnimatePresence>
 
       {/* ── MODAL: CREATE / EDIT USE CASES ── */}
+      <AnimatePresence>
       {showFormModal && (
-        <div className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-lg w-full overflow-hidden animate-fade-in animate-scale-up">
+        <OverlayBackdrop className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+          <ModalPanel className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-lg w-full overflow-hidden">
             <div className="p-5 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/30">
               <h3 className="font-display font-bold text-lg text-zs-blau-schwarz">
                 {editingId ? 'Use Case bearbeiten' : 'Lösung-Use Case registrieren'}
               </h3>
-              <button onClick={() => setShowFormModal(false)} className="text-zinc-500 hover:text-zs-blau-schwarz transition-all text-xl font-bold cursor-pointer">✕</button>
+              <button onClick={() => setShowFormModal(false)} className="text-zinc-500 hover:text-zs-blau-schwarz transition text-xl font-bold cursor-pointer">✕</button>
             </div>
             <form onSubmit={handleFormSubmit}>
               <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
@@ -955,21 +960,22 @@ export default function UseCasePage({
                 <button
                   type="button"
                   onClick={() => setShowFormModal(false)}
-                  className="px-4 py-2 rounded-full border border-zinc-200 text-xs font-semibold text-zinc-500 hover:bg-zinc-100 transition-all cursor-pointer"
+                  className="px-4 py-2 rounded-full border border-zinc-200 text-xs font-semibold text-zinc-500 hover:bg-zinc-100 transition cursor-pointer"
                 >
                   Abbrechen
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-full bg-zs-signal-gelb text-zs-blau-schwarz font-bold text-xs hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition-all cursor-pointer"
+                  className="px-5 py-2 rounded-full bg-zs-signal-gelb text-zs-blau-schwarz font-bold text-xs hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition cursor-pointer"
                 >
                   {editingId ? 'Änderungen speichern' : 'Use Case erstellen'}
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+          </ModalPanel>
+        </OverlayBackdrop>
       )}
+      </AnimatePresence>
     </div>
   );
 }

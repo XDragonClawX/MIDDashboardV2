@@ -337,7 +337,7 @@ export default function ExcelImportPage({
                 <div
                   key={m.key}
                   onClick={() => setTargetModule(m.key as any)}
-                  className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer select-none transition-all ${
+                  className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer select-none transition ${
                     targetModule === m.key
                       ? 'bg-zs-blau-schwarz text-zs-signal-gelb border-zs-blau-schwarz shadow-xs font-bold'
                       : 'bg-white text-zinc-650 border-zinc-200 hover:border-zinc-300'
@@ -363,7 +363,7 @@ export default function ExcelImportPage({
               onDragLeave={handleDrag}
               onDrop={handleDrop}
               onClick={() => fileInputRef.current?.click()}
-              className={`border-2 border-dashed rounded-2xl p-12 text-center flex flex-col items-center justify-center gap-3 cursor-pointer select-none transition-all ${
+              className={`border-2 border-dashed rounded-2xl p-12 text-center flex flex-col items-center justify-center gap-3 cursor-pointer select-none transition ${
                 dragActive
                   ? 'border-zs-textil-gruen bg-zs-textil-gruen/5'
                   : 'border-zinc-200 hover:border-zs-blau-schwarz bg-zinc-50/50'
@@ -387,7 +387,7 @@ export default function ExcelImportPage({
               <span className="text-xs text-zinc-500 font-mono">Keine lokale Datei parat?</span>
               <button
                 onClick={handleLoadSampleTemplate}
-                className="px-4 py-1.5 text-xs font-semibold rounded-full bg-zinc-100 border border-zinc-200 hover:bg-zs-blau-schwarz hover:text-white transition-all cursor-pointer"
+                className="px-4 py-1.5 text-xs font-semibold rounded-full bg-zinc-100 border border-zinc-200 hover:bg-zs-blau-schwarz hover:text-white transition cursor-pointer"
               >
                 🔬 Demodaten laden &amp; analysieren
               </button>
@@ -453,7 +453,7 @@ export default function ExcelImportPage({
             </button>
             <button
               onClick={handleApplyMapping}
-              className="px-5 py-2 rounded-full bg-zs-signal-gelb text-zs-blau-schwarz font-extrabold text-xs hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition-all cursor-pointer"
+              className="px-5 py-2 rounded-full bg-zs-signal-gelb text-zs-blau-schwarz font-extrabold text-xs hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition cursor-pointer"
             >
               Zuordnung anwenden
             </button>
@@ -521,7 +521,7 @@ export default function ExcelImportPage({
             <button
               onClick={handleMergeData}
               disabled={validationErrors.length > 0}
-              className={`px-5 py-2 rounded-full font-bold text-xs transition-all cursor-pointer ${
+              className={`px-5 py-2 rounded-full font-bold text-xs transition cursor-pointer ${
                 validationErrors.length > 0
                   ? 'bg-zinc-100 text-zinc-500 cursor-not-allowed border-zinc-200'
                   : 'bg-zs-blau-schwarz text-zs-signal-gelb hover:opacity-90'
