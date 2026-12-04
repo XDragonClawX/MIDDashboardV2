@@ -179,25 +179,25 @@ export default function RechnungsPage({
       {/* KPI stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white p-5 rounded-xl border border-zinc-200">
-          <div className="text-[10px] font-mono text-zinc-400">BELEGE IN PERIODE</div>
+          <div className="text-xs font-mono text-zinc-500">BELEGE IN PERIODE</div>
           <div className="text-2xl font-mono font-bold text-zs-blau-schwarz mt-1">
             {filteredRechnungen.length} Sätze
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-zinc-200">
-          <div className="text-[10px] font-mono text-zinc-400">KOSTEN NETTO GESAMT</div>
+          <div className="text-xs font-mono text-zinc-500">KOSTEN NETTO GESAMT</div>
           <div className="text-2xl font-mono font-bold text-zs-blau-schwarz mt-1">
             {formatEuro(totNetto, 2)}
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-zinc-200">
-          <div className="text-[10px] font-mono font-semibold tracking-wider text-emerald-600 uppercase">FÖRDERFÄHIG BRUTTO</div>
+          <div className="text-xs font-mono font-semibold tracking-wider text-emerald-600 uppercase">FÖRDERFÄHIG BRUTTO</div>
           <div className="text-2xl font-mono font-bold text-zs-textil-gruen mt-1">
             {formatEuro(totFoerdNetto, 2)}
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-zinc-200 relative">
-          <div className="text-[10px] font-mono font-semibold tracking-wider text-red-600 uppercase">NICHT FÖRDERFÄHIG</div>
+          <div className="text-xs font-mono font-semibold tracking-wider text-red-600 uppercase">NICHT FÖRDERFÄHIG</div>
           <div className="text-2xl font-mono font-bold text-red-600 mt-1">
             {formatEuro(totNichtFoerdNetto, 2)}
           </div>
@@ -206,7 +206,7 @@ export default function RechnungsPage({
 
       {/* Dynamic Filter selector bar */}
       <div className="bg-white p-4 rounded-xl border border-zinc-200/80 flex flex-wrap gap-4 items-center">
-        <span className="font-mono text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Filter:</span>
+        <span className="font-mono text-xs font-bold text-zinc-500 uppercase tracking-widest">Filter:</span>
         <select
           value={filterKat}
           onChange={(e) => {
@@ -260,7 +260,7 @@ export default function RechnungsPage({
               onCategoryChange('all');
             }
           }}
-          className="text-xs font-mono text-zinc-400 hover:text-zs-blau-schwarz transition-all cursor-pointer underline decoration-dotted ml-auto"
+          className="text-xs font-mono text-zinc-500 hover:text-zs-blau-schwarz transition-all cursor-pointer underline decoration-dotted ml-auto"
         >
           Filter zurücksetzen
         </button>
@@ -270,10 +270,10 @@ export default function RechnungsPage({
       {filteredRechnungen.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-white p-4 rounded-xl border border-zinc-200 md:col-span-2 shadow-xs">
-            <h3 className="text-[10px] font-mono font-bold tracking-wider text-zinc-400 uppercase mb-3">Ausgaben nach Kategorie</h3>
+            <h3 className="text-xs font-mono font-bold tracking-wider text-zinc-500 uppercase mb-3">Ausgaben nach Kategorie</h3>
             <div className="h-56">
               {catData.length === 0 ? (
-                <div className="h-full flex items-center justify-center font-mono text-xs text-zinc-400">Keine Daten</div>
+                <div className="h-full flex items-center justify-center font-mono text-xs text-zinc-500">Keine Daten</div>
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={catData}>
@@ -289,10 +289,10 @@ export default function RechnungsPage({
           </div>
 
           <div className="bg-white p-4 rounded-xl border border-zinc-200 shadow-xs">
-            <h3 className="text-[10px] font-mono font-bold tracking-wider text-zinc-400 uppercase mb-3">Statusaufteilung</h3>
+            <h3 className="text-xs font-mono font-bold tracking-wider text-zinc-500 uppercase mb-3">Statusaufteilung</h3>
             <div className="h-56 flex flex-col justify-center items-center relative">
               {statusData.length === 0 ? (
-                <div className="font-mono text-xs text-zinc-400">Keine Daten</div>
+                <div className="font-mono text-xs text-zinc-500">Keine Daten</div>
               ) : (
                 <>
                   <div className="h-[80%] w-full">
@@ -307,7 +307,7 @@ export default function RechnungsPage({
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
-                  <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 mt-2 text-[10px] font-mono max-h-12 overflow-y-auto">
+                  <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 mt-2 text-xs font-mono max-h-12 overflow-y-auto">
                     {statusData.map((e, index) => (
                       <span key={index} className="flex items-center gap-1">
                         <span className="w-1.5 h-1.5 rounded-full inline-block" style={{ backgroundColor: COLORS[index % COLORS.length] }}></span>
@@ -325,13 +325,13 @@ export default function RechnungsPage({
       {/* Expense ledger list table */}
       <div className="bg-white rounded-2xl border border-zinc-200 shadow-xs overflow-hidden">
         <div className="p-5 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/50">
-          <span className="font-mono text-xs font-bold text-zinc-400 uppercase tracking-wider">Ergebnisliste</span>
+          <span className="font-mono text-xs font-bold text-zinc-500 uppercase tracking-wider">Ergebnisliste</span>
           <span className="text-xs text-zinc-500 font-mono-important">{filteredRechnungen.length} Zeilen</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-[10px] text-zinc-400 tracking-wider">
+              <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 tracking-wider">
                 <th className="p-3 pl-5">Rechnungsnummer</th>
                 <th className="p-3">Aussteller (Komp.)</th>
                 <th className="p-3">Belegdatum</th>
@@ -347,7 +347,7 @@ export default function RechnungsPage({
             <tbody>
               {filteredRechnungen.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="p-8 text-center text-xs text-zinc-400 font-mono">
+                  <td colSpan={10} className="p-8 text-center text-xs text-zinc-500 font-mono">
                     Keine Rechnungsbelege mit diesen Filtereinstellungen gefunden.
                   </td>
                 </tr>
@@ -362,7 +362,7 @@ export default function RechnungsPage({
                     <td className="p-3 text-xs text-zinc-600 max-w-[150px] truncate" title={r.kostenkategorie}>{r.kostenkategorie}</td>
                     <td className="p-3 text-xs text-center font-mono font-medium text-zinc-500">{(r.arbeitspaket || '').split(' ')[0] || '–'}</td>
                     <td className="p-3 text-xs text-right font-mono font-semibold">{formatEuro(r.betragNetto, 2)}</td>
-                    <td className="p-3 text-xs text-right font-mono text-zinc-400">{formatEuro(r.betragBrutto, 2)}</td>
+                    <td className="p-3 text-xs text-right font-mono text-zinc-500">{formatEuro(r.betragBrutto, 2)}</td>
                     <td className="p-3 text-xs text-center font-bold">
                       {r.foerderfaehig ? (
                         <span className="text-emerald-600">✓</span>
@@ -374,7 +374,7 @@ export default function RechnungsPage({
                     <td className="p-3 text-center text-xs relative">
                       <button
                         onClick={() => setActiveDropdownId(activeDropdownId === r.id ? null : r.id)}
-                        className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono tracking-wider transition-all border cursor-pointer ${
+                        className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold font-mono tracking-wider transition-all border cursor-pointer ${
                           r.status === 'EINGEREICHT' ? 'bg-[#58B49D]/10 text-[#2a7060] border-[#58B49D]/35' :
                           r.status === 'IN_PRUEFUNG' ? 'bg-[#7F6DBA]/10 text-[#54468f] border-[#7F6DBA]/35' :
                           r.status === 'ARCHIVIERT' ? 'bg-zinc-100 text-zinc-600 border-zinc-200' :
@@ -419,13 +419,13 @@ export default function RechnungsPage({
           <div className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-xl w-full overflow-hidden animate-fade-in">
             <div className="p-5 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/30">
               <h3 className="font-display font-bold text-lg text-zs-blau-schwarz">Rechnungsbeleg erfassen</h3>
-              <button onClick={() => setShowAddModal(false)} className="text-zinc-400 hover:text-zs-blau-schwarz transition-all text-xl font-bold cursor-pointer">✕</button>
+              <button onClick={() => setShowAddModal(false)} className="text-zinc-500 hover:text-zs-blau-schwarz transition-all text-xl font-bold cursor-pointer">✕</button>
             </div>
             <form onSubmit={handleAddSubmit}>
               <div className="p-6 space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Rechnungssteller <span className="text-red-500">*</span></label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Rechnungssteller <span className="text-red-500">*</span></label>
                     <input
                       type="text"
                       placeholder="z.B. Skopos Nova GmbH"
@@ -436,7 +436,7 @@ export default function RechnungsPage({
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Rechnungsnummer <span className="text-red-500">*</span></label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Rechnungsnummer <span className="text-red-500">*</span></label>
                     <input
                       type="text"
                       placeholder="z.B. RE-2025-4519"
@@ -450,7 +450,7 @@ export default function RechnungsPage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Rechnungsdatum <span className="text-red-500">*</span></label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Rechnungsdatum <span className="text-red-500">*</span></label>
                     <input
                       type="date"
                       value={rDatum}
@@ -460,7 +460,7 @@ export default function RechnungsPage({
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Zahlungsdatum</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Zahlungsdatum</label>
                     <input
                       type="date"
                       value={rZdatum}
@@ -472,7 +472,7 @@ export default function RechnungsPage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Betrag Netto (€) <span className="text-red-500">*</span></label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Betrag Netto (€) <span className="text-red-500">*</span></label>
                     <input
                       type="number"
                       step="0.01"
@@ -484,7 +484,7 @@ export default function RechnungsPage({
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Betrag Brutto (€) (Incl. VAT 19%)</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Betrag Brutto (€) (Incl. VAT 19%)</label>
                     <input
                       type="number"
                       step="0.01"
@@ -498,7 +498,7 @@ export default function RechnungsPage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Kostenkategorie</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Kostenkategorie</label>
                     <select
                       value={rKat}
                       onChange={(e) => setRKat(e.target.value)}
@@ -510,7 +510,7 @@ export default function RechnungsPage({
                     </select>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Arbeitspaket (AP)</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Arbeitspaket (AP)</label>
                     <select
                       value={rAp}
                       onChange={(e) => setRAp(e.target.value)}
@@ -527,7 +527,7 @@ export default function RechnungsPage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Förderjahr</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Förderjahr</label>
                     <select
                       value={rJahr}
                       onChange={(e) => setRJahr(Number(e.target.value))}
@@ -541,7 +541,7 @@ export default function RechnungsPage({
                     </select>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Abrufquartal</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Abrufquartal</label>
                     <select
                       value={rQuartal}
                       onChange={(e) => setRQuartal(Number(e.target.value))}
@@ -554,7 +554,7 @@ export default function RechnungsPage({
                     </select>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Belegstatus</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Belegstatus</label>
                     <select
                       value={rStatus}
                       onChange={(e) => setRStatus(e.target.value as Rechnungsbeleg['status'])}
@@ -569,7 +569,7 @@ export default function RechnungsPage({
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Leistungsbeschreibung / Projektbezug</label>
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Leistungsbeschreibung / Projektbezug</label>
                   <textarea
                     rows={2}
                     placeholder="Wofür wurden die Sach- oder Dienstleistungskosten aufgewendet?"

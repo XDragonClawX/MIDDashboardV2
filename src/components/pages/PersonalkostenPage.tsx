@@ -215,7 +215,7 @@ export default function PersonalkostenPage({
       {/* Interactive Quarter Filter control bar */}
       <div className="bg-white p-4 rounded-xl border border-zinc-200 flex flex-wrap gap-4 items-center justify-between">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs font-mono font-bold text-zinc-400 uppercase">Quartal filtern:</span>
+          <span className="text-xs font-mono font-bold text-zinc-500 uppercase">Quartal filtern:</span>
           <div className="flex flex-wrap gap-1">
             {['all', 'Q1', 'Q2', 'Q3', 'Q4'].map((q) => {
               const isSelected = initialQuarter === q;
@@ -238,7 +238,7 @@ export default function PersonalkostenPage({
         {initialQuarter !== 'all' && (
           <button
             onClick={() => onQuarterChange && onQuarterChange('all')}
-            className="text-[10px] font-mono font-bold text-[#D04C3D] hover:underline flex items-center gap-1 bg-red-50 px-2 py-1 rounded border border-red-200/50 cursor-pointer"
+            className="text-xs font-mono font-bold text-[#D04C3D] hover:underline flex items-center gap-1 bg-red-50 px-2 py-1 rounded border border-red-200/50 cursor-pointer"
           >
             ✕ Filter aufheben
           </button>
@@ -248,19 +248,19 @@ export default function PersonalkostenPage({
       {/* Stats row */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
-          <div className="text-[10px] font-mono text-zinc-400">EINTRÄGE IN PERIODE</div>
+          <div className="text-xs font-mono text-zinc-500">EINTRÄGE IN PERIODE</div>
           <div className="text-2xl font-mono font-bold text-zs-blau-schwarz mt-1">
             {filteredPersonal.length} Belege
           </div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
-          <div className="text-[10px] font-mono text-zinc-400 font-semibold text-zs-papier-braun">PLAN-AG-KOSTEN GESAMT</div>
+          <div className="text-xs font-mono text-zinc-500 font-semibold text-zs-papier-braun">PLAN-AG-KOSTEN GESAMT</div>
           <div className="text-2xl font-mono font-bold text-zs-blau-schwarz mt-1">
             {formatEuro(totAgKosten, 2)}
           </div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
-          <div className="text-[10px] font-mono text-zinc-400 font-semibold text-emerald-600">INCL. OVERHEAD FÖRDERBAR</div>
+          <div className="text-xs font-mono text-zinc-500 font-semibold text-emerald-600">INCL. OVERHEAD FÖRDERBAR</div>
           <div className="text-2xl font-mono font-bold text-zs-textil-gruen mt-1">
             {formatEuro(totFoerderbar, 2)}
           </div>
@@ -270,13 +270,13 @@ export default function PersonalkostenPage({
       {/* Main personal table */}
       <div className="bg-white rounded-2xl border border-zinc-200 shadow-xs overflow-hidden">
         <div className="p-5 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/50">
-          <span className="font-mono text-xs font-bold text-zinc-400 uppercase tracking-wider">Plan &amp; Ist Lohnabrechnung</span>
+          <span className="font-mono text-xs font-bold text-zinc-500 uppercase tracking-wider">Plan &amp; Ist Lohnabrechnung</span>
           <span className="text-xs text-zinc-500 font-mono">Scope: {filteredPersonal.length} Sätze</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-[10px] text-zinc-400 tracking-wider">
+              <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 tracking-wider">
                 <th className="p-3 pl-5">Mitarbeiter/in</th>
                 <th className="p-3">Monat Wh.</th>
                 <th className="p-3">Jahr</th>
@@ -292,7 +292,7 @@ export default function PersonalkostenPage({
             <tbody>
               {filteredPersonal.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="p-8 text-center text-xs text-zinc-400 font-mono">
+                  <td colSpan={10} className="p-8 text-center text-xs text-zinc-500 font-mono">
                     Keine Lohnkosten-Einträge für diesen Zeitraum gefunden.
                   </td>
                 </tr>
@@ -302,25 +302,25 @@ export default function PersonalkostenPage({
                     <td className="p-3 pl-5 font-semibold text-zs-blau-schwarz text-xs">
                       <span 
                         onClick={() => handleNameClick(p)}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-zinc-100 text-zinc-800 rounded-full text-[11px] font-medium border border-zinc-200 cursor-pointer hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb hover:border-zs-blau-schwarz transition-all"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-zinc-100 text-zinc-800 rounded-full text-xs font-medium border border-zinc-200 cursor-pointer hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb hover:border-zs-blau-schwarz transition-all"
                         title="Namen ändern (Global/Einzelfall)"
                       >
                         {p.mitarbeiter}
-                        <span className="text-[9px] opacity-40">&#9998;</span>
+                        <span className="text-xs opacity-40">&#9998;</span>
                       </span>
                     </td>
                     <td className="p-3 text-xs text-zinc-600">{MONATE[p.monat]}</td>
                     <td className="p-3 text-xs text-zinc-600">{p.jahr}</td>
                     <td className="p-3 text-xs text-center font-mono text-zinc-500">Q{p.quartal}</td>
                     <td className="p-3 text-xs text-right font-mono font-medium">{formatEuro(p.agKosten, 2)}</td>
-                    <td className="p-3 text-xs text-right font-mono text-zinc-400">{formatEuro(p.sachkosten, 2)}</td>
+                    <td className="p-3 text-xs text-right font-mono text-zinc-500">{formatEuro(p.sachkosten, 2)}</td>
                     <td className="p-3 text-xs text-right font-mono font-bold text-zinc-800">{formatEuro(p.foerderfaehig, 2)}</td>
                     <td className="p-3 text-xs text-right font-mono font-bold text-zs-blau-schwarz">{formatEuro(p.bafaAnteil, 2)}</td>
                     <td className="p-3 text-xs text-right font-mono font-bold text-zs-textil-gruen">{formatEuro(p.lhoAnteil, 2)}</td>
                     <td className="p-3 text-center text-xs relative">
                       <button
                         onClick={() => setActiveDropdownId(activeDropdownId === p.id ? null : p.id)}
-                        className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono tracking-wider transition-all border cursor-pointer ${
+                        className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold font-mono tracking-wider transition-all border cursor-pointer ${
                           p.status === 'EINGEREICHT' ? 'bg-[#58B49D]/10 text-[#2a7060] border-[#58B49D]/35' :
                           p.status === 'IN_PRUEFUNG' ? 'bg-[#7F6DBA]/10 text-[#54468f] border-[#7F6DBA]/35' :
                           p.status === 'ARCHIVIERT' ? 'bg-zinc-100 text-zinc-600 border-zinc-200' :
@@ -365,13 +365,13 @@ export default function PersonalkostenPage({
           <div className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-lg w-full overflow-hidden animate-fade-in">
             <div className="p-5 border-b border-zinc-100 flex justify-between items-center">
               <h3 className="font-display font-bold text-lg text-zs-blau-schwarz">Lohnkostensatz erfassen</h3>
-              <button onClick={() => setShowAddModal(false)} className="text-zinc-400 hover:text-zs-blau-schwarz transition-all text-xl font-bold cursor-pointer">✕</button>
+              <button onClick={() => setShowAddModal(false)} className="text-zinc-500 hover:text-zs-blau-schwarz transition-all text-xl font-bold cursor-pointer">✕</button>
             </div>
             <form onSubmit={handleAddEntrySubmit}>
               <div className="p-6 space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Mitarbeiter/in</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Mitarbeiter/in</label>
                     <select
                       value={formMitarbeiter}
                       onChange={(e) => setFormMitarbeiter(e.target.value)}
@@ -383,7 +383,7 @@ export default function PersonalkostenPage({
                     </select>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Arbeitgeber-Kosten (€)</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Arbeitgeber-Kosten (€)</label>
                     <input
                       type="number"
                       step="0.01"
@@ -398,7 +398,7 @@ export default function PersonalkostenPage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Abrechnungsmonat</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Abrechnungsmonat</label>
                     <select
                       value={formMonat}
                       onChange={(e) => setFormMonat(Number(e.target.value))}
@@ -410,7 +410,7 @@ export default function PersonalkostenPage({
                     </select>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Projektjahr</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Projektjahr</label>
                     <select
                       value={formJahr}
                       onChange={(e) => setFormJahr(Number(e.target.value))}
@@ -426,7 +426,7 @@ export default function PersonalkostenPage({
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Status</label>
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Status</label>
                   <select
                     value={formStatus}
                     onChange={(e) => setFormStatus(e.target.value as PersonalEintrag['status'])}
@@ -440,7 +440,7 @@ export default function PersonalkostenPage({
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Bemerkung / Begründung</label>
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Bemerkung / Begründung</label>
                   <input
                     type="text"
                     value={formBemerkung}
@@ -452,24 +452,24 @@ export default function PersonalkostenPage({
 
                 {/* Sub Calculation Preview Block */}
                 <div className="bg-zinc-50 p-4 rounded-xl border border-zinc-150/80">
-                  <span className="text-[8px] font-mono font-bold text-zinc-400 uppercase tracking-widest block mb-2">
+                  <span className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-widest block mb-2">
                     Berechnungen nach STARK-Schablone (90%/7.5%/2.5%)
                   </span>
                   <div className="grid grid-cols-4 gap-2 text-center text-xs">
                     <div className="border-r border-zinc-200">
-                      <div className="text-[8px] text-zinc-400 font-mono">MÖGL. OVERHEAD (10%)</div>
+                      <div className="text-xs text-zinc-500 font-mono">MÖGL. OVERHEAD (10%)</div>
                       <div className="font-mono font-bold text-zinc-700 mt-0.5">{formatEuro(sachkostenPreview, 2)}</div>
                     </div>
                     <div className="border-r border-zinc-200">
-                      <div className="text-[8px] text-zinc-400 font-mono">FÖRDERFÄHIG</div>
+                      <div className="text-xs text-zinc-500 font-mono">FÖRDERFÄHIG</div>
                       <div className="font-mono font-bold text-zinc-800 mt-0.5">{formatEuro(foerderfaehigPreview, 2)}</div>
                     </div>
                     <div className="border-r border-zinc-200">
-                      <div className="text-[8px] text-zs-blau-schwarz/60 font-mono">BAFA (90%)</div>
+                      <div className="text-xs text-zs-blau-schwarz/60 font-mono">BAFA (90%)</div>
                       <div className="font-mono font-bold text-zs-blau-schwarz mt-0.5">{formatEuro(bafaPreview, 2)}</div>
                     </div>
                     <div>
-                      <div className="text-[8px] text-zs-textil-gruen/80 font-mono">LHO (7,5%)</div>
+                      <div className="text-xs text-zs-textil-gruen/80 font-mono">LHO (7,5%)</div>
                       <div className="font-mono font-bold text-zs-textil-gruen mt-0.5">{formatEuro(lhoPreview, 2)}</div>
                     </div>
                   </div>
@@ -501,7 +501,7 @@ export default function PersonalkostenPage({
           <div className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-md w-full overflow-hidden animate-fade-in">
             <div className="p-5 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/30">
               <h3 className="font-display font-bold text-ash-deep text-zs-blau-schwarz">Projektmitarbeiter verwalten</h3>
-              <button onClick={() => setShowManageNamesModal(false)} className="text-zinc-400 hover:text-zs-blau-schwarz transition-all text-xl font-bold cursor-pointer">✕</button>
+              <button onClick={() => setShowManageNamesModal(false)} className="text-zinc-500 hover:text-zs-blau-schwarz transition-all text-xl font-bold cursor-pointer">✕</button>
             </div>
             <div className="p-6 space-y-4">
               <p className="text-xs text-zinc-500 font-sans leading-relaxed">
@@ -512,7 +512,7 @@ export default function PersonalkostenPage({
               {/* Lists of employees */}
               <div className="space-y-2 border border-zinc-150 rounded-xl max-h-56 overflow-y-auto p-2 bg-zinc-50/50">
                 {mitarbeiterList.length === 0 ? (
-                  <div className="text-center p-4 text-xs font-mono text-zinc-400">Keine Mitarbeiter eingetragen.</div>
+                  <div className="text-center p-4 text-xs font-mono text-zinc-500">Keine Mitarbeiter eingetragen.</div>
                 ) : (
                   mitarbeiterList.map((m, index) => {
                     const count = personal.filter((p) => p.mitarbeiter === m).length;
@@ -533,7 +533,7 @@ export default function PersonalkostenPage({
                         ) : (
                           <div className="flex flex-col">
                             <span className="text-xs font-semibold text-zs-blau-schwarz">{m}</span>
-                            <span className="text-[9px] font-mono text-zinc-400">{count} Belege verknüpft</span>
+                            <span className="text-xs font-mono text-zinc-500">{count} Belege verknüpft</span>
                           </div>
                         )}
 
@@ -542,13 +542,13 @@ export default function PersonalkostenPage({
                             <>
                               <button
                                 onClick={() => handleConfirmRenameMitarbeiter(m, editingNameValue)}
-                                className="px-2 py-1 bg-emerald-500 text-white rounded text-[10px] font-bold cursor-pointer"
+                                className="px-2 py-1 bg-emerald-500 text-white rounded text-xs font-bold cursor-pointer"
                               >
                                 ✓
                               </button>
                               <button
                                 onClick={() => setEditingNameIndex(null)}
-                                className="px-2 py-1 bg-zinc-200 text-zinc-600 rounded text-[10px] font-bold cursor-pointer"
+                                className="px-2 py-1 bg-zinc-200 text-zinc-600 rounded text-xs font-bold cursor-pointer"
                               >
                                 ✕
                               </button>
@@ -560,13 +560,13 @@ export default function PersonalkostenPage({
                                   setEditingNameIndex(index);
                                   setEditingNameValue(m);
                                 }}
-                                className="px-2 py-1 rounded bg-zinc-100 hover:bg-zs-blau-schwarz hover:text-white transition-all text-[10px] font-semibold text-zinc-600 cursor-pointer"
+                                className="px-2 py-1 rounded bg-zinc-100 hover:bg-zs-blau-schwarz hover:text-white transition-all text-xs font-semibold text-zinc-600 cursor-pointer"
                               >
                                 Rumpf
                               </button>
                               <button
                                 onClick={() => handleRemoveMitarbeiterName(m)}
-                                className="px-1.5 py-1 text-[11px] font-semibold text-red-500 rounded hover:bg-red-50 transition-all cursor-pointer"
+                                className="px-1.5 py-1 text-xs font-semibold text-red-500 rounded hover:bg-red-50 transition-all cursor-pointer"
                                 title="Aus Liste löschen"
                               >
                                 &#10005;

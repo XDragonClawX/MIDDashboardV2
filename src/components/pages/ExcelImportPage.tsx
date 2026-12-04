@@ -303,18 +303,18 @@ export default function ExcelImportPage({
       {/* Progress Wizard Line */}
       <div className="bg-white p-5 rounded-xl border border-zinc-200 flex justify-between items-center text-xs font-mono">
         <div className="flex gap-4 items-center">
-          <span className={`w-6 h-6 rounded-full flex items-center justify-center font-bold ${stage >= 1 ? 'bg-zs-blau-schwarz text-white' : 'bg-zinc-100 text-zinc-400'}`}>1</span>
-          <span className={stage === 1 ? 'font-bold text-zs-blau-schwarz' : 'text-zinc-400'}>Upload &amp; Quellwahl</span>
+          <span className={`w-6 h-6 rounded-full flex items-center justify-center font-bold ${stage >= 1 ? 'bg-zs-blau-schwarz text-white' : 'bg-zinc-100 text-zinc-500'}`}>1</span>
+          <span className={stage === 1 ? 'font-bold text-zs-blau-schwarz' : 'text-zinc-500'}>Upload &amp; Quellwahl</span>
         </div>
         <div className="h-0.5 bg-zinc-200 flex-grow mx-4" />
         <div className="flex gap-4 items-center">
-          <span className={`w-6 h-6 rounded-full flex items-center justify-center font-bold ${stage >= 2 ? 'bg-zs-blau-schwarz text-white' : 'bg-zinc-100 text-zinc-400'}`}>2</span>
-          <span className={stage === 2 ? 'font-bold text-zs-blau-schwarz' : 'text-zinc-400'}>Spalten-Mapping</span>
+          <span className={`w-6 h-6 rounded-full flex items-center justify-center font-bold ${stage >= 2 ? 'bg-zs-blau-schwarz text-white' : 'bg-zinc-100 text-zinc-500'}`}>2</span>
+          <span className={stage === 2 ? 'font-bold text-zs-blau-schwarz' : 'text-zinc-500'}>Spalten-Mapping</span>
         </div>
         <div className="h-0.5 bg-zinc-200 flex-grow mx-4" />
         <div className="flex gap-4 items-center">
-          <span className={`w-6 h-6 rounded-full flex items-center justify-center font-bold ${stage >= 3 ? 'bg-zs-blau-schwarz text-white' : 'bg-zinc-100 text-zinc-400'}`}>3</span>
-          <span className={stage === 3 ? 'font-bold text-zs-blau-schwarz' : 'text-zinc-400'}>Review &amp; Merge</span>
+          <span className={`w-6 h-6 rounded-full flex items-center justify-center font-bold ${stage >= 3 ? 'bg-zs-blau-schwarz text-white' : 'bg-zinc-100 text-zinc-500'}`}>3</span>
+          <span className={stage === 3 ? 'font-bold text-zs-blau-schwarz' : 'text-zinc-500'}>Review &amp; Merge</span>
         </div>
       </div>
 
@@ -379,12 +379,12 @@ export default function ExcelImportPage({
               <span className="text-4xl text-zinc-300">📊</span>
               <div>
                 <p className="text-xs font-semibold text-zs-blau-schwarz">Spreadsheet drag &amp; drop oder hier klicken</p>
-                <p className="text-[10px] font-mono text-zinc-400 mt-1">Unterstützt .xlsx, .xls, .csv Tabellenblätter</p>
+                <p className="text-xs font-mono text-zinc-500 mt-1">Unterstützt .xlsx, .xls, .csv Tabellenblätter</p>
               </div>
             </div>
 
             <div className="mt-4 flex flex-col sm:flex-row gap-2 justify-between items-center pt-4 border-t border-zinc-100">
-              <span className="text-[11px] text-zinc-400 font-mono">Keine lokale Datei parat?</span>
+              <span className="text-xs text-zinc-500 font-mono">Keine lokale Datei parat?</span>
               <button
                 onClick={handleLoadSampleTemplate}
                 className="px-4 py-1.5 text-xs font-semibold rounded-full bg-zinc-100 border border-zinc-200 hover:bg-zs-blau-schwarz hover:text-white transition-all cursor-pointer"
@@ -414,7 +414,7 @@ export default function ExcelImportPage({
                   <span className="text-zinc-650 font-medium">
                     {field.label} {field.req && <span className="text-red-500">*</span>}
                   </span>
-                  <span className="text-zinc-400 text-[10px] italic">mapped to ➜</span>
+                  <span className="text-zinc-500 text-xs italic">mapped to ➜</span>
                   <select
                     value={columnMappings[field.label] || ''}
                     onChange={(e) => setColumnMappings({ ...columnMappings, [field.label]: e.target.value })}
@@ -430,15 +430,15 @@ export default function ExcelImportPage({
             </div>
 
             <div className="bg-zinc-50 p-4 rounded-xl border border-zinc-150 text-xs text-zinc-600 space-y-2">
-              <div className="font-bold text-zs-blau-schwarz uppercase text-[10px] font-mono tracking-wider">Gelesene Excel-Spalten:</div>
+              <div className="font-bold text-zs-blau-schwarz uppercase text-xs font-mono tracking-wider">Gelesene Excel-Spalten:</div>
               <div className="flex flex-wrap gap-1.5 pt-1.5">
                 {parsedHeaders.map((h) => (
-                  <span key={h} className="bg-white border border-zinc-200 text-zinc-600 text-[10px] px-2.5 py-1 rounded font-mono font-semibold">
+                  <span key={h} className="bg-white border border-zinc-200 text-zinc-600 text-xs px-2.5 py-1 rounded font-mono font-semibold">
                     {h}
                   </span>
                 ))}
               </div>
-              <div className="text-[10px] text-zinc-400 pt-3 leading-relaxed">
+              <div className="text-xs text-zinc-500 pt-3 leading-relaxed">
                 * Das System versucht Spalten wie "Rechnungsnummer" oder "Betrag" automatisch per Synonymen zuzuordnen. Korrigieren Sie falsche Zuordnungen manuell.
               </div>
             </div>
@@ -472,7 +472,7 @@ export default function ExcelImportPage({
           </div>
 
           {validationErrors.length > 0 && (
-            <div className="bg-amber-50 border border-amber-200 text-amber-805 p-4 rounded-xl text-xs space-y-1">
+            <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-xl text-xs space-y-1">
               <strong className="font-bold">Zuweisungswarnungen:</strong>
               {validationErrors.map((err, idx) => (
                 <div key={idx}>⚠️ {err}</div>
@@ -484,7 +484,7 @@ export default function ExcelImportPage({
           <div className="overflow-x-auto border border-zinc-150 rounded-xl max-h-72 scrollbar-thin">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-[9px] text-zinc-400 tracking-wider">
+                <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 tracking-wider">
                   {currentTargetFields.map((f) => (
                     <th key={f.label} className="p-2.5">{f.label}</th>
                   ))}
@@ -497,7 +497,7 @@ export default function ExcelImportPage({
                       const xlH = columnMappings[f.label];
                       const cellVal = xlH ? row[xlH] : undefined;
                       return (
-                        <td key={f.label} className="p-2.5 font-mono text-[11px] text-zinc-600 truncate max-w-[150px]">
+                        <td key={f.label} className="p-2.5 font-mono text-xs text-zinc-600 truncate max-w-[150px]">
                           {cellVal === undefined ? '–' : String(cellVal)}
                         </td>
                       );
@@ -508,13 +508,13 @@ export default function ExcelImportPage({
             </table>
           </div>
           {parsedRows.length > 10 && (
-            <p className="text-[10px] font-mono text-zinc-400 text-center">... und {parsedRows.length - 10} weitere Zeilen ...</p>
+            <p className="text-xs font-mono text-zinc-500 text-center">... und {parsedRows.length - 10} weitere Zeilen ...</p>
           )}
 
           <div className="flex justify-between items-center pt-4 border-t border-zinc-100">
             <button
               onClick={() => setStage(2)}
-              className="px-4 py-2 border border-zinc-200 text-xs font-semibold text-zinc-400 hover:bg-zinc-100 rounded-full cursor-pointer"
+              className="px-4 py-2 border border-zinc-200 text-xs font-semibold text-zinc-500 hover:bg-zinc-100 rounded-full cursor-pointer"
             >
               Zurück
             </button>
@@ -523,7 +523,7 @@ export default function ExcelImportPage({
               disabled={validationErrors.length > 0}
               className={`px-5 py-2 rounded-full font-bold text-xs transition-all cursor-pointer ${
                 validationErrors.length > 0
-                  ? 'bg-zinc-100 text-zinc-400 cursor-not-allowed border-zinc-200'
+                  ? 'bg-zinc-100 text-zinc-500 cursor-not-allowed border-zinc-200'
                   : 'bg-zs-blau-schwarz text-zs-signal-gelb hover:opacity-90'
               }`}
             >

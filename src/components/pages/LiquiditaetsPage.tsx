@@ -168,25 +168,25 @@ export default function LiquiditaetsPage({
       {/* KPI metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white p-5 rounded-2xl border border-zinc-200 shadow-xs">
-          <div className="text-[10px] font-mono text-zinc-400">FINANZ-ZUFLUSS IN PERIODE</div>
+          <div className="text-xs font-mono text-zinc-500">FINANZ-ZUFLUSS IN PERIODE</div>
           <div className="text-2xl font-mono font-bold text-zs-textil-gruen mt-1">
             {formatEuro(totalInflows, 2)}
           </div>
         </div>
         <div className="bg-white p-5 rounded-2xl border border-zinc-200 shadow-xs">
-          <div className="text-[10px] font-mono text-zinc-400">FINANZ-ABFLUSS (AUSGABEN)</div>
+          <div className="text-xs font-mono text-zinc-500">FINANZ-ABFLUSS (AUSGABEN)</div>
           <div className="text-2xl font-mono font-bold text-red-650 mt-1" style={{ color: '#D04C3D' }}>
             {formatEuro(totalOutflows, 2)}
           </div>
         </div>
         <div className="bg-white p-5 rounded-2xl border border-zinc-200 shadow-xs">
-          <div className="text-[10px] font-mono text-zinc-400 font-semibold text-zs-blau-schwarz">NETTO-SALDO PERIODE</div>
+          <div className="text-xs font-mono text-zinc-500 font-semibold text-zs-blau-schwarz">NETTO-SALDO PERIODE</div>
           <div className={`text-2xl font-mono font-bold mt-1 ${netSurplus >= 0 ? 'text-zs-textil-gruen' : 'text-red-500'}`}>
             {netSurplus >= 0 ? '+' : ''}{formatEuro(netSurplus, 2)}
           </div>
         </div>
         <div className="bg-white p-5 rounded-2xl border border-zinc-200 shadow-xs">
-          <div className="text-[10px] font-mono text-zinc-400 font-semibold text-zs-papier-braun">MAX. VORFINANZIERUNGSBEDARF</div>
+          <div className="text-xs font-mono text-zinc-500 font-semibold text-zs-papier-braun">MAX. VORFINANZIERUNGSBEDARF</div>
           <div className="text-2xl font-mono font-bold text-zs-papier-braun mt-1">
             {formatEuro(Math.abs(maxPreFinanceRequired), 2)}
           </div>
@@ -196,7 +196,7 @@ export default function LiquiditaetsPage({
       {/* Charts of Cashflow */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white p-5 rounded-2xl border border-zinc-200 shadow-xs">
-          <h3 className="text-xs font-mono font-bold tracking-wider text-zinc-400 uppercase mb-4">Monatliche Gegenüberstellung</h3>
+          <h3 className="text-xs font-mono font-bold tracking-wider text-zinc-500 uppercase mb-4">Monatliche Gegenüberstellung</h3>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={monthlyData} margin={{ left: -15, right: 10 }}>
@@ -213,7 +213,7 @@ export default function LiquiditaetsPage({
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-zinc-200 shadow-xs">
-          <h3 className="text-xs font-mono font-bold tracking-wider text-zinc-400 uppercase mb-4">Kumulierter Liquiditätsverlauf</h3>
+          <h3 className="text-xs font-mono font-bold tracking-wider text-zinc-500 uppercase mb-4">Kumulierter Liquiditätsverlauf</h3>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={monthlyData} margin={{ left: -15, right: 10 }}>
@@ -237,13 +237,13 @@ export default function LiquiditaetsPage({
       {/* Monthly table sheet */}
       <div className="bg-white rounded-2xl border border-zinc-200 shadow-xs overflow-hidden pb-1">
         <div className="p-5 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/50">
-          <span className="font-mono text-xs font-bold text-zinc-400 uppercase tracking-wider">Monatlicher Liquiditätsnachweis</span>
+          <span className="font-mono text-xs font-bold text-zinc-500 uppercase tracking-wider">Monatlicher Liquiditätsnachweis</span>
           <span className="text-xs text-zinc-500 font-mono">Scope: {targetYear}</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-[10px] text-zinc-400 tracking-wider">
+              <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 tracking-wider">
                 <th className="p-3 pl-5">Abrechnungsmonat</th>
                 <th className="p-3 text-right">BAFA Erstattung</th>
                 <th className="p-3 text-right">LHO Erstattung</th>

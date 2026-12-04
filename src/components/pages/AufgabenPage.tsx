@@ -192,7 +192,7 @@ export default function AufgabenPage({
       niedrig: 'bg-slate-50 text-slate-600 border-slate-200'
     };
     return (
-      <span className={`px-2 py-0.5 rounded text-[10px] font-mono border font-semibold uppercase ${styles[p]}`}>
+      <span className={`px-2 py-0.5 rounded text-xs font-mono border font-semibold uppercase ${styles[p]}`}>
         {p}
       </span>
     );
@@ -205,7 +205,7 @@ export default function AufgabenPage({
       case 'in_bearbeitung':
         return <Clock className="w-5 h-5 text-amber-500 cursor-pointer hover:scale-105 transition-all" />;
       default:
-        return <Circle className="w-5 h-5 text-zinc-350 cursor-pointer hover:scale-105 transition-all" />;
+        return <Circle className="w-5 h-5 text-zinc-400 cursor-pointer hover:scale-105 transition-all" />;
     }
   };
 
@@ -247,19 +247,19 @@ export default function AufgabenPage({
       {/* KPI Counters */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
-          <div className="text-[10px] font-mono text-zinc-400">AUFGABEN GESAMT</div>
+          <div className="text-xs font-mono text-zinc-500">AUFGABEN GESAMT</div>
           <div className="text-2xl font-mono font-bold text-zs-blau-schwarz mt-1">{totalCount}</div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
-          <div className="text-[10px] font-mono text-zinc-400 font-semibold text-zinc-500">OFFEN</div>
+          <div className="text-xs font-mono text-zinc-500 font-semibold text-zinc-500">OFFEN</div>
           <div className="text-2xl font-mono font-bold text-zinc-600 mt-1">{openCount}</div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
-          <div className="text-[10px] font-mono text-zinc-400 font-semibold text-amber-500">IN BEARBEITUNG</div>
+          <div className="text-xs font-mono text-zinc-500 font-semibold text-amber-500">IN BEARBEITUNG</div>
           <div className="text-2xl font-mono font-bold text-amber-500 mt-1">{progCount}</div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
-          <div className="text-[10px] font-mono text-zinc-400 font-semibold text-emerald-550">ERLEDIGT</div>
+          <div className="text-xs font-mono text-zinc-500 font-semibold text-emerald-600">ERLEDIGT</div>
           <div className="text-2xl font-mono font-bold text-emerald-600 mt-1">{doneCount}</div>
         </div>
       </div>
@@ -267,7 +267,7 @@ export default function AufgabenPage({
       {/* Filters bar */}
       <div className="bg-white p-4 rounded-xl border border-zinc-200 flex flex-col lg:flex-row gap-4 items-center justify-between">
         <div className="relative w-full lg:max-w-xs">
-          <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Aufgaben suchen..."
@@ -280,7 +280,7 @@ export default function AufgabenPage({
         <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
           {/* Priority filter */}
           <div className="flex items-center gap-1.5 text-xs">
-            <Filter className="w-3.5 h-3.5 text-zinc-400" />
+            <Filter className="w-3.5 h-3.5 text-zinc-500" />
             <select
               value={filterPriority}
               onChange={(e) => setFilterPriority(e.target.value)}
@@ -327,7 +327,7 @@ export default function AufgabenPage({
           <div className="border border-zinc-250 p-0.5 rounded-lg flex items-center bg-zinc-50 ml-auto lg:ml-0">
             <button
               onClick={() => setViewMode('board')}
-              className={`px-3 py-1 rounded text-[10px] font-mono uppercase font-bold transition-all ${
+              className={`px-3 py-1 rounded text-xs font-mono uppercase font-bold transition-all ${
                 viewMode === 'board' ? 'bg-zs-blau-schwarz text-white' : 'text-zinc-500 hover:text-zinc-800'
               }`}
             >
@@ -335,7 +335,7 @@ export default function AufgabenPage({
             </button>
             <button
               onClick={() => setViewMode('list')}
-              className={`px-3 py-1 rounded text-[10px] font-mono uppercase font-bold transition-all ${
+              className={`px-3 py-1 rounded text-xs font-mono uppercase font-bold transition-all ${
                 viewMode === 'list' ? 'bg-zs-blau-schwarz text-white' : 'text-zinc-500 hover:text-zinc-800'
               }`}
             >
@@ -352,7 +352,7 @@ export default function AufgabenPage({
           <div className="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 flex flex-col min-h-96">
             <div className="flex justify-between items-center pb-2 border-b border-zinc-200 mb-4">
               <span className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-widest flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-zinc-350 bubble-pulse"></span> Offen
+                <span className="w-2.5 h-2.5 rounded-full bg-zinc-400 animate-bubble-pulse"></span> Offen
               </span>
               <span className="font-mono text-xs text-zinc-450 bg-white/80 p-0.5 px-2 rounded-md border border-zinc-200 font-bold">
                 {filteredTasks.filter(t => t.status === 'offen').length}
@@ -361,7 +361,7 @@ export default function AufgabenPage({
 
             <div className="space-y-3 overflow-y-auto max-h-[36rem] pr-1">
               {filteredTasks.filter(t => t.status === 'offen').length === 0 ? (
-                <div className="text-center py-10 font-mono text-[11px] text-zinc-400 italic">Keine anstehenden Aufgaben.</div>
+                <div className="text-center py-10 font-mono text-xs text-zinc-500 italic">Keine anstehenden Aufgaben.</div>
               ) : (
                 filteredTasks.filter(t => t.status === 'offen').map((t) => (
                   <TaskCard
@@ -400,7 +400,7 @@ export default function AufgabenPage({
 
             <div className="space-y-3 overflow-y-auto max-h-[36rem] pr-1">
               {filteredTasks.filter(t => t.status === 'in_bearbeitung').length === 0 ? (
-                <div className="text-center py-10 font-mono text-[11px] text-zinc-400 italic">Aktuell keine Aufgaben in Bearbeitung.</div>
+                <div className="text-center py-10 font-mono text-xs text-zinc-500 italic">Aktuell keine Aufgaben in Bearbeitung.</div>
               ) : (
                 filteredTasks.filter(t => t.status === 'in_bearbeitung').map((t) => (
                   <TaskCard
@@ -439,7 +439,7 @@ export default function AufgabenPage({
 
             <div className="space-y-3 overflow-y-auto max-h-[36rem] pr-1">
               {filteredTasks.filter(t => t.status === 'erledigt').length === 0 ? (
-                <div className="text-center py-10 font-mono text-[11px] text-zinc-400 italic">Noch keine Aufgaben erledigt.</div>
+                <div className="text-center py-10 font-mono text-xs text-zinc-500 italic">Noch keine Aufgaben erledigt.</div>
               ) : (
                 filteredTasks.filter(t => t.status === 'erledigt').map((t) => (
                   <TaskCard
@@ -470,7 +470,7 @@ export default function AufgabenPage({
         <div className="bg-white rounded-2xl border border-zinc-200 overflow-hidden shadow-xs">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-[9px] text-zinc-400 tracking-wider">
+              <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 tracking-wider">
                 <th className="p-4 w-12 text-center">Status</th>
                 <th className="p-4">Aufgabe / Beschreibung</th>
                 <th className="p-4">Priorität</th>
@@ -482,7 +482,7 @@ export default function AufgabenPage({
             <tbody>
               {filteredTasks.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="p-10 text-center text-zinc-400 font-mono italic">
+                  <td colSpan={6} className="p-10 text-center text-zinc-500 font-mono italic">
                     Keine Aufgaben passend zu den ausgewählten Filtern vorhanden.
                   </td>
                 </tr>
@@ -495,11 +495,11 @@ export default function AufgabenPage({
                       </button>
                     </td>
                     <td className="p-4 max-w-sm space-y-1">
-                      <div className={`font-semibold text-zs-blau-schwarz text-xs ${t.status === 'erledigt' ? 'line-through text-zinc-400' : ''}`}>
+                      <div className={`font-semibold text-zs-blau-schwarz text-xs ${t.status === 'erledigt' ? 'line-through text-zinc-500' : ''}`}>
                         {t.title}
                       </div>
                       {t.description && (
-                        <p className="text-zinc-500 font-sans text-[11px] leading-relaxed line-clamp-2">
+                        <p className="text-zinc-500 font-sans text-xs leading-relaxed line-clamp-2">
                           {t.description}
                         </p>
                       )}
@@ -508,16 +508,16 @@ export default function AufgabenPage({
                     <td className="p-4 font-mono text-zinc-600">
                       {t.dueDate ? (
                         <span className="flex items-center gap-1">
-                          <Calendar className="w-3.5 h-3.5 text-zinc-400" />
+                          <Calendar className="w-3.5 h-3.5 text-zinc-500" />
                           {formatDate(t.dueDate)}
                         </span>
                       ) : (
-                        <span className="text-zinc-400 italic font-medium">keine Frist</span>
+                        <span className="text-zinc-500 italic font-medium">keine Frist</span>
                       )}
                     </td>
                     <td className="p-4 space-y-1">
                       {t.useCaseId && (
-                        <div className="flex items-center gap-1 font-mono text-[10px] text-[#2a7060]/90 bg-[#58B49D]/10 p-1 px-2 rounded w-max">
+                        <div className="flex items-center gap-1 font-mono text-xs text-[#2a7060]/90 bg-[#58B49D]/10 p-1 px-2 rounded w-max">
                           <BookOpen className="w-3 h-3 text-[#2a7060]" />
                           <span className="truncate max-w-[150px]" title={getUcTitle(t.useCaseId)}>
                             UC: {getUcTitle(t.useCaseId)}
@@ -525,7 +525,7 @@ export default function AufgabenPage({
                         </div>
                       )}
                       {t.vergabeId && (
-                        <div className="flex items-center gap-1 font-mono text-[10px] text-[#8C3A23]/95 bg-orange-50 p-1 px-2 rounded w-max">
+                        <div className="flex items-center gap-1 font-mono text-xs text-[#8C3A23]/95 bg-orange-50 p-1 px-2 rounded w-max">
                           <Award className="w-3 h-3 text-[#8C3A23]" />
                           <span className="truncate max-w-[150px]" title={getVergabeTitle(t.vergabeId)}>
                             VG: {getVergabeTitle(t.vergabeId)}
@@ -533,7 +533,7 @@ export default function AufgabenPage({
                         </div>
                       )}
                       {t.rechnungId && (
-                        <div className="flex items-center gap-1 font-mono text-[10px] text-zinc-600 bg-zinc-100 p-1 px-2 rounded w-max">
+                        <div className="flex items-center gap-1 font-mono text-xs text-zinc-600 bg-zinc-100 p-1 px-2 rounded w-max">
                           <FileText className="w-3 h-3 text-zinc-500" />
                           <span className="truncate max-w-[150px]" title={getRechnungTitle(t.rechnungId)}>
                             BELEG: {getRechnungTitle(t.rechnungId)}
@@ -541,12 +541,12 @@ export default function AufgabenPage({
                         </div>
                       )}
                       {!t.useCaseId && !t.vergabeId && !t.rechnungId && (
-                        <span className="text-zinc-400 text-[10px] italic">Keine Zuordnung</span>
+                        <span className="text-zinc-500 text-xs italic">Keine Zuordnung</span>
                       )}
                     </td>
                     <td className="p-4 text-right">
                       {deleteConfirmId === t.id ? (
-                        <div className="inline-flex items-center gap-1.5 p-1 px-2 bg-red-50 border border-red-200 rounded text-[10px] font-mono">
+                        <div className="inline-flex items-center gap-1.5 p-1 px-2 bg-red-50 border border-red-200 rounded text-xs font-mono">
                           <span className="text-red-700 font-bold">Löschen?</span>
                           <button
                             onClick={() => {
@@ -601,7 +601,7 @@ export default function AufgabenPage({
               </h3>
               <button
                 onClick={() => setShowModal(false)}
-                className="text-zinc-400 hover:text-zinc-600 text-sm font-bold transition cursor-pointer"
+                className="text-zinc-500 hover:text-zinc-600 text-sm font-bold transition cursor-pointer"
               >
                 ✕
               </button>
@@ -610,7 +610,7 @@ export default function AufgabenPage({
             <form onSubmit={handleFormSubmit} className="p-5 space-y-4 overflow-y-auto flex-1 scrollbar-thin">
               {/* Title */}
               <div className="space-y-1">
-                <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest">
+                <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-widest">
                   Titel der Aufgabe <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -625,7 +625,7 @@ export default function AufgabenPage({
 
               {/* Description */}
               <div className="space-y-1">
-                <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest">
+                <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-widest">
                   Beschreibung / Details
                 </label>
                 <textarea
@@ -640,8 +640,8 @@ export default function AufgabenPage({
               <div className="grid grid-cols-2 gap-4">
                 {/* Due Date */}
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest flex items-center gap-1">
-                    <Calendar className="w-3 h-3 text-zinc-400" /> Fällig am
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-widest flex items-center gap-1">
+                    <Calendar className="w-3 h-3 text-zinc-500" /> Fällig am
                   </label>
                   <input
                     type="date"
@@ -653,7 +653,7 @@ export default function AufgabenPage({
 
                 {/* Priority */}
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest">
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-widest">
                     Prioritätsstufe
                   </label>
                   <select
@@ -671,7 +671,7 @@ export default function AufgabenPage({
               {/* Status (Optional but good in editor) */}
               {editingId && (
                 <div className="space-y-1">
-                  <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest">
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-widest">
                     aktueller Bearbeitungsstand
                   </label>
                   <select
@@ -688,13 +688,13 @@ export default function AufgabenPage({
 
               {/* Associations (Cross-Ref bindings) */}
               <div className="pt-3 border-t border-zinc-150 space-y-4">
-                <span className="block text-[10px] font-mono font-black text-[#58B49D] uppercase tracking-wider">
+                <span className="block text-xs font-mono font-black text-[#58B49D] uppercase tracking-wider">
                   🔗 Zugeordnete Module (Wahlfreie Querverknüpfung)
                 </span>
 
                 {/* Use Case Selection */}
                 <div className="space-y-1">
-                  <label className="text-[9px] font-mono font-bold text-zinc-450 uppercase tracking-wide flex items-center gap-1">
+                  <label className="text-xs font-mono font-bold text-zinc-450 uppercase tracking-wide flex items-center gap-1">
                     <BookOpen className="w-3 h-3 text-[#2a7060]" /> Use-Case / Pilotprojekt
                   </label>
                   <select
@@ -713,7 +713,7 @@ export default function AufgabenPage({
 
                 {/* Vergabe Selection */}
                 <div className="space-y-1">
-                  <label className="text-[9px] font-mono font-bold text-zinc-455 uppercase tracking-wide flex items-center gap-1">
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wide flex items-center gap-1">
                     <Award className="w-3 h-3 text-amber-600" /> Ausgeschriebenes Vergabeverfahren
                   </label>
                   <select
@@ -732,7 +732,7 @@ export default function AufgabenPage({
 
                 {/* Rechnung Selection */}
                 <div className="space-y-1">
-                  <label className="text-[9px] font-mono font-bold text-zinc-460 uppercase tracking-wide flex items-center gap-1">
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wide flex items-center gap-1">
                     <FileText className="w-3 h-3 text-zinc-500" /> Rechnungsbeleg / Sachkosten
                   </label>
                   <select
@@ -813,11 +813,11 @@ function TaskCard({
           {getStatusIcon(task.status)}
         </button>
         <div className="flex-1 min-w-0">
-          <div className={`font-semibold text-zs-blau-schwarz leading-tight ${task.status === 'erledigt' ? 'line-through text-zinc-400' : ''}`}>
+          <div className={`font-semibold text-zs-blau-schwarz leading-tight ${task.status === 'erledigt' ? 'line-through text-zinc-500' : ''}`}>
             {task.title}
           </div>
           {task.description && (
-            <p className="text-zinc-500 text-[11px] leading-relaxed mt-1 font-sans">
+            <p className="text-zinc-500 text-xs leading-relaxed mt-1 font-sans">
               {task.description}
             </p>
           )}
@@ -825,10 +825,10 @@ function TaskCard({
       </div>
 
       {/* Due date and priority row */}
-      <div className="flex items-center justify-between pt-1 font-mono text-[10px]">
+      <div className="flex items-center justify-between pt-1 font-mono text-xs">
         {task.dueDate ? (
           <span className="flex items-center gap-1 text-zinc-500 font-semibold">
-            <Calendar className="w-3.5 h-3.5 text-zinc-400" />
+            <Calendar className="w-3.5 h-3.5 text-zinc-500" />
             {formatDate(task.dueDate)}
           </span>
         ) : (
@@ -839,7 +839,7 @@ function TaskCard({
 
       {/* Linked associations list */}
       {(task.useCaseId || task.vergabeId || task.rechnungId) && (
-        <div className="border-t border-zinc-100 pt-2.5 mt-0.5 space-y-1 text-[9px] font-mono select-none">
+        <div className="border-t border-zinc-100 pt-2.5 mt-0.5 space-y-1 text-xs font-mono select-none">
           {task.useCaseId && (
             <div className="flex items-center gap-1 text-[#2a7060] bg-[#58B49D]/10 px-2 py-0.5 rounded w-max max-w-full">
               <BookOpen className="w-3 h-3 flex-shrink-0" />
@@ -870,8 +870,8 @@ function TaskCard({
       {/* Card actions */}
       <div className="border-t border-zinc-100 pt-2 flex items-center justify-end gap-1.5 h-7">
         {deleteConfirmId === task.id ? (
-          <div className="flex items-center gap-1 px-1 text-[9px] font-mono bg-red-50 border border-red-200 rounded w-full justify-between">
-            <span className="text-red-750 font-bold">Löschen?</span>
+          <div className="flex items-center gap-1 px-1 text-xs font-mono bg-red-50 border border-red-200 rounded w-full justify-between">
+            <span className="text-red-700 font-bold">Löschen?</span>
             <div className="flex gap-1">
               <button
                 onClick={() => onDeleteConfirm(task.id)}
@@ -881,7 +881,7 @@ function TaskCard({
               </button>
               <button
                 onClick={onDeleteCancel}
-                className="px-2 py-0.5 bg-zinc-200 hover:bg-zinc-300 text-zinc-750 font-bold rounded transition cursor-pointer"
+                className="px-2 py-0.5 bg-zinc-200 hover:bg-zinc-300 text-zinc-700 font-bold rounded transition cursor-pointer"
               >
                 Nein
               </button>
@@ -891,13 +891,13 @@ function TaskCard({
           <div className="inline-flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity bg-white pl-2">
             <button
               onClick={() => onEdit(task)}
-              className="p-1 px-2 border border-zinc-200 text-zinc-550 hover:text-zs-blau-schwarz hover:bg-zinc-50 rounded transition cursor-pointer font-mono text-[9px]"
+              className="p-1 px-2 border border-zinc-200 text-zinc-600 hover:text-zs-blau-schwarz hover:bg-zinc-50 rounded transition cursor-pointer font-mono text-xs"
             >
               Bearbeiten
             </button>
             <button
               onClick={() => onDeleteClick(task.id)}
-              className="p-1 text-red-500 hover:bg-red-50 rounded transition cursor-pointer text-[9px]"
+              className="p-1 text-red-500 hover:bg-red-50 rounded transition cursor-pointer text-xs"
             >
               ✕
             </button>

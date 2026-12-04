@@ -319,7 +319,7 @@ export default function PartnerPage({
       {activeView === 'card' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in">
           {filteredPartners.length === 0 ? (
-            <div className="col-span-full py-12 text-center text-xs text-zinc-400 font-mono">
+            <div className="col-span-full py-12 text-center text-xs text-zinc-500 font-mono">
               Keine Partner für diese Filterkombination gefunden.
             </div>
           ) : (
@@ -330,20 +330,20 @@ export default function PartnerPage({
                 <div key={p.id} className="bg-white p-5 rounded-2xl border border-zinc-200/80 shadow-xs flex flex-col justify-between">
                   <div>
                     <div className="flex justify-between items-start">
-                      <span className={`px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-wider ${
+                      <span className={`px-2 py-0.5 rounded text-xs font-mono font-bold uppercase tracking-wider ${
                         isKMU ? 'bg-[#041422]/10 text-zs-blau-schwarz' :
                         isStartup ? 'bg-[#58B49D]/10 text-[#2a7060]' :
                         'bg-[#BA8B68]/10 text-zs-papier-braun'
                       }`}>
                         {p.typ}
                       </span>
-                      <span className={`px-1.5 py-0.5 text-[8px] font-mono rounded font-bold uppercase bg-zinc-100 text-zinc-650`}>
+                      <span className={`px-1.5 py-0.5 text-xs font-mono rounded font-bold uppercase bg-zinc-100 text-zinc-650`}>
                         ● {p.status}
                       </span>
                     </div>
 
                     <h3 className="font-display font-bold text-base text-zs-blau-schwarz mt-3">{p.name}</h3>
-                    <p className="text-[11px] font-mono text-zinc-400 mt-0.5">Sektor: {p.branche} &middot; {p.ort}</p>
+                    <p className="text-xs font-mono text-zinc-500 mt-0.5">Sektor: {p.branche} &middot; {p.ort}</p>
 
                     {p.ap && (
                       <div className="mt-4 p-2.5 rounded-lg bg-zinc-50 border border-zinc-150 text-xs text-zinc-650 space-y-1">
@@ -360,7 +360,7 @@ export default function PartnerPage({
                     )}
                   </div>
 
-                  <div className="flex gap-2 mt-4 pt-4 border-t border-zinc-100 text-[10px] font-mono w-full">
+                  <div className="flex gap-2 mt-4 pt-4 border-t border-zinc-100 text-xs font-mono w-full">
                     <button
                       onClick={() => handleEditClick(p)}
                       className="px-3 py-1 border border-zinc-200 rounded-lg hover:bg-zs-blau-schwarz hover:text-white hover:border-zs-blau-schwarz transition-all cursor-pointer flex-1"
@@ -387,7 +387,7 @@ export default function PartnerPage({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-[9px] text-zinc-400 tracking-wider">
+                <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 tracking-wider">
                   <th className="p-3 pl-5">Partner / Firma</th>
                   <th className="p-3">Klassifikation</th>
                   <th className="p-3">Branche/Sektor</th>
@@ -400,39 +400,39 @@ export default function PartnerPage({
               <tbody>
                 {filteredPartners.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="p-8 text-center text-xs text-zinc-400 font-mono">Keine Partner registriert.</td>
+                    <td colSpan={7} className="p-8 text-center text-xs text-zinc-500 font-mono">Keine Partner registriert.</td>
                   </tr>
                 ) : (
                   filteredPartners.map((p) => (
                     <tr key={p.id} className="border-b border-zinc-100 hover:bg-zinc-50/50 transition-colors">
                       <td className="p-3 pl-5">
                         <div className="font-bold text-zs-blau-schwarz text-xs">{p.name}</div>
-                        {p.notizen && <div className="text-[10px] text-zinc-450 truncate max-w-[220px]" title={p.notizen}>{p.notizen}</div>}
+                        {p.notizen && <div className="text-xs text-zinc-450 truncate max-w-[220px]" title={p.notizen}>{p.notizen}</div>}
                       </td>
                       <td className="p-3">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-zinc-100 text-zinc-605 font-bold">
+                        <span className="px-2 py-0.5 rounded text-xs font-mono bg-zinc-100 text-zinc-600 font-bold">
                           {p.typ}
                         </span>
                       </td>
                       <td className="p-3 text-xs text-zinc-700">{p.branche}</td>
                       <td className="p-3 text-xs text-zinc-650 space-y-0.5">
                         <div className="font-medium">{p.ap || '–'}</div>
-                        {p.email && <div className="text-[10px] font-mono text-zinc-450">{p.email}</div>}
+                        {p.email && <div className="text-xs font-mono text-zinc-450">{p.email}</div>}
                       </td>
                       <td className="p-3 text-xs text-zinc-500">{p.ort || 'Düren'}</td>
-                      <td className="p-3 uppercase text-[10px] font-mono font-bold text-emerald-600">
+                      <td className="p-3 uppercase text-xs font-mono font-bold text-emerald-600">
                         {p.status}
                       </td>
                       <td className="p-3 text-right space-x-1.5 whitespace-nowrap pl-4">
                         <button
                           onClick={() => handleEditClick(p)}
-                          className="px-2 py-1 rounded bg-zinc-100 hover:bg-zs-blau-schwarz hover:text-white transition-all text-[11px] font-semibold text-zinc-800 cursor-pointer"
+                          className="px-2 py-1 rounded bg-zinc-100 hover:bg-zs-blau-schwarz hover:text-white transition-all text-xs font-semibold text-zinc-800 cursor-pointer"
                         >
                           Bearbeiten
                         </button>
                         <button
                           onClick={() => handleDeleteClick(p.id, p.name)}
-                          className="px-2 py-1 rounded text-red-500 hover:bg-red-50 transition-all text-[11px] font-semibold cursor-pointer"
+                          className="px-2 py-1 rounded text-red-500 hover:bg-red-50 transition-all text-xs font-semibold cursor-pointer"
                         >
                           Löschen
                         </button>
@@ -460,13 +460,13 @@ export default function PartnerPage({
             <table className="w-full text-left border-collapse text-xs select-none">
               <thead>
                 <tr className="bg-zinc-50">
-                  <th className="p-3 font-mono text-[10px] text-zinc-400 uppercase tracking-wider border-b border-r border-zinc-200 w-44">
+                  <th className="p-3 font-mono text-xs text-zinc-500 uppercase tracking-wider border-b border-r border-zinc-200 w-44">
                     Industriepartner ⇄
                   </th>
                   {providers.map((pr) => (
                     <th key={pr.id} className="p-3 text-center border-b border-r border-zinc-200 font-bold text-zs-blau-schwarz min-w-[120px]">
                       {pr.name}
-                      <div className="text-[9px] font-mono font-normal text-zinc-400 uppercase mt-0.5">{pr.typ}</div>
+                      <div className="text-xs font-mono font-normal text-zinc-500 uppercase mt-0.5">{pr.typ}</div>
                     </th>
                   ))}
                 </tr>
@@ -474,7 +474,7 @@ export default function PartnerPage({
               <tbody>
                 {industries.length === 0 ? (
                   <tr>
-                    <td colSpan={providers.length + 1} className="p-8 text-center text-xs text-zinc-400 font-mono">
+                    <td colSpan={providers.length + 1} className="p-8 text-center text-xs text-zinc-500 font-mono">
                       Keine Industriepartner eingetragen.
                     </td>
                   </tr>
@@ -483,7 +483,7 @@ export default function PartnerPage({
                     <tr key={ind.id} className="border-b border-zinc-200 hover:bg-zinc-50/20">
                       <td className="p-3 border-r border-zinc-200 bg-zinc-50 font-bold text-zs-blau-schwarz text-xs whitespace-nowrap">
                         {ind.name}
-                        <div className="text-[9px] font-mono font-normal text-zinc-400">{ind.branche}</div>
+                        <div className="text-xs font-mono font-normal text-zinc-500">{ind.branche}</div>
                       </td>
                       {providers.map((pr) => {
                         const mType = getMatch(ind.id, pr.id);
@@ -499,14 +499,14 @@ export default function PartnerPage({
                              }}
                              className={`p-4 border-r border-zinc-200 text-center transition-all cursor-pointer group hover:bg-[#F9FF00]/10 ${
                                mType === 'ACTIVE_PILOT' ? 'bg-[#58B49D]/20 hover:bg-[#58B49D]/30' :
-                               mType === 'LINKED' ? 'bg-amber-100 hover:bg-amber-150' :
+                               mType === 'LINKED' ? 'bg-amber-100 hover:bg-amber-100' :
                                mType === 'POTENTIAL' ? 'bg-[#BA8B68]/15 hover:bg-[#BA8B68]/25' :
                                'bg-white'
                              }`}
                           >
-                            <span className={`text-[10px] font-mono font-bold uppercase tracking-wider ${
+                            <span className={`text-xs font-mono font-bold uppercase tracking-wider ${
                               mType === 'ACTIVE_PILOT' ? 'text-[#1c5548]' :
-                              mType === 'LINKED' ? 'text-amber-805' :
+                              mType === 'LINKED' ? 'text-amber-800' :
                               mType === 'POTENTIAL' ? 'text-[#7a4a1e]' :
                               'text-zinc-300 group-hover:text-zinc-500'
                             }`}>
@@ -524,7 +524,7 @@ export default function PartnerPage({
             </table>
           </div>
 
-          <div className="flex gap-4 pt-2 text-[10px] font-mono text-zinc-450 justify-end">
+          <div className="flex gap-4 pt-2 text-xs font-mono text-zinc-450 justify-end">
             <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#58B49D]" /> ★ PILOT (Active Use Case)</span>
             <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-amber-300" /> ⚡ LINKED (Cooperation)</span>
             <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#BA8B68]" /> ⚙️ POTENTIAL (Evaluations-Phase)</span>
@@ -540,12 +540,12 @@ export default function PartnerPage({
               <h3 className="font-display font-bold text-lg text-zs-blau-schwarz">
                 {editingId ? 'Partner bearbeiten' : 'Ökosystem-Partner anlegen'}
               </h3>
-              <button onClick={() => setShowFormModal(false)} className="text-zinc-400 hover:text-zs-blau-schwarz transition-all text-xl font-bold cursor-pointer">✕</button>
+              <button onClick={() => setShowFormModal(false)} className="text-zinc-500 hover:text-zs-blau-schwarz transition-all text-xl font-bold cursor-pointer">✕</button>
             </div>
             <form onSubmit={handleFormSubmit}>
               <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Partner-/Firmenname <span className="text-red-500">*</span></label>
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Partner-/Firmenname <span className="text-red-500">*</span></label>
                   <input
                     type="text"
                     placeholder="z.B. Sihl GmbH oder RWTH Aachen"
@@ -558,7 +558,7 @@ export default function PartnerPage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Klassifikation</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Klassifikation</label>
                     <select
                       value={pTyp}
                       onChange={(e) => setPTyp(e.target.value as Partner['typ'])}
@@ -571,7 +571,7 @@ export default function PartnerPage({
                     </select>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Fokusbranche / Sektor</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Fokusbranche / Sektor</label>
                     <input
                       type="text"
                       placeholder="z.B. Papiertechnik, Kreislaufchemie"
@@ -584,7 +584,7 @@ export default function PartnerPage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Ansprechpartner</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Ansprechpartner</label>
                     <input
                       type="text"
                       placeholder="z.B. Dr. Christiane S."
@@ -594,7 +594,7 @@ export default function PartnerPage({
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Standort (Stadt)</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Standort (Stadt)</label>
                     <input
                       type="text"
                       placeholder="Düren"
@@ -607,7 +607,7 @@ export default function PartnerPage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">E-Mail</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">E-Mail</label>
                     <input
                       type="email"
                       placeholder="name@firma.de"
@@ -617,7 +617,7 @@ export default function PartnerPage({
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Telefon</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Telefon</label>
                     <input
                       type="tel"
                       placeholder="+49 (0) ..."
@@ -630,7 +630,7 @@ export default function PartnerPage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Mitgliedschaftsstatus</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Mitgliedschaftsstatus</label>
                     <select
                       value={pStatus}
                       onChange={(e) => setPStatus(e.target.value as any)}
@@ -646,7 +646,7 @@ export default function PartnerPage({
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-wider">Interne Notizen / Kompetenzen</label>
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">Interne Notizen / Kompetenzen</label>
                   <textarea
                     rows={2}
                     placeholder="Wichtige Kernkompetenzen, Kooperationsvereinbarungen, nächste Schritte..."
