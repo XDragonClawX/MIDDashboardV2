@@ -254,15 +254,15 @@ export default function UseCaseTechTree({
             <h2 className="font-display font-bold text-base text-zs-deep-teal">
               Dürener Transformations-Tech-Tree (Ära 2025 &rarr; 2029+)
             </h2>
-            <p className="text-[11px] text-zinc-500 mt-0.5">
+            <p className="text-xs text-zinc-500 mt-0.5">
               Technologische Abhängigkeiten von Batch 1 über Skalierungs-Knoten bis zum Folgeprojekt „Paper &amp; Process Valley Düren“
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono">
+          <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
             <span className="inline-flex items-center gap-1.5 text-[#00B4D8] font-bold">
               Tier 1 (Batch 1) &rarr;
             </span>
-            <span className={`inline-flex items-center gap-1.5 font-bold ${tier1Progress.unlockedTier2 ? 'text-[#10B981]' : 'text-zinc-400'}`}>
+            <span className={`inline-flex items-center gap-1.5 font-bold ${tier1Progress.unlockedTier2 ? 'text-[#10B981]' : 'text-zinc-500'}`}>
               Tier 2 ({tier1Progress.unlockedTier2 ? 'erforscht / freigeschaltet' : 'gesperrt'}) &rarr;
             </span>
             <span className="inline-flex items-center gap-1.5 text-zs-deep-teal font-bold">
@@ -276,7 +276,7 @@ export default function UseCaseTechTree({
             {/* 4 Innovation Lanes spanning Cols 1-9 */}
             <div className="col-span-9 space-y-3">
               {/* Tier Column Headers */}
-              <div className="grid grid-cols-12 gap-3 text-[10px] font-mono font-bold uppercase text-zinc-400 px-1">
+              <div className="grid grid-cols-12 gap-3 text-xs font-mono font-bold uppercase text-zinc-500 px-1">
                 <div className="col-span-3">Innovationspfad</div>
                 <div className="col-span-3">Tier 1 · Batch 1 (Aktiv)</div>
                 <div className="col-span-3">Tier 2 · Batch 2 (Skalierung)</div>
@@ -308,19 +308,19 @@ export default function UseCaseTechTree({
                           : 'bg-white border-zinc-200 hover:border-[#0A2B32]'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-1 text-[10px] font-mono">
+                      <div className="flex items-center justify-between gap-1 text-xs font-mono">
                         <span className="font-bold text-zs-blau-schwarz truncate">
                           {u.unternehmen.split('/')[0].trim()}
                         </span>
                         {locked ? (
-                          <Lock className="w-3 h-3 text-zinc-400 shrink-0" />
+                          <Lock className="w-3 h-3 text-zinc-500 shrink-0" />
                         ) : isDone ? (
                           <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
                         ) : (
-                          <span className="text-[9px] text-zinc-500 shrink-0">{u.reifegrad}</span>
+                          <span className="text-xs text-zinc-500 shrink-0">{u.reifegrad}</span>
                         )}
                       </div>
-                      <div className="text-[11px] text-zinc-700 font-medium line-clamp-1 mt-0.5">
+                      <div className="text-xs text-zinc-700 font-medium line-clamp-1 mt-0.5">
                         {u.startupPartner || u.loesung || u.titel}
                       </div>
                     </button>
@@ -343,7 +343,7 @@ export default function UseCaseTechTree({
                           {path.title}
                         </span>
                       </div>
-                      <p className="text-[10px] text-zinc-500 mt-0.5 leading-snug">
+                      <p className="text-xs text-zinc-500 mt-0.5 leading-snug">
                         {path.subtitle}
                       </p>
                     </div>
@@ -353,7 +353,7 @@ export default function UseCaseTechTree({
                       {tier1.length > 0 ? (
                         tier1.map((u) => renderNode(u, false))
                       ) : (
-                        <div className="text-[10px] font-mono text-zinc-400 italic px-2 py-2 border border-dashed border-zinc-200 rounded-lg">
+                        <div className="text-xs font-mono text-zinc-500 italic px-2 py-2 border border-dashed border-zinc-200 rounded-lg">
                           Direktstart über Tier 2
                         </div>
                       )}
@@ -364,7 +364,7 @@ export default function UseCaseTechTree({
                       {tier2.length > 0 ? (
                         tier2.map((u) => renderNode(u, !tier1Progress.unlockedTier2))
                       ) : (
-                        <div className="text-[10px] font-mono text-zinc-400 italic px-2 py-2 border border-dashed border-zinc-200 rounded-lg">
+                        <div className="text-xs font-mono text-zinc-500 italic px-2 py-2 border border-dashed border-zinc-200 rounded-lg">
                           Kein Tier-2-Knoten
                         </div>
                       )}
@@ -387,13 +387,13 @@ export default function UseCaseTechTree({
                             onClick={() => handleAddCandidate(cand)}
                             className="w-full text-left p-2.5 rounded-lg border border-dashed border-zinc-300 bg-white/80 hover:border-[#0A2B32] hover:bg-white transition-all cursor-pointer"
                           >
-                            <div className="flex items-center justify-between text-[10px] font-mono text-zinc-500">
+                            <div className="flex items-center justify-between text-xs font-mono text-zinc-500">
                               <span className="font-bold text-zs-deep-teal truncate">
                                 {cand.unternehmen.split('/')[0].trim()}
                               </span>
                               <Plus className="w-3 h-3 text-[#10B981] shrink-0" />
                             </div>
-                            <div className="text-[10px] text-zinc-500 line-clamp-1 mt-0.5">
+                            <div className="text-xs text-zinc-500 line-clamp-1 mt-0.5">
                               Kandidat: {cand.thema.split(',')[1] || cand.titel}
                             </div>
                           </button>
@@ -408,14 +408,14 @@ export default function UseCaseTechTree({
             {/* Cols 10-12: Endgame-Wonder / Epochen-Ziel 2029–2032 */}
             <div className="col-span-3 bg-[#0A2B32] text-white rounded-xl p-4 cardstock-teal flex flex-col justify-between">
               <div className="space-y-3">
-                <div className="flex items-center justify-between text-[10px] font-mono text-[#00B4D8] uppercase font-bold">
+                <div className="flex items-center justify-between text-xs font-mono text-[#00B4D8] uppercase font-bold">
                   <span>Epochen-Ziel 2029–2032</span>
                   <Award className="w-4 h-4 text-zs-signal-gelb" />
                 </div>
                 <h3 className="font-display font-bold text-base leading-snug">
                   Paper &amp; Process Valley Düren
                 </h3>
-                <p className="text-[11px] text-zinc-300 leading-relaxed">
+                <p className="text-xs text-zinc-300 leading-relaxed">
                   Konsortial-Piloten ab 04/2029: Jedes abgeschlossene Arbeitspaket in MiD-PCT füllt die Anschlussfähigkeits-Leiste für den Folgeantrag.
                 </p>
 
@@ -432,7 +432,7 @@ export default function UseCaseTechTree({
                   </div>
                 </div>
 
-                <div className="space-y-2 pt-2 border-t border-white/10 text-[11px] font-mono tabular-nums">
+                <div className="space-y-2 pt-2 border-t border-white/10 text-xs font-mono tabular-nums">
                   <div className="flex items-center justify-between">
                     <span className="text-zinc-300">Booster vergeben</span>
                     <strong className="text-white">{endgame.boosterCount} / 12</strong>
@@ -450,7 +450,7 @@ export default function UseCaseTechTree({
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-white/10 text-[10px] font-mono text-zinc-400">
+              <div className="mt-4 pt-3 border-t border-white/10 text-xs font-mono text-zinc-400">
                 Meilensteine &amp; 0835-Vergaben schalten Tier-2-Knoten frei.
               </div>
             </div>
@@ -481,7 +481,7 @@ export default function UseCaseTechTree({
                 <Sparkles className="w-4 h-4 text-[#00B4D8]" />
                 <span>Cluster-Synergien &amp; Transfer-Blaupausen</span>
               </h3>
-              <p className="text-[11px] text-zinc-500 mt-0.5">
+              <p className="text-xs text-zinc-500 mt-0.5">
                 Nachbarschafts-Bonus: Geteilte Lösungsansätze und Redeker-Vergabemuster sparen 40 % Checklisten-Vorlauf
               </p>
             </div>
@@ -495,8 +495,8 @@ export default function UseCaseTechTree({
               >
                 <div className="space-y-1">
                   <div className="text-xs font-bold text-zs-blau-schwarz">{syn.clusterName}</div>
-                  <div className="text-[11px] text-zinc-600">{syn.sharedChallenge}</div>
-                  <div className="text-[10px] font-mono text-[#0284c7]">
+                  <div className="text-xs text-zinc-600">{syn.sharedChallenge}</div>
+                  <div className="text-xs font-mono text-[#0284c7]">
                     Blaupause: {syn.blueprintTitle} &middot; {syn.benefitLabel}
                   </div>
                 </div>
@@ -505,7 +505,7 @@ export default function UseCaseTechTree({
                   onClick={() =>
                     handleApplyBlueprint(syn.blueprintUseCaseId, syn.targetUseCaseIds, syn.clusterName)
                   }
-                  className="px-3 py-1.5 rounded-lg bg-[#0A2B32] text-white text-[11px] font-bold hover:bg-[#041422] transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 self-start sm:self-center"
+                  className="px-3 py-1.5 rounded-lg bg-[#0A2B32] text-white text-xs font-bold hover:bg-[#041422] transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 self-start sm:self-center"
                 >
                   <span>Blaupause übertragen</span>
                   <ArrowRight className="w-3 h-3 text-zs-signal-gelb" />
@@ -522,7 +522,7 @@ export default function UseCaseTechTree({
               <Building2 className="w-4 h-4 text-[#10B981]" />
               <span>Infrastruktur-Hubs (Spezial-Bezirke)</span>
             </h3>
-            <p className="text-[11px] text-zinc-500 mt-0.5">
+            <p className="text-xs text-zinc-500 mt-0.5">
               Multiplikatoren, die angedockte Use-Cases im Kreis Düren beschleunigen
             </p>
           </div>
@@ -535,8 +535,8 @@ export default function UseCaseTechTree({
               >
                 <div className="min-w-0">
                   <div className="font-bold text-xs text-zs-blau-schwarz">{hub.name}</div>
-                  <div className="text-[10px] font-mono text-zinc-500 mt-0.5">{hub.role}</div>
-                  <div className="text-[11px] text-[#047857] mt-1 font-medium">
+                  <div className="text-xs font-mono text-zinc-500 mt-0.5">{hub.role}</div>
+                  <div className="text-xs text-[#047857] mt-1 font-medium">
                     {hub.bonusEffect}
                   </div>
                 </div>
@@ -545,7 +545,7 @@ export default function UseCaseTechTree({
                     <Layers className="w-3.5 h-3.5 text-[#00B4D8]" />
                     {hub.dockedUseCaseIds.length}
                   </span>
-                  <div className="text-[9px] font-mono text-zinc-400">Use-Cases</div>
+                  <div className="text-xs font-mono text-zinc-500">Use-Cases</div>
                 </div>
               </div>
             ))}

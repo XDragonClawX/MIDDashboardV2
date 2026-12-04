@@ -340,7 +340,7 @@ export default function BudgetPage({
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-2 bg-white border border-zinc-200 rounded-lg px-3 py-1.5 text-xs">
             <Layers className="w-3.5 h-3.5 text-[#58B49D]" />
-            <span className="font-mono text-[10px] font-bold text-zinc-500 uppercase">AZA-Planstand:</span>
+            <span className="font-mono text-xs font-bold text-zinc-500 uppercase">AZA-Planstand:</span>
             <select
               value={settings.azaVersion}
               onChange={(e) =>
@@ -376,7 +376,7 @@ export default function BudgetPage({
         <div className="font-mono text-xs tabular-nums shrink-0 text-right">
           <span className="text-zinc-500">Gesamtplan: </span>
           <strong className="text-zs-blau-schwarz">{formatEuro(totalPlan, 2)}</strong>
-          <span className="text-zinc-400"> ({formatEuro(plan9010.bund90, 2)} Bund)</span>
+          <span className="text-zinc-500"> ({formatEuro(plan9010.bund90, 2)} Bund)</span>
         </div>
       </div>
 
@@ -418,7 +418,7 @@ export default function BudgetPage({
           ))}
         </div>
 
-        <div className="inline-flex items-center gap-1 p-1 bg-zinc-100 rounded-lg border border-zinc-200 text-[11px] font-mono">
+        <div className="inline-flex items-center gap-1 p-1 bg-zinc-100 rounded-lg border border-zinc-200 text-xs font-mono">
           {(
             [
               { id: 'all', label: '100 % Gesamt' },
@@ -446,7 +446,7 @@ export default function BudgetPage({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-[10px] text-zinc-500 uppercase">
+                  <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 uppercase">
                     <th className="p-3 pl-5">Pos.</th>
                     <th className="p-3">profi-online Position</th>
                     <th className="p-3 text-right">
@@ -486,12 +486,12 @@ export default function BudgetPage({
                           <div className="font-semibold text-zinc-800 flex items-center gap-2">
                             <span>{pos.bezeichnung}</span>
                             {over20 && (
-                              <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-mono text-[10px] font-bold">
+                              <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-mono text-xs font-bold">
                                 &gt;120 % Umschichtung prüfen
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] text-zinc-400">{pos.beschreibung}</div>
+                          <div className="text-xs text-zinc-500">{pos.beschreibung}</div>
                         </td>
                         <td className="p-3 text-right font-mono tabular-nums text-zinc-600">
                           {formatEuro(pVal, 2)}
@@ -592,26 +592,26 @@ export default function BudgetPage({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
               <div className="p-3.5 rounded-lg bg-zinc-50 border border-zinc-200">
-                <div className="text-[10px] font-mono text-zinc-500 uppercase">Restbudget Pos. 0835</div>
+                <div className="text-xs font-mono text-zinc-500 uppercase">Restbudget Pos. 0835</div>
                 <div className="text-xl font-mono font-bold text-zs-blau-schwarz tabular-nums mt-1">
                   {formatEuro(transferProjection.rest0835, 2)}
                 </div>
               </div>
               <div className="p-3.5 rounded-lg bg-zinc-50 border border-zinc-200">
-                <div className="text-[10px] font-mono text-zinc-500 uppercase">Restbudget Pos. 0843</div>
+                <div className="text-xs font-mono text-zinc-500 uppercase">Restbudget Pos. 0843</div>
                 <div className="text-xl font-mono font-bold text-zs-blau-schwarz tabular-nums mt-1">
                   {formatEuro(transferProjection.rest0843, 2)}
                 </div>
               </div>
               <div className="p-3.5 rounded-lg bg-amber-50 border border-amber-200">
-                <div className="text-[10px] font-mono text-amber-800 uppercase">Übertrags-Empfehlung (Vor 15.11.)</div>
+                <div className="text-xs font-mono text-amber-800 uppercase">Übertrags-Empfehlung (Vor 15.11.)</div>
                 <div className="text-xl font-mono font-bold text-amber-900 tabular-nums mt-1">
                   {formatEuro(transferProjection.estimatedAtRisk, 2)}
                 </div>
               </div>
             </div>
 
-            <pre className="p-3.5 rounded-lg bg-zinc-50 border border-zinc-200 text-[11px] font-mono text-zinc-700 whitespace-pre-wrap leading-relaxed">
+            <pre className="p-3.5 rounded-lg bg-zinc-50 border border-zinc-200 text-xs font-mono text-zinc-700 whitespace-pre-wrap leading-relaxed">
               {transferDraftText}
             </pre>
           </div>
@@ -633,7 +633,7 @@ export default function BudgetPage({
                 </p>
               </div>
               <span
-                className={`px-3 py-1 rounded-lg text-[11px] font-mono font-bold tabular-nums self-start sm:self-auto ${
+                className={`px-3 py-1 rounded-lg text-xs font-mono font-bold tabular-nums self-start sm:self-auto ${
                   ideallinie.inCorridor
                     ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                     : ideallinie.latestDeviationPct < -5
@@ -651,19 +651,19 @@ export default function BudgetPage({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
               <div className="p-3 rounded-lg bg-zinc-50 border border-zinc-200">
-                <div className="text-[10px] font-mono text-zinc-500 uppercase">AZA-Soll kumuliert (Stichtag)</div>
+                <div className="text-xs font-mono text-zinc-500 uppercase">AZA-Soll kumuliert (Stichtag)</div>
                 <div className="text-lg font-mono font-bold text-zs-blau-schwarz tabular-nums mt-0.5">
                   {formatEuro(ideallinie.latestPlan, 2)}
                 </div>
               </div>
               <div className="p-3 rounded-lg bg-zinc-50 border border-zinc-200">
-                <div className="text-[10px] font-mono text-zinc-500 uppercase">Ist-Ausgaben kumuliert</div>
+                <div className="text-xs font-mono text-zinc-500 uppercase">Ist-Ausgaben kumuliert</div>
                 <div className="text-lg font-mono font-bold text-zs-blau-schwarz tabular-nums mt-0.5">
                   {formatEuro(ideallinie.latestIst, 2)}
                 </div>
               </div>
               <div className="p-3 rounded-lg bg-zinc-50 border border-zinc-200">
-                <div className="text-[10px] font-mono text-zinc-500 uppercase">Abweichung zum Korridor</div>
+                <div className="text-xs font-mono text-zinc-500 uppercase">Abweichung zum Korridor</div>
                 <div
                   className={`text-lg font-mono font-bold tabular-nums mt-0.5 ${
                     ideallinie.inCorridor ? 'text-emerald-700' : 'text-amber-800'
@@ -762,7 +762,7 @@ export default function BudgetPage({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-[10px] text-zinc-500 uppercase">
+                <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 uppercase">
                   <th className="p-3 pl-5">Förderjahr</th>
                   <th className="p-3 text-right">AZA-Plan (100 %)</th>
                   <th className="p-3 text-right">Bund-Plan (90 %)</th>
@@ -807,7 +807,7 @@ export default function BudgetPage({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-[10px] text-zinc-500 uppercase">
+                <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 uppercase">
                   <th className="p-3 pl-5">Stelle im AZA-Finanzierungsplan</th>
                   <th className="p-3">Kategorie</th>
                   <th className="p-3 text-right">2025</th>
@@ -821,7 +821,7 @@ export default function BudgetPage({
                 {activePlan.personal.map((row) => (
                   <tr key={row.pos} className="hover:bg-zinc-50">
                     <td className="p-3 pl-5 font-semibold text-zs-blau-schwarz">{row.pos}</td>
-                    <td className="p-3 font-mono text-[11px] text-zinc-500">{row.kat}</td>
+                    <td className="p-3 font-mono text-xs text-zinc-500">{row.kat}</td>
                     <td className="p-3 text-right font-mono tabular-nums">{formatEuro(row.gesamt25, 2)}</td>
                     <td className="p-3 text-right font-mono tabular-nums">{formatEuro(row['2026'], 2)}</td>
                     <td className="p-3 text-right font-mono tabular-nums">{formatEuro(row['2027'], 2)}</td>
@@ -840,7 +840,7 @@ export default function BudgetPage({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-[10px] text-zinc-500 uppercase">
+                <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 uppercase">
                   <th className="p-3 pl-5">Position (AZA)</th>
                   <th className="p-3">profi</th>
                   <th className="p-3 text-right">2025</th>
@@ -854,7 +854,7 @@ export default function BudgetPage({
                 {[...activePlan.auftraege, activePlan.miete, activePlan.gegenst, activePlan.reisen].map((row) => (
                   <tr key={row.pos} className="hover:bg-zinc-50">
                     <td className="p-3 pl-5 font-semibold text-zs-blau-schwarz">{row.pos}</td>
-                    <td className="p-3 font-mono text-[11px] text-zinc-500">{row.kat}</td>
+                    <td className="p-3 font-mono text-xs text-zinc-500">{row.kat}</td>
                     <td className="p-3 text-right font-mono tabular-nums">{formatEuro(row.gesamt25, 2)}</td>
                     <td className="p-3 text-right font-mono tabular-nums">{formatEuro(row['2026'], 2)}</td>
                     <td className="p-3 text-right font-mono tabular-nums">{formatEuro(row['2027'], 2)}</td>
@@ -873,7 +873,7 @@ export default function BudgetPage({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-[10px] text-zinc-500 uppercase">
+                <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 uppercase">
                   <th className="p-3 pl-5">Datum</th>
                   <th className="p-3">Beschreibung</th>
                   <th className="p-3">Kategorie / AP</th>
@@ -884,7 +884,7 @@ export default function BudgetPage({
               <tbody className="divide-y divide-zinc-100">
                 {buchungen.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="p-8 text-center text-xs text-zinc-400 font-mono">
+                    <td colSpan={5} className="p-8 text-center text-xs text-zinc-500 font-mono">
                       Noch keine manuellen Budget-Buchungen vorhanden.
                     </td>
                   </tr>
@@ -938,7 +938,7 @@ export default function BudgetPage({
               <div className="p-5 space-y-4 text-xs">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase">Datum</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Datum</label>
                     <input
                       type="date"
                       value={bDatum}
@@ -948,7 +948,7 @@ export default function BudgetPage({
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase">Betrag (€)</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Betrag (€)</label>
                     <input
                       type="number"
                       step="0.01"
@@ -961,7 +961,7 @@ export default function BudgetPage({
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase">Kategorie</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Kategorie</label>
                     <select
                       value={bKat}
                       onChange={(e) => setBKat(e.target.value)}
@@ -977,7 +977,7 @@ export default function BudgetPage({
                     </select>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase">Arbeitspaket</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Arbeitspaket</label>
                     <select
                       value={bAp}
                       onChange={(e) => setBAp(e.target.value)}
@@ -992,7 +992,7 @@ export default function BudgetPage({
                   </div>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase">Beschreibung</label>
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Beschreibung</label>
                   <input
                     type="text"
                     value={bBeschr}
@@ -1004,7 +1004,7 @@ export default function BudgetPage({
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-400 uppercase">Status</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Status</label>
                     <select
                       value={bStatus}
                       onChange={(e) => setBStatus(e.target.value as Buchung['status'])}

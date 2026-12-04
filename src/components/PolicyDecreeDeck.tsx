@@ -172,11 +172,11 @@ export default function PolicyDecreeDeck({
             <SlidersHorizontal className="w-4 h-4 text-[#00B4D8]" />
             <span>Strategische Verwaltungs-Dekrete &amp; Sandbox-Simulator (Dry-Run)</span>
           </h2>
-          <p className="text-[11px] text-zinc-500 mt-0.5">
+          <p className="text-xs text-zinc-500 mt-0.5">
             Aktivieren Sie Politik-Karten auf dem Haushalts-Spielfeld, prüfen Sie Eigenanteil &amp; Burn-Rate live und fertigen Sie den BAFA-Änderungsantrag aus.
           </p>
         </div>
-        <div className="text-[11px] font-mono text-zinc-500 tabular-nums">
+        <div className="text-xs font-mono text-zinc-500 tabular-nums">
           Aktiv im Dry-Run: <strong className="text-zs-blau-schwarz">{sandboxSim.selected.length} / {decrees.length}</strong>
         </div>
       </div>
@@ -203,7 +203,7 @@ export default function PolicyDecreeDeck({
                     <button
                       type="button"
                       onClick={() => toggleDecree(card.id)}
-                      className={`px-2.5 py-1 rounded text-[10px] font-mono font-bold cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                      className={`px-2.5 py-1 rounded text-xs font-mono font-bold cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                         active
                           ? 'bg-[#10B981] text-[#041422]'
                           : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
@@ -213,7 +213,7 @@ export default function PolicyDecreeDeck({
                     </button>
                   </div>
 
-                  <p className="text-[11px] font-mono text-[#0284c7] leading-relaxed">
+                  <p className="text-xs font-mono text-[#0284c7] leading-relaxed">
                     BAFA/STARK-Aktion: {card.bafaAction}
                   </p>
                   <p className="text-xs text-zinc-600 leading-relaxed">{card.effectSummary}</p>
@@ -222,7 +222,7 @@ export default function PolicyDecreeDeck({
                 {/* Parameter Sliders for Transfer & Sponsor */}
                 {card.id === 'transfer-0835' && active && (
                   <div className="pt-2 border-t border-zinc-200/70 space-y-1">
-                    <div className="flex justify-between text-[11px] font-mono text-zinc-600 tabular-nums">
+                    <div className="flex justify-between text-xs font-mono text-zinc-600 tabular-nums">
                       <span>Übertragungs-Volumen (2026 &rarr; 2027)</span>
                       <strong className="text-zs-blau-schwarz">{formatEuro(transferAmount, 0)}</strong>
                     </div>
@@ -240,7 +240,7 @@ export default function PolicyDecreeDeck({
 
                 {card.id === 'sponsor-lever' && active && (
                   <div className="pt-2 border-t border-zinc-200/70 space-y-1">
-                    <div className="flex justify-between text-[11px] font-mono text-zinc-600 tabular-nums">
+                    <div className="flex justify-between text-xs font-mono text-zinc-600 tabular-nums">
                       <span>Externe Kofinanzierung (Events)</span>
                       <strong className="text-zs-blau-schwarz">{formatEuro(sponsorOffset, 0)}</strong>
                     </div>
@@ -264,34 +264,34 @@ export default function PolicyDecreeDeck({
         <div className="rounded-xl bg-[#0A2B32] text-white p-4 cardstock-teal space-y-4">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
             <div className="bg-white/5 border border-white/10 rounded-lg p-3">
-              <div className="text-[10px] font-mono text-zinc-300 uppercase">2026er Entlastung</div>
+              <div className="text-xs font-mono text-zinc-300 uppercase">2026er Entlastung</div>
               <div className="font-mono text-lg font-bold text-[#00B4D8] tabular-nums mt-0.5">
                 {formatEuro(Math.abs(sandboxSim.delta2026), 0)}
               </div>
-              <div className="text-[10px] text-zinc-400">Vor Kassenschluss 15.11.</div>
+              <div className="text-xs text-zinc-400">Vor Kassenschluss 15.11.</div>
             </div>
             <div className="bg-white/5 border border-white/10 rounded-lg p-3">
-              <div className="text-[10px] font-mono text-zinc-300 uppercase">Rest 0835 nach Dekret</div>
+              <div className="text-xs font-mono text-zinc-300 uppercase">Rest 0835 nach Dekret</div>
               <div className="font-mono text-lg font-bold text-white tabular-nums mt-0.5">
                 {formatEuro(sandboxSim.netRest0835After, 0)}
               </div>
-              <div className="text-[10px] text-zinc-400">Aus Ausgangsbasis {formatEuro(rest0835, 0)}</div>
+              <div className="text-xs text-zinc-400">Aus Ausgangsbasis {formatEuro(rest0835, 0)}</div>
             </div>
             <div className="bg-white/5 border border-white/10 rounded-lg p-3">
-              <div className="text-[10px] font-mono text-zinc-300 uppercase">2027er Booster-Kapazität</div>
+              <div className="text-xs font-mono text-zinc-300 uppercase">2027er Booster-Kapazität</div>
               <div className="font-mono text-lg font-bold text-[#10B981] tabular-nums mt-0.5">
                 +{sandboxSim.boosterPlus} Booster
               </div>
-              <div className="text-[10px] text-zinc-400">
+              <div className="text-xs text-zinc-400">
                 Übertrag: {formatEuro(sandboxSim.delta2027, 0)}
               </div>
             </div>
             <div className="bg-white/5 border border-white/10 rounded-lg p-3">
-              <div className="text-[10px] font-mono text-zinc-300 uppercase">Eigenanteil &amp; Gate</div>
+              <div className="text-xs font-mono text-zinc-300 uppercase">Eigenanteil &amp; Gate</div>
               <div className="font-mono text-lg font-bold text-zs-signal-gelb tabular-nums mt-0.5">
                 90 / 10 %
               </div>
-              <div className="text-[10px] text-zinc-300 flex items-center gap-1">
+              <div className="text-xs text-zinc-300 flex items-center gap-1">
                 <ShieldCheck className="w-3 h-3 text-[#10B981]" />
                 <span>{sandboxSim.gateUnlocked ? 'Fast-Track aktiv' : 'Quote stabil'}</span>
               </div>
@@ -306,7 +306,7 @@ export default function PolicyDecreeDeck({
           )}
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-            <span className="text-[11px] text-zinc-300">
+            <span className="text-xs text-zinc-300">
               Erzeugt einen prüffähigen Entwurf für Referat 424 (inkl. 90/10-Aufteilung) und synchronisiert auf Wunsch die AZA-Planversion.
             </span>
             <button

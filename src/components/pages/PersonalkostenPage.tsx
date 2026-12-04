@@ -244,7 +244,7 @@ export default function PersonalkostenPage({
           <p className="text-xs font-mono text-zinc-500 mt-1 flex flex-wrap items-center gap-2">
             <span>Strikte profi-online Trennung + 10 % Geschäftsbedarf (0843) &middot; {activeYearLabel}</span>
             {settings.privacyMode && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zs-blau-schwarz text-zs-signal-gelb font-bold text-[10px]">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zs-blau-schwarz text-zs-signal-gelb font-bold text-xs">
                 <EyeOff className="w-3 h-3" />
                 Individualgehälter maskiert
               </span>
@@ -329,7 +329,7 @@ export default function PersonalkostenPage({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-[10px] text-zinc-500 uppercase">
+                <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 uppercase">
                   <th className="p-2.5 pl-4">Name / Stelle</th>
                   <th className="p-2.5">TVöD-Einstufung</th>
                   <th className="p-2.5">Primäre profi-Pos.</th>
@@ -341,7 +341,7 @@ export default function PersonalkostenPage({
                   <tr key={m.id} className="hover:bg-zinc-50">
                     <td className="p-2.5 pl-4 font-semibold text-zs-blau-schwarz">
                       {anonymizeEmployeeName(m.name, idx + 1, settings.privacyMode)}
-                      <div className="text-[11px] font-normal text-zinc-500">{m.rolle}</div>
+                      <div className="text-xs font-normal text-zinc-500">{m.rolle}</div>
                     </td>
                     <td className="p-2.5 font-mono text-zinc-600">
                       {m.tvoedGruppe} &middot; {m.tvoedStufe}
@@ -386,35 +386,35 @@ export default function PersonalkostenPage({
       {/* 4 KPI-Karten (strikte 0812 / 0817 / 0820 / 0843 + Förderquoten) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
-          <div className="text-[10px] font-mono text-zinc-500 uppercase">Pos. 0812 (Angestellte)</div>
+          <div className="text-xs font-mono text-zinc-500 uppercase">Pos. 0812 (Angestellte)</div>
           <div className="text-xl font-mono font-bold text-zs-blau-schwarz tabular-nums mt-1">
             {formatEuro(profiSplit.pos0812, 2)}
           </div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
-          <div className="text-[10px] font-mono text-zinc-500 uppercase">Pos. 0817 (Aushilfen/SHK)</div>
+          <div className="text-xs font-mono text-zinc-500 uppercase">Pos. 0817 (Aushilfen/SHK)</div>
           <div className="text-xl font-mono font-bold text-zs-blau-schwarz tabular-nums mt-1">
             {formatEuro(profiSplit.pos0817, 2)}
           </div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
-          <div className="text-[10px] font-mono text-zinc-500 uppercase">Pos. 0820 (Sozialabgaben)</div>
+          <div className="text-xs font-mono text-zinc-500 uppercase">Pos. 0820 (Sozialabgaben)</div>
           <div className="text-xl font-mono font-bold text-[#58B49D] tabular-nums mt-1">
             {formatEuro(profiSplit.pos0820, 2)}
           </div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
-          <div className="text-[10px] font-mono text-zinc-500 uppercase">Pos. 0843 (10 % Pauschale)</div>
+          <div className="text-xs font-mono text-zinc-500 uppercase">Pos. 0843 (10 % Pauschale)</div>
           <div className="text-xl font-mono font-bold text-[#BA8B68] tabular-nums mt-1">
             {formatEuro(profiSplit.pos0843Overhead, 2)}
           </div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
-          <div className="text-[10px] font-mono text-zinc-500 uppercase">Gesamt (90 % / 10 %) vs Plan</div>
+          <div className="text-xs font-mono text-zinc-500 uppercase">Gesamt (90 % / 10 %) vs Plan</div>
           <div className="text-xl font-mono font-bold text-zs-blau-schwarz tabular-nums mt-1">
             {formatEuro(totalFoerderfaehig, 2)}
           </div>
-          <div className="text-[10px] font-mono text-zinc-500 mt-0.5 tabular-nums">
+          <div className="text-xs font-mono text-zinc-500 mt-0.5 tabular-nums">
             Bund: {formatEuro(totalBund, 2)} | Plan: {formatEuro(azaPlanPersonalSum, 0)}
           </div>
         </div>
@@ -456,7 +456,7 @@ export default function PersonalkostenPage({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-[10px] text-zinc-500 uppercase">
+              <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 uppercase">
                 <th className="p-3 pl-5">Mitarbeiter/in</th>
                 <th className="p-3">Zeitraum</th>
                 <th className="p-3">profi</th>
@@ -471,7 +471,7 @@ export default function PersonalkostenPage({
             <tbody className="divide-y divide-zinc-100">
               {filteredPersonal.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="p-8 text-center text-xs text-zinc-400 font-mono">
+                  <td colSpan={9} className="p-8 text-center text-xs text-zinc-500 font-mono">
                     Keine Lohnbelege im gewählten Filter.
                   </td>
                 </tr>
@@ -485,13 +485,13 @@ export default function PersonalkostenPage({
                       <td className="p-3 pl-5 font-semibold text-zs-blau-schwarz">
                         <div>{anonymizeEmployeeName(p.mitarbeiter, idx + 1, settings.privacyMode)}</div>
                         {p.bemerkung && (
-                          <div className="text-[11px] font-normal text-zinc-400">{p.bemerkung}</div>
+                          <div className="text-xs font-normal text-zinc-500">{p.bemerkung}</div>
                         )}
                       </td>
                       <td className="p-3 font-mono text-zinc-600 tabular-nums">
                         {String(p.monat).padStart(2, '0')}/{p.jahr} (Q{p.quartal})
                       </td>
-                      <td className="p-3 font-mono text-[11px]">
+                      <td className="p-3 font-mono text-xs">
                         <span className="px-1.5 py-0.5 rounded bg-zinc-100 text-zs-blau-schwarz font-bold">
                           {posCode}/0820
                         </span>
@@ -561,7 +561,7 @@ export default function PersonalkostenPage({
             </h3>
             <div className="space-y-3 text-xs">
               <div>
-                <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Mitarbeiter/in</label>
+                <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Mitarbeiter/in</label>
                 <select
                   value={fMitarbeiter}
                   onChange={(e) => setFMitarbeiter(e.target.value)}
@@ -576,7 +576,7 @@ export default function PersonalkostenPage({
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Monat</label>
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Monat</label>
                   <input
                     type="number"
                     min={1}
@@ -587,7 +587,7 @@ export default function PersonalkostenPage({
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Jahr</label>
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Jahr</label>
                   <input
                     type="number"
                     min={2025}
@@ -613,7 +613,7 @@ export default function PersonalkostenPage({
                 {fUseExactDatev ? (
                   <div className="grid grid-cols-3 gap-2">
                     <div>
-                      <label className="text-[10px] font-mono text-zinc-500">0812 Brutto (€)</label>
+                      <label className="text-xs font-mono text-zinc-500">0812 Brutto (€)</label>
                       <input
                         type="number"
                         step="0.01"
@@ -623,7 +623,7 @@ export default function PersonalkostenPage({
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] font-mono text-zinc-500">0817 SHK (€)</label>
+                      <label className="text-xs font-mono text-zinc-500">0817 SHK (€)</label>
                       <input
                         type="number"
                         step="0.01"
@@ -633,7 +633,7 @@ export default function PersonalkostenPage({
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] font-mono text-zinc-500">0820 SV/ZVK (€)</label>
+                      <label className="text-xs font-mono text-zinc-500">0820 SV/ZVK (€)</label>
                       <input
                         type="number"
                         step="0.01"
@@ -645,7 +645,7 @@ export default function PersonalkostenPage({
                   </div>
                 ) : (
                   <div>
-                    <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">
                       Arbeitgeberkosten gesamt (€)
                     </label>
                     <input
@@ -661,7 +661,7 @@ export default function PersonalkostenPage({
               </div>
 
               <div>
-                <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Bemerkung</label>
+                <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Bemerkung</label>
                 <input
                   type="text"
                   value={fBemerkung}

@@ -18,8 +18,42 @@
   --color-zs-mist: #ECEDEF;
   --color-zs-slate: #3A3F45;
 
-  --animate-slide-in: slideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  --animate-fade-in: fadeIn 0.2s ease-out forwards;
+  /* Zwischenstufen, die im Code verwendet werden, in der Tailwind-Standardpalette aber fehlen.
+     Ohne diese Tokens erzeugt Tailwind v4 für z. B. text-zinc-450 keine CSS-Regel. */
+  --color-zinc-150: #ececef;
+  --color-zinc-250: #dcdce0;
+  --color-zinc-450: #8d8d96;
+  --color-zinc-650: #494951;
+
+  /* Motion-Tokens: eine Kurve für Ein- und Ausblenden, Standarddauer 150 ms.
+     Gleiche Werte in src/motion.ts für motion und Recharts. */
+  --ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-slide-in: slideIn 0.3s var(--ease-emphasized) forwards;
+  --animate-fade-in: fadeIn 0.2s var(--ease-emphasized) both;
+  --animate-scale-up: scaleUp 0.2s var(--ease-emphasized) both;
+}
+
+@keyframes scaleUp {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Bewegung reduzieren, wenn das Betriebssystem es verlangt */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @keyframes slideIn {

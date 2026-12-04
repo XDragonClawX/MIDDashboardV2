@@ -274,19 +274,19 @@ export default function RechnungsPage({
       {/* KPIs */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
-          <div className="text-[11px] font-mono text-zinc-500 uppercase">Förderfähige Ausgaben (gefiltert)</div>
+          <div className="text-xs font-mono text-zinc-500 uppercase">Förderfähige Ausgaben (gefiltert)</div>
           <div className="text-2xl font-mono font-bold text-zs-blau-schwarz tabular-nums mt-1">
             {formatEuro(totalFoerderfaehig, 2)}
           </div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
-          <div className="text-[11px] font-mono text-zinc-500 uppercase">90 % Bundesanteil (BAFA)</div>
+          <div className="text-xs font-mono text-zinc-500 uppercase">90 % Bundesanteil (BAFA)</div>
           <div className="text-2xl font-mono font-bold text-[#58B49D] tabular-nums mt-1">
             {formatEuro(totalSplit.bund90, 2)}
           </div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
-          <div className="text-[11px] font-mono text-zinc-500 uppercase">10 % Eigenanteil (WIN.DN)</div>
+          <div className="text-xs font-mono text-zinc-500 uppercase">10 % Eigenanteil (WIN.DN)</div>
           <div className="text-2xl font-mono font-bold text-[#BA8B68] tabular-nums mt-1">
             {formatEuro(totalSplit.eigen10, 2)}
           </div>
@@ -334,7 +334,7 @@ export default function RechnungsPage({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-[10px] text-zinc-500 uppercase">
+              <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 uppercase">
                 <th className="p-3 pl-5">Beleg / Kreditor</th>
                 <th className="p-3">Pos. / Kat.</th>
                 <th className="p-3">Datum / Zahlung</th>
@@ -347,7 +347,7 @@ export default function RechnungsPage({
             <tbody className="divide-y divide-zinc-100">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="p-8 text-center text-xs text-zinc-400 font-mono">
+                  <td colSpan={7} className="p-8 text-center text-xs text-zinc-500 font-mono">
                     Keine Sachbelege im aktuellen Filter gefunden.
                   </td>
                 </tr>
@@ -367,11 +367,11 @@ export default function RechnungsPage({
                         <div className="font-bold text-zs-blau-schwarz">
                           {r.rechnungsnummer} &middot; {r.rechnungssteller}
                         </div>
-                        <div className="text-[11px] text-zinc-500">{r.leistungsbeschreibung}</div>
+                        <div className="text-xs text-zinc-500">{r.leistungsbeschreibung}</div>
                         <div className="flex flex-wrap gap-1.5 mt-1">
                           {linkedVergabe && (
                             <span
-                              className={`text-[10px] font-mono px-1.5 py-0.5 rounded font-semibold ${
+                              className={`text-xs font-mono px-1.5 py-0.5 rounded font-semibold ${
                                 linkedVergabe.bafaFreigabe
                                   ? 'bg-emerald-50 text-emerald-700'
                                   : 'bg-red-50 text-red-700'
@@ -382,19 +382,19 @@ export default function RechnungsPage({
                             </span>
                           )}
                           {linkedUc && (
-                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-700">
+                            <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-700">
                               Use-Case: {linkedUc.unternehmen}
                             </span>
                           )}
                         </div>
                       </td>
                       <td className="p-3">
-                        <span className="px-1.5 py-0.5 rounded bg-zinc-100 font-mono font-bold text-zs-blau-schwarz text-[11px]">
+                        <span className="px-1.5 py-0.5 rounded bg-zinc-100 font-mono font-bold text-zs-blau-schwarz text-xs">
                           {pos}
                         </span>
-                        <div className="text-[11px] text-zinc-500 mt-0.5">{r.kostenkategorie}</div>
+                        <div className="text-xs text-zinc-500 mt-0.5">{r.kostenkategorie}</div>
                       </td>
-                      <td className="p-3 font-mono text-zinc-600 text-[11px] tabular-nums">
+                      <td className="p-3 font-mono text-zinc-600 text-xs tabular-nums">
                         <div>Re: {formatDate(r.rechnungsdatum)}</div>
                         <div>Za: {r.zahlungsdatum ? formatDate(r.zahlungsdatum) : 'offen'}</div>
                       </td>
@@ -447,7 +447,7 @@ export default function RechnungsPage({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
-                <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Rechnungsnummer</label>
+                <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Rechnungsnummer</label>
                 <input
                   type="text"
                   required
@@ -457,7 +457,7 @@ export default function RechnungsPage({
                 />
               </div>
               <div>
-                <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Kreditor / Aussteller</label>
+                <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Kreditor / Aussteller</label>
                 <input
                   type="text"
                   required
@@ -467,7 +467,7 @@ export default function RechnungsPage({
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Leistungsbeschreibung</label>
+                <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Leistungsbeschreibung</label>
                 <input
                   type="text"
                   required
@@ -477,7 +477,7 @@ export default function RechnungsPage({
                 />
               </div>
               <div>
-                <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">profi-Position</label>
+                <label className="text-xs font-mono font-bold text-zinc-500 uppercase">profi-Position</label>
                 <select
                   value={rPos}
                   onChange={(e) => setRPos(e.target.value as ProfiPositionCode)}
@@ -489,7 +489,7 @@ export default function RechnungsPage({
                 </select>
               </div>
               <div>
-                <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Kategorie</label>
+                <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Kategorie</label>
                 <input
                   type="text"
                   value={rKat}
@@ -498,7 +498,7 @@ export default function RechnungsPage({
                 />
               </div>
               <div>
-                <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Rechnungsdatum</label>
+                <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Rechnungsdatum</label>
                 <input
                   type="date"
                   value={rDat}
@@ -507,7 +507,7 @@ export default function RechnungsPage({
                 />
               </div>
               <div>
-                <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Zahlungsdatum (optional)</label>
+                <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Zahlungsdatum (optional)</label>
                 <input
                   type="date"
                   value={rZahl}
@@ -516,7 +516,7 @@ export default function RechnungsPage({
                 />
               </div>
               <div>
-                <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">
+                <label className="text-xs font-mono font-bold text-zinc-500 uppercase">
                   Basisbetrag (€ {rMwstSatz === 'brutto' ? 'Brutto' : 'Netto'})
                 </label>
                 <input
@@ -529,7 +529,7 @@ export default function RechnungsPage({
                 />
               </div>
               <div>
-                <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Steuersatz (§ 15 UStG)</label>
+                <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Steuersatz (§ 15 UStG)</label>
                 <select
                   value={String(rMwstSatz)}
                   onChange={(e) => {
@@ -546,7 +546,7 @@ export default function RechnungsPage({
               </div>
 
               <div>
-                <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">
+                <label className="text-xs font-mono font-bold text-zinc-500 uppercase">
                   Verknüpfte Vergabe (Compliance-Gate)
                 </label>
                 <select
@@ -563,7 +563,7 @@ export default function RechnungsPage({
                 </select>
               </div>
               <div>
-                <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">
+                <label className="text-xs font-mono font-bold text-zinc-500 uppercase">
                   Verknüpfter Use-Case (optional)
                 </label>
                 <select
@@ -581,7 +581,7 @@ export default function RechnungsPage({
               </div>
 
               <div>
-                <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Arbeitspaket</label>
+                <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Arbeitspaket</label>
                 <input
                   type="text"
                   value={rAp}
@@ -590,7 +590,7 @@ export default function RechnungsPage({
                 />
               </div>
               <div>
-                <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Status</label>
+                <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Status</label>
                 <select
                   value={rStatus}
                   onChange={(e) => setRStatus(e.target.value as Rechnungsbeleg['status'])}

@@ -73,7 +73,7 @@ function DeadlineRing({
           strokeLinecap="round"
         />
       </svg>
-      <span className="absolute text-[9px] font-mono font-bold text-zs-blau-schwarz tabular-nums">
+      <span className="absolute text-xs font-mono font-bold text-zs-blau-schwarz tabular-nums">
         {label}
       </span>
     </div>
@@ -581,19 +581,19 @@ export default function VergabePage({
           {/* KPIs */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="bg-white p-4 rounded-xl border border-zinc-200">
-              <div className="text-[11px] font-mono text-zinc-500 uppercase">Vergabeverfahren aktiv</div>
+              <div className="text-xs font-mono text-zinc-500 uppercase">Vergabeverfahren aktiv</div>
               <div className="text-2xl font-mono font-bold text-zs-blau-schwarz tabular-nums mt-1">
                 {filteredVergaben.filter((v) => v.status !== 'abgeschlossen').length} im Prozess
               </div>
             </div>
             <div className="bg-white p-4 rounded-xl border border-zinc-200">
-              <div className="text-[11px] font-mono text-zinc-500 uppercase">Auftragswert Gesamt</div>
+              <div className="text-xs font-mono text-zinc-500 uppercase">Auftragswert Gesamt</div>
               <div className="text-2xl font-mono font-bold text-[#58B49D] tabular-nums mt-1">
                 {formatEuro(totalVolume, 2)}
               </div>
             </div>
             <div className="bg-white p-4 rounded-xl border border-zinc-200">
-              <div className="text-[11px] font-mono text-zinc-500 uppercase">Ausstehende Bewilligungen</div>
+              <div className="text-xs font-mono text-zinc-500 uppercase">Ausstehende Bewilligungen</div>
               <div className="text-2xl font-mono font-bold text-red-700 tabular-nums mt-1">
                 {missingBafaCount} Anträge offen
               </div>
@@ -611,18 +611,18 @@ export default function VergabePage({
                 >
                   <div className="flex justify-between items-center mb-3 pb-1.5 border-b border-zinc-300">
                     <span
-                      className="text-[10px] font-mono font-bold tracking-wider text-zs-blau-schwarz uppercase truncate"
+                      className="text-xs font-mono font-bold tracking-wider text-zs-blau-schwarz uppercase truncate"
                       title={colStatus}
                     >
                       {colStatus}
                     </span>
-                    <span className="text-[10px] font-mono font-bold text-zinc-600 tabular-nums">
+                    <span className="text-xs font-mono font-bold text-zinc-600 tabular-nums">
                       {colCards.length}
                     </span>
                   </div>
                   <div className="space-y-2 flex-grow overflow-y-auto max-h-[30rem]">
                     {colCards.length === 0 ? (
-                      <div className="text-center py-6 text-[11px] text-zinc-400 font-mono">Keine Vergabe</div>
+                      <div className="text-center py-6 text-xs text-zinc-500 font-mono">Keine Vergabe</div>
                     ) : (
                       colCards.map((v) => (
                         <div
@@ -633,24 +633,24 @@ export default function VergabePage({
                             {v.titel}
                           </div>
                           {v.auftragswert > 0 && (
-                            <div className="font-mono text-[11px] text-zinc-600 tabular-nums mt-0.5">
+                            <div className="font-mono text-xs text-zinc-600 tabular-nums mt-0.5">
                               {formatEuro(v.auftragswert, 2)}
                             </div>
                           )}
                           {v.useCaseId && (
-                            <div className="text-[10px] font-mono text-zinc-500">
+                            <div className="text-xs font-mono text-zinc-500">
                               Use-Case #{v.useCaseId}
                             </div>
                           )}
                           {!v.bafaFreigabe && v.status !== 'abgeschlossen' && (
-                            <div className="text-[10px] font-mono text-red-700 font-semibold flex items-center gap-1 mt-0.5">
+                            <div className="text-xs font-mono text-red-700 font-semibold flex items-center gap-1 mt-0.5">
                               <AlertTriangle className="w-3 h-3 shrink-0" />
                               <span>BAFA-Freigabe fehlt</span>
                             </div>
                           )}
 
                           {tasks && tasks.filter((t) => t.vergabeId === v.id).length > 0 && (
-                            <div className="mt-2 space-y-1 text-[10px] font-mono border-t border-zinc-100 pt-2">
+                            <div className="mt-2 space-y-1 text-xs font-mono border-t border-zinc-100 pt-2">
                               <span className="text-zinc-500 block font-semibold">
                                 Aufgaben ({tasks.filter((t) => t.vergabeId === v.id && t.status === 'erledigt').length}/
                                 {tasks.filter((t) => t.vergabeId === v.id).length}):
@@ -673,7 +673,7 @@ export default function VergabePage({
                                     />
                                     <span
                                       className={`truncate ${
-                                        t.status === 'erledigt' ? 'line-through text-zinc-400' : ''
+                                        t.status === 'erledigt' ? 'line-through text-zinc-500' : ''
                                       }`}
                                       title={t.title}
                                     >
@@ -686,27 +686,27 @@ export default function VergabePage({
 
                           {deleteConfirmId === v.id ? (
                             <div className="flex gap-1.5 items-center bg-red-50 p-1.5 rounded border border-red-200 mt-2 w-full justify-between">
-                              <span className="text-[10px] text-red-700 font-bold font-mono">Löschen?</span>
+                              <span className="text-xs text-red-700 font-bold font-mono">Löschen?</span>
                               <div className="flex gap-1">
                                 <button
                                   onClick={() => {
                                     onDeleteVergabe(v.id);
                                     setDeleteConfirmId(null);
                                   }}
-                                  className="px-2 py-0.5 rounded bg-red-600 text-white text-[10px] font-bold hover:bg-red-700 cursor-pointer"
+                                  className="px-2 py-0.5 rounded bg-red-600 text-white text-xs font-bold hover:bg-red-700 cursor-pointer"
                                 >
                                   Ja
                                 </button>
                                 <button
                                   onClick={() => setDeleteConfirmId(null)}
-                                  className="px-2 py-0.5 rounded bg-zinc-200 text-zinc-700 text-[10px] font-bold hover:bg-zinc-300 cursor-pointer"
+                                  className="px-2 py-0.5 rounded bg-zinc-200 text-zinc-700 text-xs font-bold hover:bg-zinc-300 cursor-pointer"
                                 >
                                   Nein
                                 </button>
                               </div>
                             </div>
                           ) : (
-                            <div className="flex gap-1.5 mt-2 pt-1.5 border-t border-zinc-100 text-[11px] font-mono">
+                            <div className="flex gap-1.5 mt-2 pt-1.5 border-t border-zinc-100 text-xs font-mono">
                               <button
                                 onClick={() => handleEditClick(v)}
                                 className="px-2 py-1 border border-zinc-200 rounded hover:bg-zs-blau-schwarz hover:text-white hover:border-zs-blau-schwarz transition-colors cursor-pointer flex-1"
@@ -744,7 +744,7 @@ export default function VergabePage({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-[10px] text-zinc-500 uppercase">
+                  <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 uppercase">
                     <th className="p-3 pl-5">Ausschreibungstitel</th>
                     <th className="p-3">Auftragnehmer / Bieter</th>
                     <th className="p-3">Art der Vergabe</th>
@@ -758,7 +758,7 @@ export default function VergabePage({
                 <tbody className="divide-y divide-zinc-100">
                   {filteredVergaben.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="p-8 text-center text-xs text-zinc-400 font-mono">
+                      <td colSpan={8} className="p-8 text-center text-xs text-zinc-500 font-mono">
                         Keine Vergabeaufträge registriert für {activeYearLabel}.
                       </td>
                     </tr>
@@ -772,7 +772,7 @@ export default function VergabePage({
                               {v.titel}
                             </div>
                             {linkedUc && (
-                              <div className="text-[10px] font-mono font-normal text-zinc-500">
+                              <div className="text-xs font-mono font-normal text-zinc-500">
                                 Use-Case: {linkedUc.unternehmen}
                               </div>
                             )}
@@ -782,34 +782,34 @@ export default function VergabePage({
                           <td className="p-3 text-right font-mono font-semibold tabular-nums">
                             {v.auftragswert ? formatEuro(v.auftragswert, 2) : '–'}
                           </td>
-                          <td className="p-3 text-zinc-600 font-mono text-[11px] tabular-nums space-y-0.5">
+                          <td className="p-3 text-zinc-600 font-mono text-xs tabular-nums space-y-0.5">
                             {v.abgabeFrist && <div>Abgabe: {formatDate(v.abgabeFrist)}</div>}
                             {v.zuschlagsDatum && <div>Zuschlag: {formatDate(v.zuschlagsDatum)}</div>}
                           </td>
-                          <td className="p-3 text-center font-mono text-[11px] font-bold">
+                          <td className="p-3 text-center font-mono text-xs font-bold">
                             <span className={v.bafaFreigabe ? 'text-emerald-700' : 'text-red-700'}>
                               {v.bafaFreigabe ? 'Freigegeben' : 'Fehlt'}
                             </span>
                           </td>
-                          <td className="p-3 text-center font-mono text-[11px] font-semibold text-zs-blau-schwarz">
+                          <td className="p-3 text-center font-mono text-xs font-semibold text-zs-blau-schwarz">
                             {v.status}
                           </td>
                           <td className="p-3 pr-5 text-right space-x-2 whitespace-nowrap">
                             {deleteConfirmId === v.id ? (
                               <div className="inline-flex gap-1.5 items-center bg-red-50 p-1 px-2 rounded border border-red-200">
-                                <span className="text-[10px] text-red-700 font-bold font-mono">Löschen?</span>
+                                <span className="text-xs text-red-700 font-bold font-mono">Löschen?</span>
                                 <button
                                   onClick={() => {
                                     onDeleteVergabe(v.id);
                                     setDeleteConfirmId(null);
                                   }}
-                                  className="px-2 py-0.5 rounded bg-red-600 text-white text-[10px] font-bold hover:bg-red-700 cursor-pointer"
+                                  className="px-2 py-0.5 rounded bg-red-600 text-white text-xs font-bold hover:bg-red-700 cursor-pointer"
                                 >
                                   Ja
                                 </button>
                                 <button
                                   onClick={() => setDeleteConfirmId(null)}
-                                  className="px-2 py-0.5 rounded bg-zinc-200 text-zinc-700 text-[10px] font-bold hover:bg-zinc-300 cursor-pointer"
+                                  className="px-2 py-0.5 rounded bg-zinc-200 text-zinc-700 text-xs font-bold hover:bg-zinc-300 cursor-pointer"
                                 >
                                   Nein
                                 </button>
@@ -818,13 +818,13 @@ export default function VergabePage({
                               <>
                                 <button
                                   onClick={() => handleEditClick(v)}
-                                  className="px-2.5 py-1 rounded border border-zinc-200 hover:bg-zs-blau-schwarz hover:text-white transition-colors text-[11px] font-semibold text-zinc-800 cursor-pointer"
+                                  className="px-2.5 py-1 rounded border border-zinc-200 hover:bg-zs-blau-schwarz hover:text-white transition-colors text-xs font-semibold text-zinc-800 cursor-pointer"
                                 >
                                   Bearbeiten
                                 </button>
                                 <button
                                   onClick={() => setDeleteConfirmId(v.id)}
-                                  className="px-2 py-1 rounded text-red-600 hover:bg-red-50 transition-colors text-[11px] font-semibold cursor-pointer"
+                                  className="px-2 py-1 rounded text-red-600 hover:bg-red-50 transition-colors text-xs font-semibold cursor-pointer"
                                 >
                                   Löschen
                                 </button>
@@ -850,7 +850,7 @@ export default function VergabePage({
                 {onNavigateToRechnungen && (
                   <button
                     onClick={onNavigateToRechnungen}
-                    className="px-3 py-1 rounded-lg bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                    className="px-3 py-1 rounded-lg bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
                   >
                     <span>Zu Sachbelegen 0831–0843</span>
                     <ArrowRight className="w-3 h-3" />
@@ -871,7 +871,7 @@ export default function VergabePage({
               <FileCheck2 className="w-4 h-4 text-[#58B49D]" />
               <span>Leistungsverzeichnis Ökoprofit-Checkup &amp; Transformationsbooster (profi-online Pos. 0835)</span>
             </div>
-            <p className="font-mono text-[11px] text-zinc-600">
+            <p className="font-mono text-xs text-zinc-600">
               5.000,00 € brutto pauschal je Startup &middot; 3 Beratungstermine &middot; Ergebnisprotokolle (1–2 Seiten) max. 5 Werktage nach T1/T2 &middot; Abschluss-Reporting (5–10 Seiten) max. 4 Wochen nach T3 &middot; Abschläge: 25 % / 25 % / 50 % &middot; Qualitativer Ressourcen-/Wirkungs-Check (keine formale Ökobilanzierung / LCA).
             </p>
           </div>
@@ -879,25 +879,25 @@ export default function VergabePage({
           {/* Ökoprofit KPIs */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white p-4 rounded-xl border border-zinc-200">
-              <div className="text-[11px] font-mono text-zinc-500 uppercase">Begleitete Startups</div>
+              <div className="text-xs font-mono text-zinc-500 uppercase">Begleitete Startups</div>
               <div className="text-2xl font-mono font-bold text-zs-blau-schwarz tabular-nums mt-1">
                 {oekoMetrics.count}
               </div>
             </div>
             <div className="bg-white p-4 rounded-xl border border-zinc-200">
-              <div className="text-[11px] font-mono text-zinc-500 uppercase">Zugesagtes Volumen (0835)</div>
+              <div className="text-xs font-mono text-zinc-500 uppercase">Zugesagtes Volumen (0835)</div>
               <div className="text-2xl font-mono font-bold text-zs-blau-schwarz tabular-nums mt-1">
                 {formatEuro(oekoMetrics.totalCommitted, 2)}
               </div>
             </div>
             <div className="bg-white p-4 rounded-xl border border-zinc-200">
-              <div className="text-[11px] font-mono text-zinc-500 uppercase">Freigegebene Abschläge</div>
+              <div className="text-xs font-mono text-zinc-500 uppercase">Freigegebene Abschläge</div>
               <div className="text-2xl font-mono font-bold text-[#58B49D] tabular-nums mt-1">
                 {formatEuro(oekoMetrics.totalReleased, 2)}
               </div>
             </div>
             <div className="bg-white p-4 rounded-xl border border-zinc-200">
-              <div className="text-[11px] font-mono text-zinc-500 uppercase">
+              <div className="text-xs font-mono text-zinc-500 uppercase">
                 {gamificationEnabled ? '5-Werktage-Protokoll-Streak' : 'Offene Protokolle / Fristen'}
               </div>
               {gamificationEnabled ? (
@@ -908,7 +908,7 @@ export default function VergabePage({
                       {oekoMetrics.protocolsInTime} / {oekoMetrics.protocolsExpected}
                     </span>
                   </div>
-                  <span className="text-[10px] font-mono text-zinc-500">
+                  <span className="text-xs font-mono text-zinc-500">
                     {oekoMetrics.protocolsExpected > 0 &&
                     oekoMetrics.protocolsInTime === oekoMetrics.protocolsExpected
                       ? 'Gold-Status'
@@ -959,7 +959,7 @@ export default function VergabePage({
                   <div key={c.id} className="bg-white border border-zinc-200 rounded-xl p-5 space-y-4">
                     <div className="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-100 pb-3">
                       <div>
-                        <div className="text-[11px] font-mono text-zinc-500">
+                        <div className="text-xs font-mono text-zinc-500">
                           {c.branche} &middot; Berater: {c.berater} &middot; Status:{' '}
                           <strong className="text-zs-blau-schwarz">{c.status}</strong>
                         </div>
@@ -975,21 +975,21 @@ export default function VergabePage({
                         </span>
                         <button
                           onClick={() => handleOpenTemplateModal(c, 'protokoll')}
-                          className="px-2.5 py-1 border border-zinc-200 rounded-lg hover:bg-zinc-50 flex items-center gap-1 cursor-pointer text-[11px]"
+                          className="px-2.5 py-1 border border-zinc-200 rounded-lg hover:bg-zinc-50 flex items-center gap-1 cursor-pointer text-xs"
                         >
                           <FileText className="w-3.5 h-3.5" />
                           <span>Protokoll-Vorlage</span>
                         </button>
                         <button
                           onClick={() => handleOpenTemplateModal(c, 'abschluss')}
-                          className="px-2.5 py-1 border border-zinc-200 rounded-lg hover:bg-zinc-50 flex items-center gap-1 cursor-pointer text-[11px]"
+                          className="px-2.5 py-1 border border-zinc-200 rounded-lg hover:bg-zinc-50 flex items-center gap-1 cursor-pointer text-xs"
                         >
                           <FileText className="w-3.5 h-3.5" />
                           <span>Abschluss-Vorlage</span>
                         </button>
                         <button
                           onClick={() => handleCopyOekoNachweis(c)}
-                          className="px-2.5 py-1 border border-zinc-200 rounded-lg hover:bg-zinc-50 flex items-center gap-1 cursor-pointer text-[11px]"
+                          className="px-2.5 py-1 border border-zinc-200 rounded-lg hover:bg-zinc-50 flex items-center gap-1 cursor-pointer text-xs"
                         >
                           {copiedOekoId === c.id ? (
                             <>
@@ -1005,13 +1005,13 @@ export default function VergabePage({
                         </button>
                         <button
                           onClick={() => openEditOekoModal(c)}
-                          className="px-2.5 py-1 border border-zinc-200 rounded-lg hover:bg-zinc-50 flex items-center gap-1 cursor-pointer text-[11px]"
+                          className="px-2.5 py-1 border border-zinc-200 rounded-lg hover:bg-zinc-50 flex items-center gap-1 cursor-pointer text-xs"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                           <span>Bearbeiten</span>
                         </button>
                         {deleteOekoConfirmId === c.id ? (
-                          <span className="inline-flex items-center gap-1 bg-red-50 border border-red-200 rounded px-2 py-0.5 text-[11px]">
+                          <span className="inline-flex items-center gap-1 bg-red-50 border border-red-200 rounded px-2 py-0.5 text-xs">
                             <button
                               onClick={() => {
                                 onDeleteOekoprofit?.(c.id);
@@ -1056,11 +1056,11 @@ export default function VergabePage({
                             />
                           )}
                         </div>
-                        <div className="text-[11px] font-mono text-zinc-600 flex items-center gap-1.5 tabular-nums">
-                          <Calendar className="w-3.5 h-3.5 text-zinc-400" />
+                        <div className="text-xs font-mono text-zinc-600 flex items-center gap-1.5 tabular-nums">
+                          <Calendar className="w-3.5 h-3.5 text-zinc-500" />
                           <span>Termin: {c.termin1Datum ? formatDate(c.termin1Datum) : 'noch offen'}</span>
                         </div>
-                        <div className="text-[11px] font-mono text-zinc-500 tabular-nums">
+                        <div className="text-xs font-mono text-zinc-500 tabular-nums">
                           Protokollfrist (+5 WT): <strong>{frist1 ? formatDate(frist1) : 'nach Termin'}</strong>
                         </div>
                         <div className="pt-2 border-t border-zinc-100 space-y-1.5">
@@ -1075,7 +1075,7 @@ export default function VergabePage({
                             />
                             <span>Ergebnisprotokoll 1 (1–2 S.) liegt vor</span>
                           </label>
-                          <label className="flex items-center gap-2 cursor-pointer font-mono text-[11px] tabular-nums">
+                          <label className="flex items-center gap-2 cursor-pointer font-mono text-xs tabular-nums">
                             <input
                               type="checkbox"
                               checked={c.abschlag1Freigegeben}
@@ -1097,7 +1097,7 @@ export default function VergabePage({
                                 <button
                                   type="button"
                                   onClick={() => triggerTrancheInvoice(c, 1)}
-                                  className="mt-1.5 w-full py-1.5 px-2.5 rounded-lg bg-zs-blau-schwarz text-white text-[11px] font-bold hover:bg-[#08243d] flex items-center justify-center gap-1.5 cursor-pointer"
+                                  className="mt-1.5 w-full py-1.5 px-2.5 rounded-lg bg-zs-blau-schwarz text-white text-xs font-bold hover:bg-[#08243d] flex items-center justify-center gap-1.5 cursor-pointer"
                                 >
                                   <FileSpreadsheet className="w-3.5 h-3.5 text-zs-signal-gelb" />
                                   <span>Teilrechnung 1 in Sachbelege (0835)</span>
@@ -1106,7 +1106,7 @@ export default function VergabePage({
                             )}
                           </AnimatePresence>
                           {c.tranche1Invoiced && (
-                            <div className="text-[10px] font-mono text-emerald-700 font-bold pt-1">
+                            <div className="text-xs font-mono text-emerald-700 font-bold pt-1">
                               In Sachbelegen (0835) erfasst
                             </div>
                           )}
@@ -1128,11 +1128,11 @@ export default function VergabePage({
                             />
                           )}
                         </div>
-                        <div className="text-[11px] font-mono text-zinc-600 flex items-center gap-1.5 tabular-nums">
-                          <Calendar className="w-3.5 h-3.5 text-zinc-400" />
+                        <div className="text-xs font-mono text-zinc-600 flex items-center gap-1.5 tabular-nums">
+                          <Calendar className="w-3.5 h-3.5 text-zinc-500" />
                           <span>Termin: {c.termin2Datum ? formatDate(c.termin2Datum) : 'noch offen'}</span>
                         </div>
-                        <div className="text-[11px] font-mono text-zinc-500 tabular-nums">
+                        <div className="text-xs font-mono text-zinc-500 tabular-nums">
                           Protokollfrist (+5 WT): <strong>{frist2 ? formatDate(frist2) : 'nach Termin'}</strong>
                         </div>
                         <div className="pt-2 border-t border-zinc-100 space-y-1.5">
@@ -1147,7 +1147,7 @@ export default function VergabePage({
                             />
                             <span>Ergebnisprotokoll 2 (1–2 S.) liegt vor</span>
                           </label>
-                          <label className="flex items-center gap-2 cursor-pointer font-mono text-[11px] tabular-nums">
+                          <label className="flex items-center gap-2 cursor-pointer font-mono text-xs tabular-nums">
                             <input
                               type="checkbox"
                               checked={c.abschlag2Freigegeben}
@@ -1169,7 +1169,7 @@ export default function VergabePage({
                                 <button
                                   type="button"
                                   onClick={() => triggerTrancheInvoice(c, 2)}
-                                  className="mt-1.5 w-full py-1.5 px-2.5 rounded-lg bg-zs-blau-schwarz text-white text-[11px] font-bold hover:bg-[#08243d] flex items-center justify-center gap-1.5 cursor-pointer"
+                                  className="mt-1.5 w-full py-1.5 px-2.5 rounded-lg bg-zs-blau-schwarz text-white text-xs font-bold hover:bg-[#08243d] flex items-center justify-center gap-1.5 cursor-pointer"
                                 >
                                   <FileSpreadsheet className="w-3.5 h-3.5 text-zs-signal-gelb" />
                                   <span>Teilrechnung 2 in Sachbelege (0835)</span>
@@ -1178,7 +1178,7 @@ export default function VergabePage({
                             )}
                           </AnimatePresence>
                           {c.tranche2Invoiced && (
-                            <div className="text-[10px] font-mono text-emerald-700 font-bold pt-1">
+                            <div className="text-xs font-mono text-emerald-700 font-bold pt-1">
                               In Sachbelegen (0835) erfasst
                             </div>
                           )}
@@ -1200,11 +1200,11 @@ export default function VergabePage({
                             />
                           )}
                         </div>
-                        <div className="text-[11px] font-mono text-zinc-600 flex items-center gap-1.5 tabular-nums">
-                          <Calendar className="w-3.5 h-3.5 text-zinc-400" />
+                        <div className="text-xs font-mono text-zinc-600 flex items-center gap-1.5 tabular-nums">
+                          <Calendar className="w-3.5 h-3.5 text-zinc-500" />
                           <span>Termin: {c.termin3Datum ? formatDate(c.termin3Datum) : 'noch offen'}</span>
                         </div>
-                        <div className="text-[11px] font-mono text-zinc-500 tabular-nums">
+                        <div className="text-xs font-mono text-zinc-500 tabular-nums">
                           Reportingfrist (+4 Wo.): <strong>{frist3 ? formatDate(frist3) : 'nach Termin'}</strong>
                         </div>
                         <div className="pt-2 border-t border-zinc-100 space-y-1.5">
@@ -1221,7 +1221,7 @@ export default function VergabePage({
                             />
                             <span>Abschluss-Reporting (5–10 S.) abgenommen</span>
                           </label>
-                          <label className="flex items-center gap-2 cursor-pointer font-mono text-[11px] tabular-nums">
+                          <label className="flex items-center gap-2 cursor-pointer font-mono text-xs tabular-nums">
                             <input
                               type="checkbox"
                               checked={c.schlusszahlungFreigegeben}
@@ -1245,7 +1245,7 @@ export default function VergabePage({
                                 <button
                                   type="button"
                                   onClick={() => triggerTrancheInvoice(c, 3)}
-                                  className="mt-1.5 w-full py-1.5 px-2.5 rounded-lg bg-zs-blau-schwarz text-white text-[11px] font-bold hover:bg-[#08243d] flex items-center justify-center gap-1.5 cursor-pointer"
+                                  className="mt-1.5 w-full py-1.5 px-2.5 rounded-lg bg-zs-blau-schwarz text-white text-xs font-bold hover:bg-[#08243d] flex items-center justify-center gap-1.5 cursor-pointer"
                                 >
                                   <FileSpreadsheet className="w-3.5 h-3.5 text-zs-signal-gelb" />
                                   <span>Schlussrechnung in Sachbelege (0835)</span>
@@ -1254,7 +1254,7 @@ export default function VergabePage({
                             )}
                           </AnimatePresence>
                           {c.tranche3Invoiced && (
-                            <div className="text-[10px] font-mono text-emerald-700 font-bold pt-1">
+                            <div className="text-xs font-mono text-emerald-700 font-bold pt-1">
                               In Sachbelegen (0835) erfasst
                             </div>
                           )}
@@ -1264,7 +1264,7 @@ export default function VergabePage({
 
                     {c.notizen && (
                       <div className="text-xs text-zinc-600 border-t border-zinc-100 pt-2.5">
-                        <strong className="font-mono text-[11px] uppercase text-zinc-500 mr-2">Notiz:</strong>
+                        <strong className="font-mono text-xs uppercase text-zinc-500 mr-2">Notiz:</strong>
                         {c.notizen}
                       </div>
                     )}
@@ -1286,7 +1286,7 @@ export default function VergabePage({
               </h3>
               <button
                 onClick={() => setShowFormModal(false)}
-                className="text-zinc-400 hover:text-zs-blau-schwarz text-xl font-bold cursor-pointer"
+                className="text-zinc-500 hover:text-zs-blau-schwarz text-xl font-bold cursor-pointer"
               >
                 ✕
               </button>
@@ -1300,7 +1300,7 @@ export default function VergabePage({
                 )}
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-[11px] font-mono font-bold text-zinc-500 uppercase">
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">
                     Vergabetitel <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -1314,7 +1314,7 @@ export default function VergabePage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[11px] font-mono font-bold text-zinc-500 uppercase">
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">
                       Auftragnehmer / Bieter
                     </label>
                     <input
@@ -1326,7 +1326,7 @@ export default function VergabePage({
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[11px] font-mono font-bold text-zinc-500 uppercase">Vergabeart</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Vergabeart</label>
                     <select
                       value={vArt}
                       onChange={(e) => setVArt(e.target.value)}
@@ -1342,7 +1342,7 @@ export default function VergabePage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[11px] font-mono font-bold text-zinc-500 uppercase">
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">
                       Auftragswert (€)
                     </label>
                     <input
@@ -1355,7 +1355,7 @@ export default function VergabePage({
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[11px] font-mono font-bold text-zinc-500 uppercase">Arbeitspaket (AP)</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Arbeitspaket (AP)</label>
                     <select
                       value={vAp}
                       onChange={(e) => setVAp(e.target.value)}
@@ -1369,7 +1369,7 @@ export default function VergabePage({
                     </select>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[11px] font-mono font-bold text-zinc-500 uppercase">Use-Case</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Use-Case</label>
                     <select
                       value={vUseCaseId}
                       onChange={(e) => setVUseCaseId(e.target.value)}
@@ -1387,46 +1387,46 @@ export default function VergabePage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Ausschreibung</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Ausschreibung</label>
                     <input
                       type="date"
                       value={vAus}
                       onChange={(e) => setVAus(e.target.value)}
-                      className="px-2 py-1.5 bg-white border border-zinc-300 rounded-lg text-[11px] outline-none"
+                      className="px-2 py-1.5 bg-white border border-zinc-300 rounded-lg text-xs outline-none"
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Abgabefrist</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Abgabefrist</label>
                     <input
                       type="date"
                       value={vFrist}
                       onChange={(e) => setVFrist(e.target.value)}
-                      className="px-2 py-1.5 bg-white border border-zinc-300 rounded-lg text-[11px] outline-none"
+                      className="px-2 py-1.5 bg-white border border-zinc-300 rounded-lg text-xs outline-none"
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Zuschlag</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Zuschlag</label>
                     <input
                       type="date"
                       value={vZu}
                       onChange={(e) => setVZu(e.target.value)}
-                      className="px-2 py-1.5 bg-white border border-zinc-300 rounded-lg text-[11px] outline-none"
+                      className="px-2 py-1.5 bg-white border border-zinc-300 rounded-lg text-xs outline-none"
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Vertragsende</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Vertragsende</label>
                     <input
                       type="date"
                       value={vVe}
                       onChange={(e) => setVVe(e.target.value)}
-                      className="px-2 py-1.5 bg-white border border-zinc-300 rounded-lg text-[11px] outline-none"
+                      className="px-2 py-1.5 bg-white border border-zinc-300 rounded-lg text-xs outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[11px] font-mono font-bold text-zinc-500 uppercase">Vergabestatus</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Vergabestatus</label>
                     <select
                       value={vStatus}
                       onChange={(e) => setVStatus(e.target.value as Vergabe['status'])}
@@ -1454,7 +1454,7 @@ export default function VergabePage({
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-[11px] font-mono font-bold text-zinc-500 uppercase">Notizen</label>
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Notizen</label>
                   <textarea
                     rows={2}
                     placeholder="Wichtige Bieterhistorie, Rückfragen oder Fristenhinweise..."
@@ -1494,7 +1494,7 @@ export default function VergabePage({
               </h3>
               <button
                 onClick={() => setShowOekoModal(false)}
-                className="text-zinc-400 hover:text-zs-blau-schwarz text-xl font-bold cursor-pointer"
+                className="text-zinc-500 hover:text-zs-blau-schwarz text-xl font-bold cursor-pointer"
               >
                 ✕
               </button>
@@ -1508,7 +1508,7 @@ export default function VergabePage({
                 )}
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-[11px] font-mono font-bold text-zinc-500 uppercase">
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">
                     Startup / Unternehmen *
                   </label>
                   <input
@@ -1522,7 +1522,7 @@ export default function VergabePage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[11px] font-mono font-bold text-zinc-500 uppercase">Beratungspartner</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Beratungspartner</label>
                     <input
                       type="text"
                       value={oBerater}
@@ -1532,7 +1532,7 @@ export default function VergabePage({
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[11px] font-mono font-bold text-zinc-500 uppercase">Branchenfokus</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Branchenfokus</label>
                     <input
                       type="text"
                       value={oBranche}
@@ -1544,7 +1544,7 @@ export default function VergabePage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[11px] font-mono font-bold text-zinc-500 uppercase">
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">
                       Pauschale brutto (€)
                     </label>
                     <input
@@ -1556,7 +1556,7 @@ export default function VergabePage({
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[11px] font-mono font-bold text-zinc-500 uppercase">Status</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Status</label>
                     <select
                       value={oStatus}
                       onChange={(e) => setOStatus(e.target.value as OekoprofitCheckup['status'])}
@@ -1572,7 +1572,7 @@ export default function VergabePage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Termin 1 Datum</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Termin 1 Datum</label>
                     <input
                       type="date"
                       value={oT1}
@@ -1581,7 +1581,7 @@ export default function VergabePage({
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Termin 2 Datum</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Termin 2 Datum</label>
                     <input
                       type="date"
                       value={oT2}
@@ -1590,7 +1590,7 @@ export default function VergabePage({
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Termin 3 Datum</label>
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Termin 3 Datum</label>
                     <input
                       type="date"
                       value={oT3}
@@ -1601,7 +1601,7 @@ export default function VergabePage({
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-[11px] font-mono font-bold text-zinc-500 uppercase">Notizen / Schwerpunkte</label>
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Notizen / Schwerpunkte</label>
                   <textarea
                     rows={2}
                     value={oNotizen}
@@ -1645,7 +1645,7 @@ export default function VergabePage({
               <h3 className="font-display font-bold text-base text-zs-blau-schwarz">{templateModal.title}</h3>
               <button
                 onClick={() => setTemplateModal(null)}
-                className="text-zinc-400 hover:text-zs-blau-schwarz text-xl font-bold cursor-pointer"
+                className="text-zinc-500 hover:text-zs-blau-schwarz text-xl font-bold cursor-pointer"
               >
                 ✕
               </button>

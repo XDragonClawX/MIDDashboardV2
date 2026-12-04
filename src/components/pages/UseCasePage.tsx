@@ -609,7 +609,7 @@ export default function UseCasePage({
                     <div className="font-display font-bold text-sm flex items-center gap-2">
                       <span>{tab.label}</span>
                     </div>
-                    <div className={`text-[11px] font-mono leading-tight ${isSelected ? 'text-zinc-300' : 'text-zinc-450'}`}>
+                    <div className={`text-xs font-mono leading-tight ${isSelected ? 'text-zinc-300' : 'text-zinc-500'}`}>
                       {tab.subtitle}
                     </div>
                   </div>
@@ -628,9 +628,9 @@ export default function UseCasePage({
         <div className="mt-3 p-3.5 rounded-xl bg-zinc-50 border border-zinc-200/70 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
           <div className="space-y-1">
             <div className="font-display font-bold text-zs-blau-schwarz text-xs sm:text-sm">
-              {activeBatchInfo.title} <span className="font-mono text-[11px] font-normal text-zinc-500">&middot; {activeBatchInfo.badge}</span>
+              {activeBatchInfo.title} <span className="font-mono text-xs font-normal text-zinc-500">&middot; {activeBatchInfo.badge}</span>
             </div>
-            <p className="text-zinc-600 font-sans leading-relaxed text-[11.5px]">
+            <p className="text-zinc-600 font-sans leading-relaxed text-xs">
               {activeBatchInfo.desc}
             </p>
           </div>
@@ -644,7 +644,7 @@ export default function UseCasePage({
                     setBatch2SyncToast('Batch 2 Vorbereitungsliste erfolgreich mit allen 7 Industrie- & Startup-Partnern synchronisiert!');
                     setTimeout(() => setBatch2SyncToast(null), 4000);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-amber-100/70 border border-amber-300 text-amber-950 font-mono text-[11px] font-semibold transition-all shadow-2xs cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-amber-100/70 border border-amber-300 text-amber-950 font-mono text-xs font-semibold transition-all shadow-2xs cursor-pointer"
                   title="Batch 2 Vorbereitungsprojekte mit Seed synchronisieren"
                 >
                   <span>Standard-Batch-2 neu laden</span>
@@ -673,7 +673,7 @@ export default function UseCasePage({
       {/* ── FILTER & SEARCH BAR ── */}
       <div className="bg-white p-4 rounded-xl border border-zinc-200/80 flex flex-wrap gap-4 items-center justify-between">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="font-mono text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Filter:</span>
+          <span className="font-mono text-xs font-bold text-zinc-500 uppercase tracking-widest">Filter:</span>
           
           <select
             value={filterBranche}
@@ -708,7 +708,7 @@ export default function UseCasePage({
                 setFilterBranche('');
                 setFilterStatus('');
               }}
-              className="text-xs font-mono text-zinc-400 hover:text-zs-blau-schwarz transition-all cursor-pointer underline"
+              className="text-xs font-mono text-zinc-500 hover:text-zs-blau-schwarz transition-all cursor-pointer underline"
             >
               Filter zurücksetzen
             </button>
@@ -723,7 +723,7 @@ export default function UseCasePage({
       {/* ── USE CASES CARDS GRID ── */}
       {filteredUcs.length === 0 ? (
         <div className="bg-white rounded-2xl border border-dashed border-zinc-300 p-12 text-center space-y-3">
-          <div className="w-12 h-12 rounded-full bg-zinc-100 flex items-center justify-center mx-auto text-zinc-400">
+          <div className="w-12 h-12 rounded-full bg-zinc-100 flex items-center justify-center mx-auto text-zinc-500">
             <Layers className="w-6 h-6" />
           </div>
           <h3 className="font-display font-bold text-base text-zinc-700">
@@ -761,7 +761,7 @@ export default function UseCasePage({
                 <div className="p-5">
                   {/* Top Header: Clean metadata & Controls */}
                   <div className="flex justify-between items-start gap-2">
-                    <div className="text-[11px] font-mono font-bold text-zinc-500">
+                    <div className="text-xs font-mono font-bold text-zinc-500">
                       <span className={isBatch1 ? 'text-[#2a7060]' : isBatch2 ? 'text-amber-800' : 'text-blue-800'}>
                         {u.batch}
                       </span>{' '}
@@ -774,7 +774,7 @@ export default function UseCasePage({
                     <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                       {deleteConfirmId === u.id ? (
                         <div className="flex gap-1.5 items-center bg-red-50 p-1 px-2 rounded border border-red-200">
-                          <span className="text-[10px] text-red-700 font-bold font-mono">Löschen?</span>
+                          <span className="text-xs text-red-700 font-bold font-mono">Löschen?</span>
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
@@ -782,7 +782,7 @@ export default function UseCasePage({
                               if (selectedUcId === u.id) setSelectedUcId(null);
                               setDeleteConfirmId(null);
                             }}
-                            className="px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px] font-bold hover:bg-red-700 transition cursor-pointer"
+                            className="px-1.5 py-0.5 rounded bg-red-600 text-white text-xs font-bold hover:bg-red-700 transition cursor-pointer"
                           >
                             Ja
                           </button>
@@ -791,7 +791,7 @@ export default function UseCasePage({
                               e.stopPropagation();
                               setDeleteConfirmId(null);
                             }}
-                            className="px-1.5 py-0.5 rounded bg-zinc-200 text-zinc-750 text-[9px] font-bold hover:bg-zinc-300 transition cursor-pointer"
+                            className="px-1.5 py-0.5 rounded bg-zinc-200 text-zinc-700 text-xs font-bold hover:bg-zinc-300 transition cursor-pointer"
                           >
                             Nein
                           </button>
@@ -800,7 +800,7 @@ export default function UseCasePage({
                         <>
                           <button
                             onClick={(e) => handleEditClick(u, e)}
-                            className="p-1 px-1.5 rounded border border-zinc-200 text-zinc-400 hover:bg-zs-blau-schwarz hover:text-white transition-all text-xs cursor-pointer"
+                            className="p-1 px-1.5 rounded border border-zinc-200 text-zinc-500 hover:bg-zs-blau-schwarz hover:text-white transition-all text-xs cursor-pointer"
                             title="Bearbeiten"
                           >
                             ✏️
@@ -829,8 +829,8 @@ export default function UseCasePage({
                         <Building2 className="w-3.5 h-3.5" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">Industrieunternehmen</div>
-                        <div className="font-bold text-zinc-850 truncate">{u.unternehmen}</div>
+                        <div className="text-xs font-mono text-zinc-500 uppercase tracking-wider">Industrieunternehmen</div>
+                        <div className="font-bold text-zinc-800 truncate">{u.unternehmen}</div>
                       </div>
                     </div>
 
@@ -839,10 +839,10 @@ export default function UseCasePage({
                         <Rocket className="w-3.5 h-3.5" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">Startup-Partner</div>
-                        <div className="font-bold text-zinc-850 truncate">
+                        <div className="text-xs font-mono text-zinc-500 uppercase tracking-wider">Startup-Partner</div>
+                        <div className="font-bold text-zinc-800 truncate">
                           {u.startupPartner || u.loesung || (
-                            <span className="text-zinc-400 italic font-normal">Matchmaking in Vorbereitung</span>
+                            <span className="text-zinc-500 italic font-normal">Matchmaking in Vorbereitung</span>
                           )}
                         </div>
                       </div>
@@ -857,7 +857,7 @@ export default function UseCasePage({
                   </div>
 
                   {/* Quiet metadata row with dot separator */}
-                  <div className="mt-3 text-[11px] font-mono text-zinc-500">
+                  <div className="mt-3 text-xs font-mono text-zinc-500">
                     {u.branche} &middot; {u.reifegrad}{u.deadline ? ` · Frist ${formatDate(u.deadline)}` : ''}
                   </div>
 
@@ -871,7 +871,7 @@ export default function UseCasePage({
                         <CheckSquare className="w-3.5 h-3.5 text-[#58B49D]" />
                         <span>Nächste To-Dos</span>
                       </div>
-                      <span className="font-mono text-[10px] text-zinc-500 font-semibold">
+                      <span className="font-mono text-xs text-zinc-500 font-semibold">
                         {doneCount}/{totalTodos} erledigt
                       </span>
                     </div>
@@ -889,7 +889,7 @@ export default function UseCasePage({
                     {/* Todo Items */}
                     <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
                       {todos.length === 0 ? (
-                        <div className="text-[11px] font-mono text-zinc-400 italic py-1">
+                        <div className="text-xs font-mono text-zinc-500 italic py-1">
                           Noch keine nächsten To-Dos eingetragen.
                         </div>
                       ) : (
@@ -897,10 +897,10 @@ export default function UseCasePage({
                           <div
                             key={todo.id}
                             onClick={() => handleToggleTodo(u.id, todo.id)}
-                            className={`flex items-start gap-2 p-1.5 rounded-lg text-[11px] transition-all cursor-pointer group/item ${
+                            className={`flex items-start gap-2 p-1.5 rounded-lg text-xs transition-all cursor-pointer group/item ${
                               todo.completed
-                                ? 'bg-zinc-50/60 text-zinc-400'
-                                : 'bg-zinc-50 hover:bg-zinc-100/80 text-zinc-750'
+                                ? 'bg-zinc-50/60 text-zinc-500'
+                                : 'bg-zinc-50 hover:bg-zinc-100/80 text-zinc-700'
                             }`}
                           >
                             <button
@@ -910,14 +910,14 @@ export default function UseCasePage({
                               {todo.completed ? (
                                 <CheckSquare className="w-3.5 h-3.5 text-[#58B49D]" />
                               ) : (
-                                <Square className="w-3.5 h-3.5 text-zinc-400 group-hover/item:text-zinc-600" />
+                                <Square className="w-3.5 h-3.5 text-zinc-500 group-hover/item:text-zinc-600" />
                               )}
                             </button>
-                            <span className={`flex-1 leading-tight ${todo.completed ? 'line-through text-zinc-400' : 'font-medium'}`}>
+                            <span className={`flex-1 leading-tight ${todo.completed ? 'line-through text-zinc-500' : 'font-medium'}`}>
                               {todo.text}
                             </span>
                             {todo.dueDate && (
-                              <span className="text-[9px] font-mono text-zinc-400 shrink-0">
+                              <span className="text-xs font-mono text-zinc-500 shrink-0">
                                 {formatDate(todo.dueDate)}
                               </span>
                             )}
@@ -940,7 +940,7 @@ export default function UseCasePage({
                             setCardTodoInput({ ...cardTodoInput, [u.id]: '' });
                           }
                         }}
-                        className="flex-1 px-2.5 py-1 text-[11px] bg-zinc-50 hover:bg-white focus:bg-white border border-zinc-200 rounded-lg outline-none focus:border-zs-blau-schwarz transition"
+                        className="flex-1 px-2.5 py-1 text-xs bg-zinc-50 hover:bg-white focus:bg-white border border-zinc-200 rounded-lg outline-none focus:border-zs-blau-schwarz transition"
                       />
                       <button
                         type="button"
@@ -948,7 +948,7 @@ export default function UseCasePage({
                           handleAddTodo(u.id, cardTodoInput[u.id] || '');
                           setCardTodoInput({ ...cardTodoInput, [u.id]: '' });
                         }}
-                        className="px-2.5 py-1 bg-zinc-100 hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb text-zinc-700 rounded-lg text-[10px] font-bold font-mono transition cursor-pointer"
+                        className="px-2.5 py-1 bg-zinc-100 hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb text-zinc-700 rounded-lg text-xs font-bold font-mono transition cursor-pointer"
                         title="To-Do hinzufügen"
                       >
                         +
@@ -960,7 +960,7 @@ export default function UseCasePage({
                 {/* Card Footer: Erfolgswahrscheinlichkeit & Details Link */}
                 <div className="px-5 py-3 bg-zinc-50/50 border-t border-zinc-100 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono text-zinc-400">Erfolg:</span>
+                    <span className="text-xs font-mono text-zinc-500">Erfolg:</span>
                     <span className="text-xs font-mono font-bold text-zs-blau-schwarz">
                       {u.erfolgswahrscheinlichkeit}%
                     </span>
@@ -980,11 +980,11 @@ export default function UseCasePage({
                         setDrawerMode('steckbrief');
                         setSelectedUcId(u.id);
                       }}
-                      className="text-[11px] font-mono text-zinc-500 hover:text-zs-blau-schwarz underline cursor-pointer"
+                      className="text-xs font-mono text-zinc-500 hover:text-zs-blau-schwarz underline cursor-pointer"
                     >
                       Steckbrief
                     </button>
-                    <span className="text-[11px] font-mono text-zinc-400 group-hover:text-zs-blau-schwarz group-hover:translate-x-0.5 transition-all flex items-center gap-1 font-semibold">
+                    <span className="text-xs font-mono text-zinc-500 group-hover:text-zs-blau-schwarz group-hover:translate-x-0.5 transition-all flex items-center gap-1 font-semibold">
                       Details &rarr;
                     </span>
                   </div>
@@ -1007,24 +1007,24 @@ export default function UseCasePage({
             <div className="p-5 border-b border-zinc-100 bg-zinc-50/60 flex justify-between items-start">
               <div className="space-y-1.5 max-w-[85%]">
                 <div className="flex items-center gap-2">
-                  <span className={`px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider ${
+                  <span className={`px-2.5 py-0.5 rounded text-xs font-mono font-bold uppercase tracking-wider ${
                     activeUc.batch === 'Batch 1' ? 'bg-teal-100 text-teal-800' :
                     activeUc.batch === 'Batch 2' ? 'bg-amber-100 text-amber-900 border border-amber-300' :
                     'bg-blue-100 text-blue-800'
                   }`}>
                     {activeUc.batch}
                   </span>
-                  <span className="px-2.5 py-0.5 rounded bg-[#58B49D]/15 text-[#2a7060] text-[10px] font-mono font-bold uppercase tracking-wider">
+                  <span className="px-2.5 py-0.5 rounded bg-[#58B49D]/15 text-[#2a7060] text-xs font-mono font-bold uppercase tracking-wider">
                     {activeUc.status}
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-zinc-100 text-zinc-600 text-[10px] font-mono">
+                  <span className="px-2 py-0.5 rounded bg-zinc-100 text-zinc-600 text-xs font-mono">
                     {activeUc.reifegrad}
                   </span>
                 </div>
                 <h2 className="font-display font-bold text-xl text-zs-blau-schwarz leading-tight">
                   {activeUc.titel}
                 </h2>
-                <div className="text-xs font-mono text-zinc-400">
+                <div className="text-xs font-mono text-zinc-500">
                   Branche: <strong>{activeUc.branche}</strong> &middot; Erfolg: <strong>{activeUc.erfolgswahrscheinlichkeit}%</strong>
                 </div>
               </div>
@@ -1042,7 +1042,7 @@ export default function UseCasePage({
                 <button
                   type="button"
                   onClick={() => setDrawerMode('operativ')}
-                  className={`px-3 py-1.5 rounded-md text-[11px] font-mono font-bold transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-md text-xs font-mono font-bold transition-all cursor-pointer ${
                     drawerMode === 'operativ' ? 'bg-zs-blau-schwarz text-zs-signal-gelb' : 'text-zinc-600 hover:text-zs-blau-schwarz'
                   }`}
                 >
@@ -1051,7 +1051,7 @@ export default function UseCasePage({
                 <button
                   type="button"
                   onClick={() => setDrawerMode('steckbrief')}
-                  className={`px-3 py-1.5 rounded-md text-[11px] font-mono font-bold transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-md text-xs font-mono font-bold transition-all cursor-pointer ${
                     drawerMode === 'steckbrief' ? 'bg-zs-blau-schwarz text-zs-signal-gelb' : 'text-zinc-600 hover:text-zs-blau-schwarz'
                   }`}
                 >
@@ -1067,7 +1067,7 @@ export default function UseCasePage({
                 return (
                   <div className="space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2 bg-zinc-50 p-3 rounded-xl border border-zinc-200">
-                      <span className="text-[11px] font-mono font-bold text-zs-blau-schwarz uppercase">
+                      <span className="text-xs font-mono font-bold text-zs-blau-schwarz uppercase">
                         Steckbrief-Schema (6 Pflichtfelder)
                       </span>
                       <div className="flex flex-wrap gap-1.5">
@@ -1078,7 +1078,7 @@ export default function UseCasePage({
                             setSteckbriefCopied(true);
                             setTimeout(() => setSteckbriefCopied(false), 2200);
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-zinc-300 bg-white text-[11px] font-mono font-bold text-zinc-700 hover:bg-zinc-100 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-zinc-300 bg-white text-xs font-mono font-bold text-zinc-700 hover:bg-zinc-100 cursor-pointer"
                         >
                           {steckbriefCopied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
                           {steckbriefCopied ? 'Kopiert' : 'Text kopieren'}
@@ -1089,14 +1089,14 @@ export default function UseCasePage({
                             const slug = activeUc.titel.toLowerCase().replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
                             downloadMarkdownFile(`Steckbrief_${slug || activeUc.id}.md`, formatUseCaseSteckbriefMarkdown(activeUc));
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-zinc-300 bg-white text-[11px] font-mono font-bold text-zinc-700 hover:bg-zinc-100 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-zinc-300 bg-white text-xs font-mono font-bold text-zinc-700 hover:bg-zinc-100 cursor-pointer"
                         >
                           <Download className="w-3 h-3" /> .md Export
                         </button>
                         <button
                           type="button"
                           onClick={() => window.print()}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-zinc-300 bg-white text-[11px] font-mono font-bold text-zinc-700 hover:bg-zinc-100 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-zinc-300 bg-white text-xs font-mono font-bold text-zinc-700 hover:bg-zinc-100 cursor-pointer"
                         >
                           <Printer className="w-3 h-3" /> Drucken
                         </button>
@@ -1112,7 +1112,7 @@ export default function UseCasePage({
                       { nr: '6. Standort-Mehrwert', val: sb.standortMehrwert },
                     ].map((field) => (
                       <div key={field.nr} className="p-3.5 rounded-xl border border-zinc-200 bg-white space-y-1">
-                        <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-400">
+                        <div className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-500">
                           {field.nr}
                         </div>
                         <div className="text-xs text-zs-blau-schwarz leading-relaxed whitespace-pre-line">
@@ -1128,14 +1128,14 @@ export default function UseCasePage({
               <>
               {/* ── BETEILIGTE PARTNER (ZWEI GETRENNTE BOXEN) ── */}
               <div className="space-y-2">
-                <h4 className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
+                <h4 className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-widest flex items-center gap-1.5">
                   <Building2 className="w-3.5 h-3.5 text-zinc-600" />
                   Beteiligte Partner &amp; Stakeholder
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {/* Industrieunternehmen */}
                   <div className="p-3.5 bg-zinc-50 rounded-xl border border-zinc-200/80 space-y-1">
-                    <div className="text-[9.5px] font-mono font-bold text-zinc-400 uppercase tracking-wider">
+                    <div className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
                       Industrieunternehmen
                     </div>
                     <div className="font-display font-bold text-sm text-zs-blau-schwarz">
@@ -1146,7 +1146,7 @@ export default function UseCasePage({
                         href={activeUc.industrieWebsite}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-[10px] font-mono text-zs-textil-gruen hover:underline flex items-center gap-1"
+                        className="text-xs font-mono text-zs-textil-gruen hover:underline flex items-center gap-1"
                       >
                         <ExternalLink className="w-2.5 h-2.5" /> Website öffnen
                       </a>
@@ -1155,13 +1155,13 @@ export default function UseCasePage({
 
                   {/* Startup / Lösungspartner */}
                   <div className="p-3.5 bg-[#58B49D]/5 rounded-xl border border-[#58B49D]/20 space-y-1">
-                    <div className="text-[9.5px] font-mono font-bold text-[#2a7060] uppercase tracking-wider flex items-center gap-1">
+                    <div className="text-xs font-mono font-bold text-[#2a7060] uppercase tracking-wider flex items-center gap-1">
                       <Rocket className="w-3 h-3 text-[#58B49D]" />
                       Startup-Partner
                     </div>
                     <div className="font-display font-bold text-sm text-zs-blau-schwarz">
                       {activeUc.startupPartner || activeUc.loesung || (
-                        <span className="text-zinc-400 italic font-normal">In Vorbereitung</span>
+                        <span className="text-zinc-500 italic font-normal">In Vorbereitung</span>
                       )}
                     </div>
                     {activeUc.loesungWebsite && (
@@ -1169,7 +1169,7 @@ export default function UseCasePage({
                         href={activeUc.loesungWebsite}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-[10px] font-mono text-[#2a7060] hover:underline flex items-center gap-1"
+                        className="text-xs font-mono text-[#2a7060] hover:underline flex items-center gap-1"
                       >
                         <ExternalLink className="w-2.5 h-2.5" /> Startup Website
                       </a>
@@ -1178,7 +1178,7 @@ export default function UseCasePage({
                 </div>
 
                 {activeUc.ansprechpartner && (
-                  <div className="text-[11px] font-mono text-zinc-500 bg-zinc-50/50 p-2.5 rounded-lg border border-zinc-150">
+                  <div className="text-xs font-mono text-zinc-500 bg-zinc-50/50 p-2.5 rounded-lg border border-zinc-150">
                     <strong>Ansprechpartner:</strong> {activeUc.ansprechpartner}
                   </div>
                 )}
@@ -1186,14 +1186,14 @@ export default function UseCasePage({
 
               {/* ── PROJEKTBESCHREIBUNG ── */}
               <div className="space-y-2 pt-2 border-t border-zinc-100">
-                <h4 className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
+                <h4 className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-widest flex items-center gap-1.5">
                   <FileText className="w-3.5 h-3.5 text-zinc-600" />
                   Projektbeschreibung
                 </h4>
-                <div className="p-3.5 bg-zinc-50 rounded-xl border border-zinc-200/70 text-xs font-sans text-zinc-750 leading-relaxed space-y-2">
+                <div className="p-3.5 bg-zinc-50 rounded-xl border border-zinc-200/70 text-xs font-sans text-zinc-700 leading-relaxed space-y-2">
                   <p>{activeUc.projektbeschreibung || 'Keine detaillierte Projektbeschreibung hinterlegt.'}</p>
                   {activeUc.risiken && (
-                    <div className="mt-2 pt-2 border-t border-zinc-200/60 text-[11px] text-zinc-600">
+                    <div className="mt-2 pt-2 border-t border-zinc-200/60 text-xs text-zinc-600">
                       <strong className="text-amber-800">Risiken &amp; Auflagen:</strong> {activeUc.risiken}
                     </div>
                   )}
@@ -1203,7 +1203,7 @@ export default function UseCasePage({
               {/* ── INTERAKTIVE TO-DOS & NÄCHSTE SCHRITTE ── */}
               <div className="space-y-3 pt-2 border-t border-zinc-100">
                 <div className="flex justify-between items-baseline">
-                  <h4 className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
+                  <h4 className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-widest flex items-center gap-1.5">
                     <CheckSquare className="w-3.5 h-3.5 text-[#58B49D]" />
                     Nächste To-Dos &amp; Aufgaben
                   </h4>
@@ -1217,7 +1217,7 @@ export default function UseCasePage({
                 {/* Checklist items */}
                 <div className="space-y-2">
                   {(!activeUc.todos || activeUc.todos.length === 0) ? (
-                    <div className="text-zinc-400 text-xs italic font-mono bg-zinc-50 p-3 rounded-lg border border-dashed border-zinc-200">
+                    <div className="text-zinc-500 text-xs italic font-mono bg-zinc-50 p-3 rounded-lg border border-dashed border-zinc-200">
                       Noch keine To-Dos hinterlegt. Nutzen Sie das Formular unten, um nächste Schritte anzulegen.
                     </div>
                   ) : (
@@ -1226,7 +1226,7 @@ export default function UseCasePage({
                         key={todo.id}
                         className={`flex items-center justify-between p-2.5 rounded-xl border text-xs transition-all ${
                           todo.completed
-                            ? 'bg-zinc-50 border-zinc-200/60 text-zinc-400'
+                            ? 'bg-zinc-50 border-zinc-200/60 text-zinc-500'
                             : 'bg-white border-zinc-200 hover:border-zs-blau-schwarz text-zinc-800'
                         }`}
                       >
@@ -1238,17 +1238,17 @@ export default function UseCasePage({
                             {todo.completed ? (
                               <CheckSquare className="w-4 h-4 text-[#58B49D]" />
                             ) : (
-                              <Square className="w-4 h-4 text-zinc-400" />
+                              <Square className="w-4 h-4 text-zinc-500" />
                             )}
                           </button>
-                          <span className={`${todo.completed ? 'line-through text-zinc-400' : 'font-medium'}`}>
+                          <span className={`${todo.completed ? 'line-through text-zinc-500' : 'font-medium'}`}>
                             {todo.text}
                           </span>
                         </div>
 
                         <div className="flex items-center gap-2">
                           {todo.dueDate && (
-                            <span className="text-[10px] font-mono text-zinc-500 bg-zinc-100 px-2 py-0.5 rounded">
+                            <span className="text-xs font-mono text-zinc-500 bg-zinc-100 px-2 py-0.5 rounded">
                               {formatDate(todo.dueDate)}
                             </span>
                           )}
@@ -1267,7 +1267,7 @@ export default function UseCasePage({
 
                 {/* Add To-Do in Drawer */}
                 <div className="bg-zinc-50 p-3 rounded-xl border border-zinc-200/80 space-y-2">
-                  <div className="text-[10px] font-mono font-bold text-zinc-400 uppercase">
+                  <div className="text-xs font-mono font-bold text-zinc-500 uppercase">
                     + Neues To-Do hinzufügen
                   </div>
                   <div className="flex gap-2">
@@ -1313,7 +1313,7 @@ export default function UseCasePage({
 
               {/* ── EXTERNE LINKS & DOKUMENTATION ── */}
               <div className="space-y-2 pt-2 border-t border-zinc-100">
-                <h4 className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest">
+                <h4 className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-widest">
                   Dokumentation &amp; Cloud-Speicher
                 </h4>
                 <div className="flex gap-2 flex-wrap">
@@ -1322,19 +1322,19 @@ export default function UseCasePage({
                       href={activeUc.sharepointUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 font-mono text-[10.5px] font-semibold text-zinc-700 bg-zinc-50 hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb border border-zinc-200 rounded-full transition-all"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 font-mono text-xs font-semibold text-zinc-700 bg-zinc-50 hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb border border-zinc-200 rounded-full transition-all"
                     >
                       📂 SharePoint-Ordner öffnen
                     </a>
                   ) : (
-                    <span className="text-[11px] font-mono text-zinc-400 italic">Kein SharePoint Link definiert.</span>
+                    <span className="text-xs font-mono text-zinc-500 italic">Kein SharePoint Link definiert.</span>
                   )}
                   {activeUc.websiteUrl && (
                     <a
                       href={activeUc.websiteUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 font-mono text-[10.5px] font-semibold text-[#2a7060] bg-[#58B49D]/10 hover:bg-zs-textil-gruen hover:text-white border border-[#58B49D]/20 rounded-full transition-all"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 font-mono text-xs font-semibold text-[#2a7060] bg-[#58B49D]/10 hover:bg-zs-textil-gruen hover:text-white border border-[#58B49D]/20 rounded-full transition-all"
                     >
                       🌐 zukunftsstoff.de Pilotsteckbrief
                     </a>
@@ -1345,7 +1345,7 @@ export default function UseCasePage({
               {/* ── VERKNÜPFTE RECHNUNGEN ── */}
               <div className="space-y-3 pt-2 border-t border-zinc-100">
                 <div className="flex justify-between items-baseline">
-                  <h4 className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest">
+                  <h4 className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-widest">
                     Verknüpfte Sachmittel-Belege
                   </h4>
                   <span className="font-mono text-xs font-bold text-zs-textil-gruen bg-zs-textil-gruen/10 px-2 py-0.5 rounded">
@@ -1355,7 +1355,7 @@ export default function UseCasePage({
 
                 <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
                   {activeInvoices.length === 0 ? (
-                    <div className="text-zinc-400 text-xs italic font-mono bg-zinc-50 p-2.5 rounded-lg border border-dashed border-zinc-200">
+                    <div className="text-zinc-500 text-xs italic font-mono bg-zinc-50 p-2.5 rounded-lg border border-dashed border-zinc-200">
                       Noch keine Sachmittelrechnungen verknüpft.
                     </div>
                   ) : (
@@ -1405,7 +1405,7 @@ export default function UseCasePage({
 
               {/* ── TIMELINE NOTES ── */}
               <div className="space-y-4 pt-2 border-t border-zinc-100">
-                <h4 className="text-[10px] font-mono font-bold text-zinc-400 uppercase tracking-widest">
+                <h4 className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-widest">
                   Fortschrittsverlauf &amp; Notizen
                 </h4>
 
@@ -1416,7 +1416,7 @@ export default function UseCasePage({
                         key={type}
                         type="button"
                         onClick={() => setNewNoteType(type)}
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold cursor-pointer transition-all border ${
+                        className={`px-2.5 py-0.5 rounded-full text-xs font-mono font-bold cursor-pointer transition-all border ${
                           newNoteType === type
                             ? 'bg-zs-blau-schwarz border-zs-blau-schwarz text-zs-signal-gelb'
                             : 'bg-white border-zinc-200 text-zinc-500 hover:border-zinc-300'
@@ -1434,7 +1434,7 @@ export default function UseCasePage({
                     className="w-full px-3 py-2 bg-white border border-zinc-200 outline-none focus:border-zs-blau-schwarz rounded-lg text-xs"
                     required
                   />
-                  <div className="flex justify-between items-center text-[9px] font-mono text-zinc-400">
+                  <div className="flex justify-between items-center text-xs font-mono text-zinc-500">
                     <span>Revisionssicher protokolliert</span>
                     <button
                       type="submit"
@@ -1447,7 +1447,7 @@ export default function UseCasePage({
 
                 <div className="relative pl-4 space-y-4 before:content-[''] before:absolute before:left-1.5 before:top-1.5 before:bottom-1.5 before:w-0.5 before:bg-zinc-200">
                   {activeNotes.length === 0 ? (
-                    <div className="text-zinc-400 text-xs italic font-mono pl-1">Noch keine Statusnotizen vorhanden.</div>
+                    <div className="text-zinc-500 text-xs italic font-mono pl-1">Noch keine Statusnotizen vorhanden.</div>
                   ) : (
                     activeNotes.map((n) => (
                       <div key={n.id} className="relative text-xs leading-normal">
@@ -1457,7 +1457,7 @@ export default function UseCasePage({
                           n.type === 'meeting' ? 'bg-zs-textil-gruen' :
                           'bg-zs-blau-schwarz'
                         }`} />
-                        <div className="flex justify-between items-baseline font-mono text-[9px] text-zinc-400 mb-0.5">
+                        <div className="flex justify-between items-baseline font-mono text-xs text-zinc-500 mb-0.5">
                           <span className="font-semibold uppercase text-zinc-500">{n.type} &middot; {formatDate(n.date)}</span>
                           <button
                             onClick={() => onDeleteUcNote(activeUc.id, n.id)}
@@ -1513,7 +1513,7 @@ export default function UseCasePage({
               </div>
               <button
                 onClick={() => setShowFormModal(false)}
-                className="text-zinc-400 hover:text-zs-blau-schwarz transition text-xl font-bold cursor-pointer"
+                className="text-zinc-500 hover:text-zs-blau-schwarz transition text-xl font-bold cursor-pointer"
               >
                 ✕
               </button>
@@ -1523,7 +1523,7 @@ export default function UseCasePage({
               <div className="p-6 space-y-4 max-h-[72vh] overflow-y-auto">
                 {/* Titel */}
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
                     Titel / Bezeichnung des Use-Cases <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -1539,7 +1539,7 @@ export default function UseCasePage({
                 {/* Batch & Status */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
                       Batch-Zuordnung
                     </label>
                     <select
@@ -1555,7 +1555,7 @@ export default function UseCasePage({
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
                       Aktivitätsstatus
                     </label>
                     <select
@@ -1575,14 +1575,14 @@ export default function UseCasePage({
 
                 {/* GETRENNTE PARTNER-FELDER (INDUSTRIE & STARTUP) */}
                 <div className="p-3.5 bg-zinc-50 rounded-xl border border-zinc-200/80 space-y-3">
-                  <div className="text-[10.5px] font-mono font-bold text-zs-blau-schwarz uppercase tracking-wider flex items-center gap-1.5">
+                  <div className="text-xs font-mono font-bold text-zs-blau-schwarz uppercase tracking-wider flex items-center gap-1.5">
                     <Building2 className="w-3.5 h-3.5" />
                     Beteiligte Partner (Industrie &amp; Startup)
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="flex flex-col gap-1">
-                      <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                      <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
                         🏢 Industrieunternehmen
                       </label>
                       <input
@@ -1596,7 +1596,7 @@ export default function UseCasePage({
                     </div>
 
                     <div className="flex flex-col gap-1">
-                      <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                      <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
                         🚀 Startup- / Lösungspartner
                       </label>
                       <input
@@ -1610,7 +1610,7 @@ export default function UseCasePage({
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
                       Ansprechpartner (Kontaktdaten)
                     </label>
                     <input
@@ -1626,7 +1626,7 @@ export default function UseCasePage({
                 {/* Branche & Reifegrad */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
                       Kern-Branche
                     </label>
                     <select
@@ -1643,7 +1643,7 @@ export default function UseCasePage({
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
                       Reifegrad
                     </label>
                     <select
@@ -1663,7 +1663,7 @@ export default function UseCasePage({
 
                 {/* Projektbeschreibung */}
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
                     Projektbeschreibung (Kurzfassung)
                   </label>
                   <textarea
@@ -1677,13 +1677,13 @@ export default function UseCasePage({
 
                 {/* 6-Felder-Steckbrief Details */}
                 <div className="p-3.5 bg-zinc-50 rounded-xl border border-zinc-200/80 space-y-3">
-                  <div className="text-[10.5px] font-mono font-bold text-zs-blau-schwarz uppercase tracking-wider flex items-center gap-1.5">
+                  <div className="text-xs font-mono font-bold text-zs-blau-schwarz uppercase tracking-wider flex items-center gap-1.5">
                     <FileText className="w-3.5 h-3.5" />
                     6-Felder-Steckbrief (Problem · Lösung · Next Steps · Mehrwert)
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
                       3. Problemstellung
                     </label>
                     <textarea
@@ -1696,7 +1696,7 @@ export default function UseCasePage({
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
                       4. Lösungsansatz
                     </label>
                     <textarea
@@ -1709,7 +1709,7 @@ export default function UseCasePage({
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
                       5. Status &amp; Next Steps
                     </label>
                     <textarea
@@ -1722,7 +1722,7 @@ export default function UseCasePage({
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
                       6. Standort-Mehrwert (Düren)
                     </label>
                     <textarea
@@ -1738,7 +1738,7 @@ export default function UseCasePage({
                 {/* Erfolg & Frist */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
                       Erfolgswahrsch. (%)
                     </label>
                     <input
@@ -1752,7 +1752,7 @@ export default function UseCasePage({
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
                       Pol. Relevanz (1-5)
                     </label>
                     <input
@@ -1766,7 +1766,7 @@ export default function UseCasePage({
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
                       Deadline / Meilenstein
                     </label>
                     <input
@@ -1780,7 +1780,7 @@ export default function UseCasePage({
 
                 {/* Risiken & Verlinkungen */}
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
                     Risiken &amp; Herausforderungen
                   </label>
                   <input
@@ -1794,7 +1794,7 @@ export default function UseCasePage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
                       SharePoint Ordner URL
                     </label>
                     <input
@@ -1807,7 +1807,7 @@ export default function UseCasePage({
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
                       Web / zukunftsstoff.de URL
                     </label>
                     <input

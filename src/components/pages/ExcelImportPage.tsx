@@ -575,7 +575,7 @@ export default function ExcelImportPage({
                 </button>
               </div>
               {pdfHash && (
-                <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-[10px] font-mono text-emerald-900 break-all space-y-1">
+                <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-mono text-emerald-900 break-all space-y-1">
                   <div className="font-bold flex items-center gap-1">
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>Originaldokument SHA-256 ({pdfFileName})</span>
@@ -607,7 +607,7 @@ export default function ExcelImportPage({
                       ? 'Dokument wird serverseitig analysiert & SHA-256 gehasht...'
                       : 'PDF-Rechnung, Scan oder profi-online ZA-PDF hier hochladen'}
                   </p>
-                  <p className="text-[11px] font-mono text-zinc-400 mt-1">
+                  <p className="text-xs font-mono text-zinc-500 mt-1">
                     Unterstützt .pdf, .png, .jpg &middot; Serverseitige Extraktion ohne Browser-API-Key
                   </p>
                 </div>
@@ -623,7 +623,7 @@ export default function ExcelImportPage({
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div>
-                  <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Rechnungsnummer</label>
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Rechnungsnummer</label>
                   <input
                     type="text"
                     value={parsedRechnungDraft.rechnungsnummer}
@@ -634,7 +634,7 @@ export default function ExcelImportPage({
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Kreditor</label>
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Kreditor</label>
                   <input
                     type="text"
                     value={parsedRechnungDraft.rechnungssteller}
@@ -645,7 +645,7 @@ export default function ExcelImportPage({
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">profi-Position</label>
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">profi-Position</label>
                   <select
                     value={parsedRechnungDraft.profiPosition || '0835'}
                     onChange={(e) =>
@@ -662,7 +662,7 @@ export default function ExcelImportPage({
                   </select>
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Leistungsbeschreibung</label>
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Leistungsbeschreibung</label>
                   <input
                     type="text"
                     value={parsedRechnungDraft.leistungsbeschreibung}
@@ -673,7 +673,7 @@ export default function ExcelImportPage({
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Rechnungsdatum</label>
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Rechnungsdatum</label>
                   <input
                     type="date"
                     value={parsedRechnungDraft.rechnungsdatum}
@@ -684,7 +684,7 @@ export default function ExcelImportPage({
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Netto (€)</label>
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Netto (€)</label>
                   <input
                     type="number"
                     step="0.01"
@@ -699,7 +699,7 @@ export default function ExcelImportPage({
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Brutto (€)</label>
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Brutto (€)</label>
                   <input
                     type="number"
                     step="0.01"
@@ -740,7 +740,7 @@ export default function ExcelImportPage({
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
                 <div className="sm:col-span-2">
-                  <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Bezeichnung</label>
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Bezeichnung</label>
                   <input
                     type="text"
                     value={parsedZaDraft.bezeichnung}
@@ -749,7 +749,7 @@ export default function ExcelImportPage({
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Kennung</label>
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Kennung</label>
                   <input
                     type="text"
                     value={parsedZaDraft.kennung || ''}
@@ -758,7 +758,7 @@ export default function ExcelImportPage({
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-mono font-bold text-zinc-500 uppercase">Zeile 19 (€)</label>
+                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Zeile 19 (€)</label>
                   <input
                     type="number"
                     step="0.01"
@@ -776,7 +776,7 @@ export default function ExcelImportPage({
               <div className="overflow-x-auto border border-zinc-200 rounded-lg">
                 <table className="w-full text-left border-collapse text-xs font-mono">
                   <thead>
-                    <tr className="bg-zinc-50 border-b border-zinc-200 text-[10px] text-zinc-500">
+                    <tr className="bg-zinc-50 border-b border-zinc-200 text-xs text-zinc-500">
                       <th className="p-2">Pos.</th>
                       <th className="p-2 text-right">Spalte 3 Ist (€)</th>
                       <th className="p-2 text-right">Spalte 5 Vorschau (€)</th>
@@ -865,12 +865,12 @@ export default function ExcelImportPage({
             <div className="flex gap-4 items-center">
               <span
                 className={`w-6 h-6 rounded-full flex items-center justify-center font-bold ${
-                  stage >= 1 ? 'bg-zs-blau-schwarz text-white' : 'bg-zinc-100 text-zinc-400'
+                  stage >= 1 ? 'bg-zs-blau-schwarz text-white' : 'bg-zinc-100 text-zinc-500'
                 }`}
               >
                 1
               </span>
-              <span className={stage === 1 ? 'font-bold text-zs-blau-schwarz' : 'text-zinc-400'}>
+              <span className={stage === 1 ? 'font-bold text-zs-blau-schwarz' : 'text-zinc-500'}>
                 Upload &amp; Quellwahl
               </span>
             </div>
@@ -878,23 +878,23 @@ export default function ExcelImportPage({
             <div className="flex gap-4 items-center">
               <span
                 className={`w-6 h-6 rounded-full flex items-center justify-center font-bold ${
-                  stage >= 2 ? 'bg-zs-blau-schwarz text-white' : 'bg-zinc-100 text-zinc-400'
+                  stage >= 2 ? 'bg-zs-blau-schwarz text-white' : 'bg-zinc-100 text-zinc-500'
                 }`}
               >
                 2
               </span>
-              <span className={stage === 2 ? 'font-bold text-zs-blau-schwarz' : 'text-zinc-400'}>Spalten-Mapping</span>
+              <span className={stage === 2 ? 'font-bold text-zs-blau-schwarz' : 'text-zinc-500'}>Spalten-Mapping</span>
             </div>
             <div className="h-0.5 bg-zinc-200 flex-grow mx-4" />
             <div className="flex gap-4 items-center">
               <span
                 className={`w-6 h-6 rounded-full flex items-center justify-center font-bold ${
-                  stage >= 3 ? 'bg-zs-blau-schwarz text-white' : 'bg-zinc-100 text-zinc-400'
+                  stage >= 3 ? 'bg-zs-blau-schwarz text-white' : 'bg-zinc-100 text-zinc-500'
                 }`}
               >
                 3
               </span>
-              <span className={stage === 3 ? 'font-bold text-zs-blau-schwarz' : 'text-zinc-400'}>Review &amp; Merge</span>
+              <span className={stage === 3 ? 'font-bold text-zs-blau-schwarz' : 'text-zinc-500'}>Review &amp; Merge</span>
             </div>
           </div>
 
@@ -959,14 +959,14 @@ export default function ExcelImportPage({
                     <p className="text-xs font-semibold text-zs-blau-schwarz">
                       Spreadsheet drag &amp; drop oder hier klicken
                     </p>
-                    <p className="text-[10px] font-mono text-zinc-400 mt-1">
+                    <p className="text-xs font-mono text-zinc-500 mt-1">
                       Unterstützt .xlsx, .xls, .csv Tabellenblätter
                     </p>
                   </div>
                 </div>
 
                 <div className="mt-4 flex flex-col sm:flex-row gap-2 justify-between items-center pt-4 border-t border-zinc-100">
-                  <span className="text-[11px] text-zinc-400 font-mono">Keine lokale Datei parat?</span>
+                  <span className="text-xs text-zinc-500 font-mono">Keine lokale Datei parat?</span>
                   <button
                     onClick={handleLoadSampleTemplate}
                     className="px-4 py-1.5 text-xs font-semibold rounded-full bg-zinc-100 border border-zinc-200 hover:bg-zs-blau-schwarz hover:text-white transition-all cursor-pointer"
@@ -994,7 +994,7 @@ export default function ExcelImportPage({
                       <span className="text-zinc-600 font-medium">
                         {field.label} {field.req && <span className="text-red-500">*</span>}
                       </span>
-                      <span className="text-zinc-400 text-[10px] italic">mapped to ➜</span>
+                      <span className="text-zinc-500 text-xs italic">mapped to ➜</span>
                       <select
                         value={columnMappings[field.label] || ''}
                         onChange={(e) => setColumnMappings({ ...columnMappings, [field.label]: e.target.value })}
@@ -1012,14 +1012,14 @@ export default function ExcelImportPage({
                 </div>
 
                 <div className="bg-zinc-50 p-4 rounded-xl border border-zinc-200 text-xs text-zinc-600 space-y-2">
-                  <div className="font-bold text-zs-blau-schwarz uppercase text-[10px] font-mono tracking-wider">
+                  <div className="font-bold text-zs-blau-schwarz uppercase text-xs font-mono tracking-wider">
                     Gelesene Excel-Spalten:
                   </div>
                   <div className="flex flex-wrap gap-1.5 pt-1.5">
                     {parsedHeaders.map((h) => (
                       <span
                         key={h}
-                        className="bg-white border border-zinc-200 text-zinc-600 text-[10px] px-2.5 py-1 rounded font-mono font-semibold"
+                        className="bg-white border border-zinc-200 text-zinc-600 text-xs px-2.5 py-1 rounded font-mono font-semibold"
                       >
                         {h}
                       </span>
@@ -1066,7 +1066,7 @@ export default function ExcelImportPage({
               <div className="overflow-x-auto border border-zinc-200 rounded-xl max-h-72 scrollbar-thin">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-[9px] text-zinc-400 tracking-wider">
+                    <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 tracking-wider">
                       {currentTargetFields.map((f) => (
                         <th key={f.label} className="p-2.5">
                           {f.label}
@@ -1083,7 +1083,7 @@ export default function ExcelImportPage({
                           return (
                             <td
                               key={f.label}
-                              className="p-2.5 font-mono text-[11px] text-zinc-600 truncate max-w-[150px]"
+                              className="p-2.5 font-mono text-xs text-zinc-600 truncate max-w-[150px]"
                             >
                               {cellVal === undefined ? '–' : String(cellVal)}
                             </td>
@@ -1098,7 +1098,7 @@ export default function ExcelImportPage({
               <div className="flex justify-between items-center pt-4 border-t border-zinc-100">
                 <button
                   onClick={() => setStage(2)}
-                  className="px-4 py-2 border border-zinc-200 text-xs font-semibold text-zinc-400 hover:bg-zinc-100 rounded-full cursor-pointer"
+                  className="px-4 py-2 border border-zinc-200 text-xs font-semibold text-zinc-500 hover:bg-zinc-100 rounded-full cursor-pointer"
                 >
                   Zurück
                 </button>
@@ -1107,7 +1107,7 @@ export default function ExcelImportPage({
                   disabled={validationErrors.length > 0}
                   className={`px-5 py-2 rounded-full font-bold text-xs transition-all cursor-pointer ${
                     validationErrors.length > 0
-                      ? 'bg-zinc-100 text-zinc-400 cursor-not-allowed border-zinc-200'
+                      ? 'bg-zinc-100 text-zinc-500 cursor-not-allowed border-zinc-200'
                       : 'bg-zs-blau-schwarz text-zs-signal-gelb hover:opacity-90'
                   }`}
                 >

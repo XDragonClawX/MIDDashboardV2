@@ -135,22 +135,22 @@ export default function LiquiditaetsPage({
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <div className="bg-white p-5 rounded-xl border border-zinc-200">
-          <div className="text-[11px] font-mono text-zinc-500 uppercase">Förderfähige Kassenabflüsse</div>
+          <div className="text-xs font-mono text-zinc-500 uppercase">Förderfähige Kassenabflüsse</div>
           <div className="text-2xl font-mono font-bold text-zs-blau-schwarz tabular-nums mt-1">
             {formatEuro(totalAbfluesse, 2)}
           </div>
-          <div className="text-xs text-zinc-400 mt-1">
+          <div className="text-xs text-zinc-500 mt-1">
             90 % Erstattungsanspruch: {formatEuro(bundAnspruch, 2)}
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-zinc-200">
-          <div className="text-[11px] font-mono text-zinc-500 uppercase">Eingegangene Bundesmittel</div>
+          <div className="text-xs font-mono text-zinc-500 uppercase">Eingegangene Bundesmittel</div>
           <div className="text-2xl font-mono font-bold text-[#58B49D] tabular-nums mt-1">
             {formatEuro(totalZufluesse, 2)}
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-zinc-200">
-          <div className="text-[11px] font-mono text-zinc-500 uppercase">Vorfinanzierungs-Delta</div>
+          <div className="text-xs font-mono text-zinc-500 uppercase">Vorfinanzierungs-Delta</div>
           <div
             className={`text-2xl font-mono font-bold tabular-nums mt-1 ${
               vorfinanzierungsDelta > 0 ? 'text-amber-700' : 'text-[#58B49D]'

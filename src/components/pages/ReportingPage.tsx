@@ -662,14 +662,14 @@ Zeitraum: Q${repQ} / ${repYear}
                 </span>
                 <h2 className="font-display font-black text-base text-slate-900">Quartalsbericht-Synthesizer</h2>
               </div>
-              <span className="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 font-mono text-[10px] text-slate-500 uppercase tracking-widest font-bold">
+              <span className="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 font-mono text-xs text-slate-500 uppercase tracking-widest font-bold">
                 BAFA-STARK
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-4 bg-slate-50 p-4 border border-slate-100 rounded-xl">
               <div className="space-y-1">
-                <label className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider block">
+                <label className="text-xs font-mono font-bold text-slate-500 uppercase tracking-wider block">
                   Abrechnungsjahr
                 </label>
                 <select
@@ -686,7 +686,7 @@ Zeitraum: Q${repQ} / ${repYear}
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider block">
+                <label className="text-xs font-mono font-bold text-slate-500 uppercase tracking-wider block">
                   Abrechnungsquartal
                 </label>
                 <select
@@ -715,7 +715,7 @@ Zeitraum: Q${repQ} / ${repYear}
                 disabled={!reportResult}
                 className={`px-4 text-xs font-bold rounded-lg border flex items-center gap-1.5 transition-all cursor-pointer font-mono ${
                   !reportResult
-                    ? 'border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed opacity-50'
+                    ? 'border-slate-200 bg-slate-50 text-slate-500 cursor-not-allowed opacity-50'
                     : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
                 }`}
               >
@@ -737,14 +737,14 @@ Zeitraum: Q${repQ} / ${repYear}
 
           <div className="bg-slate-900 rounded-2xl border border-slate-800 shadow-lg flex flex-col p-5 space-y-3">
             <div className="flex justify-between items-center bg-slate-800/40 p-2.5 rounded-lg border border-slate-800">
-              <span className="flex items-center gap-2 text-[10px] font-mono font-bold text-zs-signal-gelb tracking-wider uppercase">
+              <span className="flex items-center gap-2 text-xs font-mono font-bold text-zs-signal-gelb tracking-wider uppercase">
                 Vorschau-Terminal: Verwendungsnachweis (FKZ {PROFI_STARK_FKZ})
               </span>
 
               {reportResult && (
                 <button
                   onClick={handleCopyClipboard}
-                  className={`px-3 py-1 text-[10px] font-mono rounded h-7 transition-all flex items-center gap-1 cursor-pointer font-bold ${
+                  className={`px-3 py-1 text-xs font-mono rounded h-7 transition-all flex items-center gap-1 cursor-pointer font-bold ${
                     isCopied
                       ? 'bg-emerald-600/25 text-emerald-400 border border-emerald-500/35'
                       : 'bg-white/10 text-white hover:bg-white/20 border border-white/15'
@@ -772,10 +772,10 @@ Zeitraum: Q${repQ} / ${repYear}
                 reportResult ||
                 '=== ERP BERICHTS-SYSTEMATIK ===\n\nWählen Sie oben Förderjahr und Quartal und klicken Sie auf "Synthese berechnen".'
               }
-              className="w-full bg-transparent border-none outline-none resize-none font-mono text-[10px] text-slate-300 whitespace-pre scrollbar-thin overflow-y-auto leading-relaxed focus:ring-0"
+              className="w-full bg-transparent border-none outline-none resize-none font-mono text-xs text-slate-300 whitespace-pre scrollbar-thin overflow-y-auto leading-relaxed focus:ring-0"
             />
 
-            <div className="flex items-center gap-2 text-[9px] font-mono text-slate-400 border-t border-slate-800 pt-2">
+            <div className="flex items-center gap-2 text-xs font-mono text-slate-400 border-t border-slate-800 pt-2">
               <Info className="w-3 h-3 text-zs-signal-gelb" />
               <span>Standardkonforme Formatierung für das S-BAFA Portal.</span>
             </div>
@@ -792,7 +792,7 @@ Zeitraum: Q${repQ} / ${repYear}
                 </span>
                 <h2 className="font-display font-black text-base text-slate-900">Quartals-Forecast &amp; Budget</h2>
               </div>
-              <span className="text-xs text-slate-400 font-mono font-bold">Jahr: {repYear}</span>
+              <span className="text-xs text-slate-500 font-mono font-bold">Jahr: {repYear}</span>
             </div>
 
             <div className="space-y-4 pt-1">
@@ -813,8 +813,8 @@ Zeitraum: Q${repQ} / ${repYear}
                   >
                     <div className="flex justify-between items-center text-xs">
                       <span className="font-bold text-slate-700 font-sans text-xs">{quart.label}</span>
-                      <span className="font-mono text-[11px] font-bold text-slate-900 tabular-nums">
-                        {formatEuro(exc)} / <span className="text-slate-400 font-medium">{formatEuro(limitVal)}</span>
+                      <span className="font-mono text-xs font-bold text-slate-900 tabular-nums">
+                        {formatEuro(exc)} / <span className="text-slate-500 font-medium">{formatEuro(limitVal)}</span>
                       </span>
                     </div>
 
@@ -839,7 +839,7 @@ Zeitraum: Q${repQ} / ${repYear}
                       />
                     </div>
 
-                    <div className="flex justify-between text-[9px] text-slate-400 font-mono">
+                    <div className="flex justify-between text-xs text-slate-500 font-mono">
                       <span>
                         Auslastung: <strong>{barWidth}%</strong>
                       </span>
@@ -855,36 +855,36 @@ Zeitraum: Q${repQ} / ${repYear}
             </div>
 
             <div className="bg-slate-900 text-white rounded-xl p-4 space-y-3 font-mono text-xs">
-              <span className="text-[9px] uppercase text-zs-signal-gelb tracking-wider font-bold block border-b border-white/10 pb-1.5">
+              <span className="text-xs uppercase text-zs-signal-gelb tracking-wider font-bold block border-b border-white/10 pb-1.5">
                 Prognose Abschluss &amp; Puffer ({repYear})
               </span>
 
-              <div className="grid grid-cols-2 gap-y-2 text-[11px] tabular-nums">
-                <div className="text-white/60">Soll Jahresetat (AZA):</div>
+              <div className="grid grid-cols-2 gap-y-2 text-xs tabular-nums">
+                <div className="text-white/70">Soll Jahresetat (AZA):</div>
                 <div className="text-right text-white font-bold">{formatEuro(totalSollYear, 2)}</div>
 
-                <div className="text-white/60">Ist-Buchungen:</div>
+                <div className="text-white/70">Ist-Buchungen:</div>
                 <div className="text-right text-emerald-400 font-bold">+{formatEuro(totalIstYear, 2)}</div>
 
-                <div className="text-white/60">Offene Entwürfe:</div>
+                <div className="text-white/70">Offene Entwürfe:</div>
                 <div className="text-right text-slate-300">+{formatEuro(totalDraftYear, 2)}</div>
 
-                <div className="text-white/60">Simulationen:</div>
+                <div className="text-white/70">Simulationen:</div>
                 <div className="text-right text-blue-300">+{formatEuro(totalSimYear, 2)}</div>
 
                 <div className="col-span-2 border-t border-white/15 my-1" />
 
-                <div className="text-zs-signal-gelb font-bold uppercase text-[10px]">Forecaster-Summe:</div>
+                <div className="text-zs-signal-gelb font-bold uppercase text-xs">Forecaster-Summe:</div>
                 <div className="text-right text-white font-bold">{formatEuro(grandExpectedYear, 2)}</div>
 
-                <div className="font-bold text-[10px] uppercase">Restbudget / Puffer:</div>
+                <div className="font-bold text-xs uppercase">Restbudget / Puffer:</div>
                 <div className={`text-right font-bold ${yearPuffer < 0 ? 'text-red-400' : 'text-emerald-400'}`}>
                   {formatEuro(yearPuffer, 2)}
                 </div>
               </div>
 
               {yearPuffer < 0 && (
-                <div className="p-2 border border-red-500/30 bg-red-950/40 rounded text-[10px] text-red-300 flex items-start gap-1 font-sans">
+                <div className="p-2 border border-red-500/30 bg-red-950/40 rounded text-xs text-red-300 flex items-start gap-1 font-sans">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0 text-red-400 mt-0.5" />
                   <span>Kostenlimit überschritten! Prognose übersteigt den jährlichen AZA-Ansatz.</span>
                 </div>
@@ -903,7 +903,7 @@ Zeitraum: Q${repQ} / ${repYear}
             <form onSubmit={handleAddSimulated} className="space-y-2.5">
               <div className="grid grid-cols-2 gap-2">
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-[9px] font-mono text-slate-400 font-bold uppercase">Bezeichnung</span>
+                  <span className="text-xs font-mono text-slate-500 font-bold uppercase">Bezeichnung</span>
                   <input
                     type="text"
                     required
@@ -914,7 +914,7 @@ Zeitraum: Q${repQ} / ${repYear}
                   />
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-[9px] font-mono text-slate-400 font-bold uppercase">Betrag (€)</span>
+                  <span className="text-xs font-mono text-slate-500 font-bold uppercase">Betrag (€)</span>
                   <input
                     type="number"
                     required
@@ -928,7 +928,7 @@ Zeitraum: Q${repQ} / ${repYear}
 
               <div className="grid grid-cols-2 gap-2">
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-[9px] font-mono text-slate-400 font-bold uppercase">Ziel-Quartal</span>
+                  <span className="text-xs font-mono text-slate-500 font-bold uppercase">Ziel-Quartal</span>
                   <select
                     value={newSimQ}
                     onChange={(e) => setNewSimQ(Number(e.target.value) as any)}
@@ -941,7 +941,7 @@ Zeitraum: Q${repQ} / ${repYear}
                   </select>
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-[9px] font-mono text-slate-400 font-bold uppercase">ERP-Kategorie</span>
+                  <span className="text-xs font-mono text-slate-500 font-bold uppercase">ERP-Kategorie</span>
                   <select
                     value={newSimKat}
                     onChange={(e) => setNewSimKat(e.target.value as any)}
@@ -967,11 +967,11 @@ Zeitraum: Q${repQ} / ${repYear}
                 {simulatedItems.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between p-2 rounded bg-slate-50 border border-slate-200 text-[11px] font-mono"
+                    className="flex items-center justify-between p-2 rounded bg-slate-50 border border-slate-200 text-xs font-mono"
                   >
                     <div className="flex-1 min-w-0 pr-2">
                       <div className="truncate font-bold text-slate-700">{item.titel}</div>
-                      <div className="text-[9px] text-slate-400">
+                      <div className="text-xs text-slate-500">
                         Q{item.quartal} &bull; {item.kategorie}
                       </div>
                     </div>
@@ -982,7 +982,7 @@ Zeitraum: Q${repQ} / ${repYear}
                       </span>
                       <button
                         onClick={() => setSimulatedItems((prev) => prev.filter((x) => x.id !== item.id))}
-                        className="p-1 hover:bg-slate-200 text-slate-400 hover:text-red-600 rounded cursor-pointer transition-colors"
+                        className="p-1 hover:bg-slate-200 text-slate-500 hover:text-red-600 rounded cursor-pointer transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

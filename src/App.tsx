@@ -1843,7 +1843,7 @@ export default function App() {
             {/* Logo and branding */}
             <div className="p-6">
               <div className="text-zs-signal-gelb font-bold text-xl tracking-tighter">ZUKUNFTSSTOFF</div>
-              <div className="text-[10px] uppercase tracking-widest text-[#58B49D] font-bold opacity-80">
+              <div className="text-xs uppercase tracking-widest text-[#58B49D] font-bold opacity-80">
                 Made in Düren • MiD-PCT
               </div>
             </div>
@@ -1854,16 +1854,16 @@ export default function App() {
                 onClick={() => setSearchOpen(true)}
                 className="w-full relative bg-white/10 hover:bg-white/15 transition-all text-left rounded border border-white/20 p-2.5 flex items-center justify-between cursor-pointer"
               >
-                <div className="text-xs text-white/50 flex items-center gap-2">
-                  <Search className="w-3.5 h-3.5 text-white/40" />
+                <div className="text-xs text-white/70 flex items-center gap-2">
+                  <Search className="w-3.5 h-3.5 text-white/70" />
                   Suche (Strg+K)
                 </div>
-                <div className="text-[10px] bg-white/20 text-white/75 px-1 rounded font-mono">⌘K</div>
+                <div className="text-xs bg-white/20 text-white/75 px-1 rounded font-mono">⌘K</div>
               </button>
             </div>
 
             <div className="py-2 px-1 flex-1">
-              <span className="px-5 py-2 block text-[10px] font-mono tracking-widest text-[#58B49D] font-bold uppercase">
+              <span className="px-5 py-2 block text-xs font-mono tracking-widest text-[#58B49D] font-bold uppercase">
                 Prozess-Module
               </span>
               <nav className="space-y-0.5">
@@ -1894,7 +1894,7 @@ export default function App() {
                 })}
               </nav>
 
-              <span className="px-5 py-2 mt-4 block text-[10px] font-mono tracking-widest text-[#BA8B68] font-bold uppercase">
+              <span className="px-5 py-2 mt-4 block text-xs font-mono tracking-widest text-[#BA8B68] font-bold uppercase">
                 Ecosystem &amp; Netzwerk
               </span>
               <nav className="space-y-0.5">
@@ -1923,7 +1923,7 @@ export default function App() {
                 })}
               </nav>
 
-              <span className="px-5 py-2 mt-4 block text-[10px] font-mono tracking-widest text-zinc-500 font-bold uppercase">
+              <span className="px-5 py-2 mt-4 block text-xs font-mono tracking-widest text-zinc-500 font-bold uppercase">
                 Werkzeuge &amp; Audit
               </span>
               <nav className="space-y-0.5">
@@ -1956,8 +1956,8 @@ export default function App() {
 
             {/* DYNAMIC FORDERJAHR BUTTON GRID */}
             <div className="p-4 border-t border-white/10 bg-[#020d18]/40">
-              <div className="text-[10px] uppercase font-bold text-white/40 mb-2 px-1 tracking-wider">Förderjahr</div>
-              <div className="grid grid-cols-3 gap-1 font-mono text-[9px]">
+              <div className="text-xs uppercase font-bold text-white/70 mb-2 px-1 tracking-wider">Förderjahr</div>
+              <div className="grid grid-cols-3 gap-1 font-mono text-xs">
                 {[
                   { val: 'gesamt25', label: '2025' },
                   { val: '2026', label: '2026' },
@@ -1986,9 +1986,9 @@ export default function App() {
           </div>
 
           {/* Sidebar Footer */}
-          <div className="p-4 border-t border-[#112435] bg-[#020d18]/45 text-[10px] font-mono text-zinc-400 leading-snug">
+          <div className="p-4 border-t border-[#112435] bg-[#020d18]/45 text-xs font-mono text-zinc-400 leading-snug">
             <div>{AZA_VERSION_META[settings.azaVersion].shortLabel}</div>
-            <div className="text-[9px] text-[#58B49D] font-bold mt-1">WIN.DN GmbH &middot; Düren</div>
+            <div className="text-xs text-[#58B49D] font-bold mt-1">WIN.DN GmbH &middot; Düren</div>
           </div>
         </aside>
       )}
@@ -2013,14 +2013,14 @@ export default function App() {
                 <span className="font-display font-extrabold text-sm text-zs-blau-schwarz tracking-tight">
                   ZUKUNFTSSTOFF
                 </span>
-                <span className="text-[10px] font-mono font-bold text-[#58B49D] hidden sm:inline">
+                <span className="text-xs font-mono font-bold text-[#58B49D] hidden sm:inline">
                   Boardroom
                 </span>
               </div>
             )}
 
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-mono text-zinc-400 font-bold uppercase hidden sm:inline">Scope:</span>
+              <span className="text-xs font-mono text-zinc-500 font-bold uppercase hidden sm:inline">Scope:</span>
               <select
                 value={activeYear || ''}
                 onChange={(e) => setActiveYear(e.target.value === '' ? null : e.target.value)}
@@ -2041,7 +2041,7 @@ export default function App() {
               onClick={() => setSearchOpen(true)}
               className="px-3 py-1.5 text-xs border border-zinc-200 rounded-lg bg-zinc-50 text-zinc-500 select-none cursor-pointer flex items-center gap-2 hover:border-zinc-300 transition-all font-mono"
             >
-              <Search className="w-3.5 h-3.5 text-zinc-400" />
+              <Search className="w-3.5 h-3.5 text-zinc-500" />
               <span className="hidden md:inline">Strg+K</span>
             </button>
 
@@ -2053,13 +2053,14 @@ export default function App() {
                   : 'bg-zinc-100 text-zinc-700 border-zinc-300 hover:bg-zinc-200'
               }`}
               title="Umschalten zwischen Projekt-Steuerung (mit Karte & Trophäen) und neutraler Prüfungs- & Gremien-Ansicht"
+              aria-label={gamificationEnabled ? 'Projekt-Steuerung aktiv, zur Prüfungs-Ansicht wechseln' : 'Prüfungs-Ansicht aktiv, zur Projekt-Steuerung wechseln'}
             >
               {gamificationEnabled ? (
                 <Gamepad2 className="w-3.5 h-3.5 text-[#58B49D]" />
               ) : (
                 <ShieldCheck className="w-3.5 h-3.5 text-zinc-600" />
               )}
-              <span className="hidden lg:inline">
+              <span className="hidden 2xl:inline">
                 {gamificationEnabled ? 'Projekt-Steuerung' : 'Prüfungs-Ansicht'}
               </span>
             </button>
@@ -2072,9 +2073,11 @@ export default function App() {
                   : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'
               }`}
               title="Individualgehälter und Personennamen im Cockpit & Reporting ausblenden"
+              aria-label={settings.privacyMode ? 'Gehälter maskiert, wieder einblenden' : 'Gehälter ausblenden'}
+              aria-pressed={settings.privacyMode}
             >
               {settings.privacyMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-              <span className="hidden lg:inline">{settings.privacyMode ? 'Gehälter maskiert' : 'Gehälter ausblenden'}</span>
+              <span className="hidden 2xl:inline">{settings.privacyMode ? 'Gehälter maskiert' : 'Gehälter ausblenden'}</span>
             </button>
 
             <button
@@ -2085,16 +2088,18 @@ export default function App() {
                   : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'
               }`}
               title="Seitenleiste für Aufsichtsrats- oder BAFA-Präsentationen ausblenden"
+              aria-label={settings.boardroomMode ? 'Präsentation beenden' : 'Präsentationsmodus starten'}
+              aria-pressed={settings.boardroomMode}
             >
               <Presentation className="w-3.5 h-3.5" />
-              <span className="hidden lg:inline">{settings.boardroomMode ? 'Präsentation beenden' : 'Präsentationsmodus'}</span>
+              <span className="hidden 2xl:inline">{settings.boardroomMode ? 'Präsentation beenden' : 'Präsentationsmodus'}</span>
             </button>
 
             {/* Compliance-Shield + 1-Click-Quests */}
             <div className="relative">
               <button
                 onClick={() => setComplianceOpen((v) => !v)}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-mono font-bold cursor-pointer tabular-nums transition-colors ${
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-mono font-bold cursor-pointer tabular-nums transition-colors ${
                   complianceShield.status === 'optimal'
                     ? 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100'
                     : complianceShield.status === 'warning'
@@ -2126,14 +2131,14 @@ export default function App() {
                             ? `BAFA Compliance-Schutzschild (${complianceShield.score} %)`
                             : `Prüfstatus ANBest-P: ${complianceShield.score} % konform`}
                         </div>
-                        <div className="text-[11px] text-zinc-500">
+                        <div className="text-xs text-zinc-500">
                           {complianceShield.quests.length === 0
                             ? 'Keine offenen Förderrechts- oder Beleglücken.'
                             : `${complianceShield.quests.length} offene Maßnahme(n) zur 100-%-Konformität`}
                         </div>
                       </div>
                       <span
-                        className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+                        className={`px-2 py-0.5 rounded font-mono text-xs font-bold ${
                           complianceShield.status === 'optimal'
                             ? 'bg-emerald-100 text-emerald-800'
                             : complianceShield.status === 'warning'
@@ -2169,12 +2174,12 @@ export default function App() {
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="font-bold text-zs-blau-schwarz">{q.title}</span>
-                              <span className="font-mono text-[10px] font-bold text-emerald-700 shrink-0">
+                              <span className="font-mono text-xs font-bold text-emerald-700 shrink-0">
                                 +{q.impactPct} %
                               </span>
                             </div>
-                            <p className="text-[11px] text-zinc-500 leading-snug">{q.detail}</p>
-                            <div className="text-[10px] font-mono font-bold text-[#041422] flex items-center gap-1 pt-0.5">
+                            <p className="text-xs text-zinc-500 leading-snug">{q.detail}</p>
+                            <div className="text-xs font-mono font-bold text-[#041422] flex items-center gap-1 pt-0.5">
                               <span>{q.actionLabel}</span>
                               <ArrowUpRight className="w-3 h-3" />
                             </div>
@@ -2189,7 +2194,7 @@ export default function App() {
 
             <button
               onClick={() => navigateDirectFromMenu('audit')}
-              className={`hidden md:flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[11px] font-mono font-semibold cursor-pointer ${
+              className={`hidden md:flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-mono font-semibold cursor-pointer ${
                 auditVerify.valid
                   ? 'bg-emerald-50/70 border-emerald-200 text-emerald-800'
                   : 'bg-red-50 border-red-200 text-red-700'
@@ -2213,7 +2218,7 @@ export default function App() {
               <span>Neue ZA</span>
             </button>
 
-            <div className="hidden xl:flex items-center gap-1.5 text-[11px] font-mono text-zinc-600 pl-2 border-l border-zinc-200">
+            <div className="hidden xl:flex items-center gap-1.5 text-xs font-mono text-zinc-600 pl-2 border-l border-zinc-200">
               <span className="font-bold text-zs-blau-schwarz">FKZ {PROFI_STARK_FKZ}</span>
               <span className="text-zinc-300">&middot;</span>
               <span>90/10</span>
@@ -2229,11 +2234,11 @@ export default function App() {
               <div className="text-lg font-extrabold tracking-tight text-[#041422]">
                 ZUKUNFTSSTOFF – Made in Düren (MiD-PTC)
               </div>
-              <div className="text-[11px] font-mono text-zinc-600">
+              <div className="text-xs font-mono text-zinc-600">
                 WIN.DN Wirtschaftsförderung Düren GmbH &middot; STARK-Förderkennzeichen {PROFI_STARK_FKZ}
               </div>
             </div>
-            <div className="text-right text-[10px] font-mono text-zinc-600">
+            <div className="text-right text-xs font-mono text-zinc-600">
               <div>Scope: {activeYearLabel} &middot; 90 % Bund / 10 % Eigenanteil</div>
               <div>
                 Planstand: {AZA_VERSION_META[settings.azaVersion].shortLabel} &middot; Druckdatum:{' '}
@@ -2492,7 +2497,7 @@ export default function App() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-4 border-b border-zinc-200 flex items-center gap-3">
-              <Search className="w-5 h-5 text-zinc-400" />
+              <Search className="w-5 h-5 text-zinc-500" />
               <input
                 type="text"
                 autoFocus
@@ -2501,18 +2506,18 @@ export default function App() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full text-xs font-sans outline-none text-zinc-800"
               />
-              <kbd className="px-2 py-0.5 rounded border border-zinc-200 bg-zinc-50 font-mono text-[9px] text-[#041422] font-semibold">
+              <kbd className="px-2 py-0.5 rounded border border-zinc-200 bg-zinc-50 font-mono text-xs text-[#041422] font-semibold">
                 ESC
               </kbd>
             </div>
 
             <div className="p-2 max-h-72 overflow-y-auto pr-1">
               {searchQuery.trim() === '' ? (
-                <div className="py-8 text-center text-xs text-zinc-400 font-mono">
+                <div className="py-8 text-center text-xs text-zinc-500 font-mono">
                   Geben Sie ein Suchwort ein, um ERP-Sammlungen nachzuschlagen.
                 </div>
               ) : results.length === 0 ? (
-                <div className="py-8 text-center text-xs text-zinc-400 font-mono">
+                <div className="py-8 text-center text-xs text-zinc-500 font-mono">
                   Keine Übereinstimmungen gefunden.
                 </div>
               ) : (
@@ -2528,19 +2533,19 @@ export default function App() {
                       className="flex justify-between items-center p-2.5 rounded-lg hover:bg-zs-signal-gelb/25 cursor-pointer text-xs transition-all border border-transparent hover:border-zinc-200"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="text-[10px] font-mono font-bold bg-[#041422]/10 px-2 py-0.5 rounded text-zs-blau-schwarz text-left">
+                        <span className="text-xs font-mono font-bold bg-[#041422]/10 px-2 py-0.5 rounded text-zs-blau-schwarz text-left">
                           {res.category}
                         </span>
                         <span className="text-zinc-700 font-medium truncate max-w-[280px]">{res.text}</span>
                       </div>
-                      <ChevronRight className="w-4 h-4 text-zinc-400" />
+                      <ChevronRight className="w-4 h-4 text-zinc-500" />
                     </div>
                   ))}
                 </div>
               )}
             </div>
 
-            <div className="p-3 border-t border-zinc-200 bg-zinc-50/50 flex justify-between text-[9px] font-mono text-zinc-400">
+            <div className="p-3 border-t border-zinc-200 bg-zinc-50/50 flex justify-between text-xs font-mono text-zinc-500">
               <span>Navigieren Sie per Mausklick</span>
               <span>Made in Düren &bull; WIN.DN</span>
             </div>

@@ -126,12 +126,12 @@ export default function PartnerFogOfWar({
           <h2 className="font-display font-bold text-base text-zs-deep-teal">
             Nebel des Wissens (3-Stufen-Ökosystem-Aufklärung)
           </h2>
-          <p className="text-[11px] text-zinc-500 mt-0.5">
+          <p className="text-xs text-zinc-500 mt-0.5">
             Fortschreitende Erkundung regionaler Industrieunternehmen &amp; Startups über Erstgespräche und Ökoprofit-Termine 1–3
           </p>
         </div>
 
-        <div className="inline-flex flex-wrap items-center gap-1 bg-zinc-100 p-1 rounded-lg text-[11px] font-mono">
+        <div className="inline-flex flex-wrap items-center gap-1 bg-zinc-100 p-1 rounded-lg text-xs font-mono">
           <button
             type="button"
             onClick={() => setStageFilter('all')}
@@ -189,7 +189,7 @@ export default function PartnerFogOfWar({
               }`}
             >
               <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2 text-[10px] font-mono">
+                <div className="flex items-center justify-between gap-2 text-xs font-mono">
                   <span
                     className={`font-bold uppercase inline-flex items-center gap-1 ${
                       isMapped
@@ -212,21 +212,21 @@ export default function PartnerFogOfWar({
                       ? 'Gescoutet · Terrain sichtbar'
                       : 'Unaufgedeckt · Nebel'}
                   </span>
-                  <span className="text-zinc-400 truncate">{p.ort || 'Kreis Düren'}</span>
+                  <span className="text-zinc-500 truncate">{p.ort || 'Kreis Düren'}</span>
                 </div>
 
                 <div>
                   <h3 className={`font-display font-bold text-sm ${isFog ? 'text-slate-600' : 'text-zs-blau-schwarz'}`}>
                     {p.name}
                   </h3>
-                  <div className="text-[11px] text-zinc-500 mt-0.5">
+                  <div className="text-xs text-zinc-500 mt-0.5">
                     {p.typ} &middot; {reason}
                   </div>
                 </div>
 
-                <div className="text-[10px] font-mono text-zinc-600">
+                <div className="text-xs font-mono text-zinc-600">
                   {isFog ? (
-                    <span className="italic text-slate-400">
+                    <span className="italic text-slate-500">
                       Bedarfs-Tags noch im Nebel (Erstgespräch / Ökoprofit Termin 1 ausstehend)
                     </span>
                   ) : (
@@ -236,13 +236,13 @@ export default function PartnerFogOfWar({
               </div>
 
               <div className="pt-2 border-t border-zinc-200/70 flex items-center justify-between gap-2">
-                <span className="text-[10px] font-mono text-zinc-400 inline-flex items-center gap-1">
+                <span className="text-xs font-mono text-zinc-500 inline-flex items-center gap-1">
                   <Layers className="w-3 h-3" /> {p.status}
                 </span>
                 <button
                   type="button"
                   onClick={() => handleAdvanceRecon(p, stage)}
-                  className="px-2.5 py-1 rounded bg-[#0A2B32] text-white text-[10px] font-bold hover:bg-[#041422] transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                  className="px-2.5 py-1 rounded bg-[#0A2B32] text-white text-xs font-bold hover:bg-[#041422] transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                 >
                   <span>
                     {isFog
