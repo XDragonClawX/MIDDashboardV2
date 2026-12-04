@@ -46,7 +46,7 @@ export default function ChronikScrubber({ frames }: ChronikScrubberProps) {
     <section className="bg-[#0A2B32] text-white rounded-xl cardstock-teal overflow-hidden border border-[#124550]">
       <div className="px-5 py-4 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="font-display font-bold text-base text-white">
+          <h2 className="font-display font-semibold text-base text-white">
             Jahres-Chronik &amp; 48-Monate-Replay (04/2025 – 03/2029)
           </h2>
           <p className="text-xs text-zinc-300 mt-0.5">
@@ -104,7 +104,7 @@ export default function ChronikScrubber({ frames }: ChronikScrubberProps) {
             aria-label="48-Monate Zeitstrahl-Scrubber"
             className="w-full accent-[#00B4D8] cursor-pointer"
           />
-          <div className="flex justify-between text-xs font-mono text-zinc-400">
+          <div className="flex justify-between text-xs text-zinc-400 tabular-nums">
             <span>04/2025 · Kickoff</span>
             <span>2026 · Pilotjahr</span>
             <span>2027 · Batch 2</span>
@@ -116,7 +116,7 @@ export default function ChronikScrubber({ frames }: ChronikScrubberProps) {
         {/* KPI Snapshot for selected month */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
           <div className="rounded-lg bg-white/5 border border-white/10 p-3">
-            <div className="text-xs font-mono text-zinc-400 uppercase">AZA-Plan kumuliert</div>
+            <div className="text-xs text-zinc-400">AZA-Plan kumuliert</div>
             <div className="font-mono text-base font-bold text-white tabular-nums mt-0.5">
               {formatEuro(current.cumPlan, 0)}
             </div>
@@ -126,7 +126,7 @@ export default function ChronikScrubber({ frames }: ChronikScrubberProps) {
           </div>
 
           <div className="rounded-lg bg-white/5 border border-white/10 p-3">
-            <div className="text-xs font-mono text-zinc-400 uppercase">Ist-Transformation</div>
+            <div className="text-xs text-zinc-400">Ist-Transformation</div>
             <div className="font-mono text-base font-bold text-[#10B981] tabular-nums mt-0.5">
               {formatEuro(current.cumIst, 0)}
             </div>
@@ -134,15 +134,15 @@ export default function ChronikScrubber({ frames }: ChronikScrubberProps) {
           </div>
 
           <div className="rounded-lg bg-white/5 border border-white/10 p-3">
-            <div className="text-xs font-mono text-zinc-400 uppercase">Aktive Pilot-Knoten</div>
-            <div className="font-mono text-base font-bold text-[#00B4D8] tabular-nums mt-0.5">
+            <div className="text-xs text-zinc-400">Aktive Pilot-Knoten</div>
+            <div className="text-base font-bold text-[#00B4D8] tabular-nums mt-0.5">
               {current.activePilots} aktiv &middot; {current.pipelinePilots} Pipeline
             </div>
             <div className="text-xs text-zinc-400 mt-0.5">Dürener Industrie-Netzwerk</div>
           </div>
 
           <div className="rounded-lg bg-white/5 border border-white/10 p-3">
-            <div className="text-xs font-mono text-zinc-400 uppercase">Transformations-Booster</div>
+            <div className="text-xs text-zinc-400">Transformations-Booster</div>
             <div className="font-mono text-base font-bold text-zs-signal-gelb tabular-nums mt-0.5">
               {current.boostersReleased} / 12
             </div>
@@ -152,11 +152,11 @@ export default function ChronikScrubber({ frames }: ChronikScrubberProps) {
 
         {/* Regional Milestone Events unlocked up to cursor */}
         <div className="rounded-lg bg-[#041422]/70 border border-white/10 p-3.5">
-          <div className="text-xs font-mono uppercase font-bold text-zinc-400 mb-2">
+          <div className="text-xs font-medium text-zinc-400 mb-2">
             Meilensteine &amp; Gremien-Ereignisse bis {current.label} ({unlockedEvents.length})
           </div>
           {unlockedEvents.length === 0 ? (
-            <p className="text-xs text-zinc-400 font-mono">
+            <p className="text-xs text-zinc-400">
               Projektvorbereitung &amp; Bescheid-Aktivierung (04/2025). Bewegen Sie den Regler weiter nach rechts.
             </p>
           ) : (

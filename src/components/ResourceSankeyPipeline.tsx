@@ -140,8 +140,8 @@ export default function ResourceSankeyPipeline({
       {/* Header */}
       <div className="px-5 py-4 border-b border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h2 className="font-display font-bold text-base text-zs-deep-teal flex items-center gap-2">
-            <Layers className="w-4 h-4 text-[#00B4D8]" />
+          <h2 className="font-display font-semibold text-base text-zs-deep-teal flex items-center gap-2">
+            <Layers className="w-4 h-4 text-cyan-700" />
             <span>4-Stufen Fördermittel-Fluss &amp; Sankey-Pipeline</span>
           </h2>
           <p className="text-xs text-zinc-500 mt-0.5">
@@ -149,11 +149,11 @@ export default function ResourceSankeyPipeline({
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-1.5 text-xs font-mono text-zinc-600 tabular-nums">
-          <FlaskConical className="w-3.5 h-3.5 text-[#BA8B68]" />
+        <div className="inline-flex items-center gap-1.5 text-xs text-zinc-600 tabular-nums">
+          <FlaskConical className="w-3.5 h-3.5 text-zs-papier-braun-text" />
           <span>
             Katalysator: <strong className="text-zs-blau-schwarz">90 € Bund</strong> +{' '}
-            <strong className="text-[#BA8B68]">10 € Eigenanteil</strong>
+            <strong className="text-zs-papier-braun-text">10 € Eigenanteil</strong>
           </span>
         </div>
       </div>
@@ -178,7 +178,7 @@ export default function ResourceSankeyPipeline({
                     </div>
                   </div>
                 </div>
-                <span className="text-xs font-mono font-bold text-amber-900 inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                <span className="text-xs font-semibold text-amber-900 inline-flex items-center gap-1 whitespace-nowrap shrink-0">
                   <span>Rückstau auflösen</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </span>
@@ -187,7 +187,7 @@ export default function ResourceSankeyPipeline({
           </div>
         ) : (
           <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 flex items-center gap-2.5 text-xs text-emerald-900">
-            <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
             <span>
               <strong>Pipeline im Gleichgewicht:</strong> Keine offenen Rückstaus zwischen gebundenem Obligo (0835) und erfassten Sachbelegen.
             </span>
@@ -470,7 +470,7 @@ export default function ResourceSankeyPipeline({
           {/* Interactive Stage Inspector Strip inside dark Sankey frame */}
           <div className="mt-3 pt-3 border-t border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
             <div className="space-y-0.5">
-              <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#00B4D8] uppercase font-bold">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#00B4D8] font-medium">
                 <span>{activeMeta.step}</span>
                 <span aria-hidden="true">&middot;</span>
                 <span className="text-zinc-300 tabular-nums">
@@ -517,10 +517,10 @@ export default function ResourceSankeyPipeline({
                 }`}
               >
                 <div>
-                  <div className="text-xs font-mono font-bold uppercase text-zinc-500">
+                  <div className="text-xs font-medium text-zinc-500">
                     {meta.step}
                   </div>
-                  <div className="font-display font-bold text-sm text-zs-blau-schwarz mt-0.5">
+                  <div className="font-bold text-sm text-zs-blau-schwarz mt-0.5">
                     {meta.title}
                   </div>
                   <div className="font-mono text-lg font-bold text-zs-blau-schwarz tabular-nums mt-1.5">
@@ -538,7 +538,7 @@ export default function ResourceSankeyPipeline({
 
         {/* profi-online Silos Breakdown (0812–0843) */}
         <div className="rounded-xl border border-zinc-200 bg-zinc-50/60 p-3.5">
-          <div className="flex items-center justify-between text-xs font-mono text-zinc-500 mb-2.5">
+          <div className="flex items-center justify-between text-xs text-zinc-500 mb-2.5 tabular-nums">
             <span className="font-bold uppercase text-zs-deep-teal">
               Silo-Durchfluss je profi-online Position (0812–0843)
             </span>
@@ -573,7 +573,7 @@ export default function ResourceSankeyPipeline({
                 >
                   <div className="flex items-center justify-between text-xs font-mono">
                     <strong className="text-zs-blau-schwarz">{pos.displayCode}</strong>
-                    <span className={hasStau ? 'text-amber-700 font-bold' : 'text-[#10B981] font-bold'}>
+                    <span className={hasStau ? 'text-amber-700 font-bold' : 'text-emerald-700 font-bold'}>
                       {pct.toFixed(0)} %
                     </span>
                   </div>
@@ -586,7 +586,7 @@ export default function ResourceSankeyPipeline({
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                  <div className="text-xs font-mono text-zinc-500 mt-1 tabular-nums">
+                  <div className="text-xs text-zinc-500 mt-1 tabular-nums">
                     {hasStau ? `Stau: ${formatEuro(pos.stau, 0)}` : `Ist: ${formatEuro(pos.ist, 0)}`}
                   </div>
                 </button>

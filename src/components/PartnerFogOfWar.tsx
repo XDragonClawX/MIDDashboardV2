@@ -123,7 +123,7 @@ export default function PartnerFogOfWar({
     <section className="bg-white rounded-xl border border-zinc-200 cardstock overflow-hidden">
       <div className="px-5 py-4 border-b border-zinc-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
-          <h2 className="font-display font-bold text-base text-zs-deep-teal">
+          <h2 className="font-display font-semibold text-base text-zs-deep-teal">
             Nebel des Wissens (3-Stufen-Ökosystem-Aufklärung)
           </h2>
           <p className="text-xs text-zinc-500 mt-0.5">
@@ -131,11 +131,11 @@ export default function PartnerFogOfWar({
           </p>
         </div>
 
-        <div className="inline-flex flex-wrap items-center gap-1 bg-zinc-100 p-1 rounded-lg text-xs font-mono">
+        <div className="inline-flex flex-wrap items-center gap-1 bg-zinc-100 p-1 rounded-lg text-xs tabular-nums">
           <button
             type="button"
             onClick={() => setStageFilter('all')}
-            className={`px-2.5 py-1 rounded font-bold cursor-pointer transition-colors ${
+            className={`px-2.5 py-1 rounded-md font-bold cursor-pointer transition-colors ${
               stageFilter === 'all' ? 'bg-[#0A2B32] text-white' : 'text-zinc-600 hover:text-zs-blau-schwarz'
             }`}
           >
@@ -144,7 +144,7 @@ export default function PartnerFogOfWar({
           <button
             type="button"
             onClick={() => setStageFilter('unaufgedeckt')}
-            className={`px-2.5 py-1 rounded font-bold cursor-pointer transition-colors ${
+            className={`px-2.5 py-1 rounded-md font-bold cursor-pointer transition-colors ${
               stageFilter === 'unaufgedeckt' ? 'bg-slate-600 text-white' : 'text-zinc-600 hover:text-zs-blau-schwarz'
             }`}
           >
@@ -153,7 +153,7 @@ export default function PartnerFogOfWar({
           <button
             type="button"
             onClick={() => setStageFilter('gescoutet')}
-            className={`px-2.5 py-1 rounded font-bold cursor-pointer transition-colors ${
+            className={`px-2.5 py-1 rounded-md font-bold cursor-pointer transition-colors ${
               stageFilter === 'gescoutet' ? 'bg-[#00B4D8] text-[#041422]' : 'text-zinc-600 hover:text-zs-blau-schwarz'
             }`}
           >
@@ -162,7 +162,7 @@ export default function PartnerFogOfWar({
           <button
             type="button"
             onClick={() => setStageFilter('voll_kartiert')}
-            className={`px-2.5 py-1 rounded font-bold cursor-pointer transition-colors ${
+            className={`px-2.5 py-1 rounded-md font-bold cursor-pointer transition-colors ${
               stageFilter === 'voll_kartiert' ? 'bg-[#10B981] text-[#041422]' : 'text-zinc-600 hover:text-zs-blau-schwarz'
             }`}
           >
@@ -195,8 +195,8 @@ export default function PartnerFogOfWar({
                       isMapped
                         ? 'text-[#047857]'
                         : isScouted
-                        ? 'text-[#0284c7]'
-                        : 'text-slate-500'
+                        ? 'text-sky-700'
+                        : 'text-slate-600'
                     }`}
                   >
                     {isMapped ? (
@@ -216,7 +216,7 @@ export default function PartnerFogOfWar({
                 </div>
 
                 <div>
-                  <h3 className={`font-display font-bold text-sm ${isFog ? 'text-slate-600' : 'text-zs-blau-schwarz'}`}>
+                  <h3 className={`font-bold text-sm ${isFog ? 'text-slate-600' : 'text-zs-blau-schwarz'}`}>
                     {p.name}
                   </h3>
                   <div className="text-xs text-zinc-500 mt-0.5">
@@ -224,9 +224,9 @@ export default function PartnerFogOfWar({
                   </div>
                 </div>
 
-                <div className="text-xs font-mono text-zinc-600">
+                <div className="text-xs text-zinc-600">
                   {isFog ? (
-                    <span className="italic text-slate-500">
+                    <span className="italic text-slate-600">
                       Bedarfs-Tags noch im Nebel (Erstgespräch / Ökoprofit Termin 1 ausstehend)
                     </span>
                   ) : (
@@ -242,7 +242,7 @@ export default function PartnerFogOfWar({
                 <button
                   type="button"
                   onClick={() => handleAdvanceRecon(p, stage)}
-                  className="px-2.5 py-1 rounded bg-[#0A2B32] text-white text-xs font-bold hover:bg-[#041422] transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                  className="px-2.5 py-1 rounded-md bg-[#0A2B32] text-white text-xs font-bold hover:bg-[#041422] transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                 >
                   <span>
                     {isFog

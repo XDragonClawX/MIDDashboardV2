@@ -196,7 +196,7 @@ export default function AufgabenPage({
       niedrig: 'bg-slate-50 text-slate-600 border-slate-200'
     };
     return (
-      <span className={`px-2 py-0.5 rounded text-xs font-mono border font-semibold uppercase ${styles[p]}`}>
+      <span className={`px-2 py-0.5 rounded-md text-xs border font-semibold ${styles[p]}`}>
         {p}
       </span>
     );
@@ -207,7 +207,7 @@ export default function AufgabenPage({
       case 'erledigt':
         return <CheckCircle2 className="w-5 h-5 text-emerald-500 cursor-pointer transition" />;
       case 'in_bearbeitung':
-        return <Clock className="w-5 h-5 text-amber-500 cursor-pointer transition" />;
+        return <Clock className="w-5 h-5 text-amber-700 cursor-pointer transition" />;
       default:
         return <Circle className="w-5 h-5 text-zinc-400 cursor-pointer transition" />;
     }
@@ -218,10 +218,10 @@ export default function AufgabenPage({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-extrabold text-zs-blau-schwarz tracking-tight">
-            Aufgaben<span className="bg-zs-signal-gelb px-1 py-0.5 rounded">verwaltung &amp; To-Dos</span>
+          <h1 className="font-display text-3xl font-semibold text-zs-blau-schwarz tracking-tight">
+            Aufgaben<span className="bg-zs-signal-gelb px-1 py-0.5 rounded-md">verwaltung &amp; To-Dos</span>
           </h1>
-          <p className="text-xs font-mono text-zinc-500 mt-1">
+          <p className="text-xs text-zinc-500 mt-1">
             Modulübergreifende To-Dos &middot; Verlinkt mit Use-Cases, Vergaben und Sachmittelbelegen
           </p>
         </div>
@@ -234,12 +234,12 @@ export default function AufgabenPage({
       </div>
 
       {/* Methodological Explanation Banner (Research input based on prompt) */}
-      <div className="bg-[#58B49D]/5 border border-[#58B49D]/20 rounded-2xl p-4 text-xs text-zinc-700 space-y-2">
-        <div className="flex items-center gap-2 font-bold text-zs-textil-gruen">
+      <div className="bg-[#58B49D]/5 border border-[#58B49D]/20 rounded-xl p-4 text-xs text-zinc-700 space-y-2">
+        <div className="flex items-center gap-2 font-bold text-zs-textil-gruen-text">
           <span>🧠 Systematik der Verknüpfung: Relationaler Poly-Assoziations-Ansatz</span>
         </div>
         <p className="leading-relaxed">
-          Für dieses IT-Projektsteuerungssystem wurde ein <strong>zentralisiertes relationales Modell</strong> als die am besten geeignete Methode ermittelt. Die Verknüpfung erfolgt über optionale, indexierte Fremdschlüssel (<code className="font-mono text-zs-textil-gruen bg-[#58B49D]/15 px-1 rounded">useCaseId</code>, <code className="font-mono text-zs-textil-gruen bg-[#58B49D]/15 px-1 rounded">vergabeId</code>, <code className="font-mono text-zs-textil-gruen bg-[#58B49D]/15 px-1 rounded">rechnungId</code>).
+          Für dieses IT-Projektsteuerungssystem wurde ein <strong>zentralisiertes relationales Modell</strong> als die am besten geeignete Methode ermittelt. Die Verknüpfung erfolgt über optionale, indexierte Fremdschlüssel (<code className="font-mono text-emerald-800 bg-[#58B49D]/15 px-1 rounded-md">useCaseId</code>, <code className="font-mono text-emerald-800 bg-[#58B49D]/15 px-1 rounded-md">vergabeId</code>, <code className="font-mono text-emerald-800 bg-[#58B49D]/15 px-1 rounded-md">rechnungId</code>).
         </p>
         <ul className="list-disc leading-relaxed list-inside pl-1 space-y-1 text-zinc-600">
           <li><strong>Zentrale Aufgabensteuerung (Single Source of Truth)</strong>: Verhindert Daten-Silos. Alle To-Dos werden in einer Datenbank gepflegt und sind instantan global auswertbar (KPIs).</li>
@@ -251,20 +251,20 @@ export default function AufgabenPage({
       {/* KPI Counters */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
-          <div className="text-xs font-mono text-zinc-500">AUFGABEN GESAMT</div>
+          <div className="text-xs text-zinc-500">AUFGABEN GESAMT</div>
           <div className="text-2xl font-mono font-bold text-zs-blau-schwarz mt-1">{totalCount}</div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
-          <div className="text-xs font-mono text-zinc-500 font-semibold text-zinc-500">OFFEN</div>
+          <div className="text-xs text-zinc-500 font-semibold text-zinc-500">OFFEN</div>
           <div className="text-2xl font-mono font-bold text-zinc-600 mt-1">{openCount}</div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
-          <div className="text-xs font-mono text-zinc-500 font-semibold text-amber-500">IN BEARBEITUNG</div>
-          <div className="text-2xl font-mono font-bold text-amber-500 mt-1">{progCount}</div>
+          <div className="text-xs text-zinc-500 font-semibold text-amber-700">IN BEARBEITUNG</div>
+          <div className="text-2xl font-mono font-bold text-amber-700 mt-1">{progCount}</div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
-          <div className="text-xs font-mono text-zinc-500 font-semibold text-emerald-600">ERLEDIGT</div>
-          <div className="text-2xl font-mono font-bold text-emerald-600 mt-1">{doneCount}</div>
+          <div className="text-xs text-zinc-500 font-semibold text-emerald-700">ERLEDIGT</div>
+          <div className="text-2xl font-mono font-bold text-emerald-700 mt-1">{doneCount}</div>
         </div>
       </div>
 
@@ -331,7 +331,7 @@ export default function AufgabenPage({
           <div className="border border-zinc-250 p-0.5 rounded-lg flex items-center bg-zinc-50 ml-auto lg:ml-0">
             <button
               onClick={() => setViewMode('board')}
-              className={`px-3 py-1 rounded text-xs font-mono uppercase font-bold transition ${
+              className={`px-3 py-1 rounded-md text-xs  uppercase font-bold transition ${
                 viewMode === 'board' ? 'bg-zs-blau-schwarz text-white' : 'text-zinc-500 hover:text-zinc-800'
               }`}
             >
@@ -339,7 +339,7 @@ export default function AufgabenPage({
             </button>
             <button
               onClick={() => setViewMode('list')}
-              className={`px-3 py-1 rounded text-xs font-mono uppercase font-bold transition ${
+              className={`px-3 py-1 rounded-md text-xs  uppercase font-bold transition ${
                 viewMode === 'list' ? 'bg-zs-blau-schwarz text-white' : 'text-zinc-500 hover:text-zinc-800'
               }`}
             >
@@ -353,9 +353,9 @@ export default function AufgabenPage({
       {viewMode === 'board' ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* COLUMN: OFFEN */}
-          <div className="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 flex flex-col min-h-96">
+          <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-4 flex flex-col min-h-96">
             <div className="flex justify-between items-center pb-2 border-b border-zinc-200 mb-4">
-              <span className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-widest flex items-center gap-1.5">
+              <span className="text-xs font-medium text-zinc-500 flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-zinc-400"></span> Offen
               </span>
               <span className="font-mono text-xs text-zinc-500 bg-white/80 p-0.5 px-2 rounded-md border border-zinc-200 font-bold">
@@ -365,7 +365,7 @@ export default function AufgabenPage({
 
             <div className="space-y-3 overflow-y-auto max-h-[36rem] pr-1">
               {filteredTasks.filter(t => t.status === 'offen').length === 0 ? (
-                <div className="text-center py-10 font-mono text-xs text-zinc-500 italic">Keine anstehenden Aufgaben.</div>
+                <div className="text-center py-10 text-xs text-zinc-500 italic">Keine anstehenden Aufgaben.</div>
               ) : (
                 filteredTasks.filter(t => t.status === 'offen').map((t) => (
                   <TaskCard
@@ -392,19 +392,19 @@ export default function AufgabenPage({
           </div>
 
           {/* COLUMN: IN BEARBEITUNG */}
-          <div className="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 flex flex-col min-h-96">
+          <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-4 flex flex-col min-h-96">
             <div className="flex justify-between items-center pb-2 border-b border-zinc-200 mb-4">
-              <span className="text-xs font-mono font-bold text-amber-500 uppercase tracking-widest flex items-center gap-1.5">
+              <span className="text-xs font-medium text-amber-700 flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span> In Bearbeitung
               </span>
-              <span className="font-mono text-xs text-amber-600 bg-amber-50 p-0.5 px-2 rounded-md border border-amber-200 font-bold">
+              <span className="font-mono text-xs text-amber-700 bg-amber-50 p-0.5 px-2 rounded-md border border-amber-200 font-bold">
                 {filteredTasks.filter(t => t.status === 'in_bearbeitung').length}
               </span>
             </div>
 
             <div className="space-y-3 overflow-y-auto max-h-[36rem] pr-1">
               {filteredTasks.filter(t => t.status === 'in_bearbeitung').length === 0 ? (
-                <div className="text-center py-10 font-mono text-xs text-zinc-500 italic">Aktuell keine Aufgaben in Bearbeitung.</div>
+                <div className="text-center py-10 text-xs text-zinc-500 italic">Aktuell keine Aufgaben in Bearbeitung.</div>
               ) : (
                 filteredTasks.filter(t => t.status === 'in_bearbeitung').map((t) => (
                   <TaskCard
@@ -431,9 +431,9 @@ export default function AufgabenPage({
           </div>
 
           {/* COLUMN: ERLEDIGT */}
-          <div className="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 flex flex-col min-h-96">
+          <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-4 flex flex-col min-h-96">
             <div className="flex justify-between items-center pb-2 border-b border-zinc-200 mb-4">
-              <span className="text-xs font-mono font-bold text-emerald-600 uppercase tracking-widest flex items-center gap-1.5">
+              <span className="text-xs font-medium text-emerald-700 flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Erledigt
               </span>
               <span className="font-mono text-xs text-emerald-700 bg-emerald-50 p-0.5 px-2 rounded-md border border-emerald-200 font-bold">
@@ -443,7 +443,7 @@ export default function AufgabenPage({
 
             <div className="space-y-3 overflow-y-auto max-h-[36rem] pr-1">
               {filteredTasks.filter(t => t.status === 'erledigt').length === 0 ? (
-                <div className="text-center py-10 font-mono text-xs text-zinc-500 italic">Noch keine Aufgaben erledigt.</div>
+                <div className="text-center py-10 text-xs text-zinc-500 italic">Noch keine Aufgaben erledigt.</div>
               ) : (
                 filteredTasks.filter(t => t.status === 'erledigt').map((t) => (
                   <TaskCard
@@ -471,7 +471,7 @@ export default function AufgabenPage({
         </div>
       ) : (
         /* List View */
-        <div className="bg-white rounded-2xl border border-zinc-200 overflow-hidden shadow-xs">
+        <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 tracking-wider">
@@ -486,7 +486,7 @@ export default function AufgabenPage({
             <tbody>
               {filteredTasks.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="p-10 text-center text-zinc-500 font-mono italic">
+                  <td colSpan={6} className="p-10 text-center text-zinc-500 italic">
                     Keine Aufgaben passend zu den ausgewählten Filtern vorhanden.
                   </td>
                 </tr>
@@ -509,7 +509,7 @@ export default function AufgabenPage({
                       )}
                     </td>
                     <td className="p-4 font-mono">{getPriorityBadge(t.priority)}</td>
-                    <td className="p-4 font-mono text-zinc-600">
+                    <td className="p-4 text-zinc-600">
                       {t.dueDate ? (
                         <span className="flex items-center gap-1">
                           <Calendar className="w-3.5 h-3.5 text-zinc-500" />
@@ -521,7 +521,7 @@ export default function AufgabenPage({
                     </td>
                     <td className="p-4 space-y-1">
                       {t.useCaseId && (
-                        <div className="flex items-center gap-1 font-mono text-xs text-[#2a7060]/90 bg-[#58B49D]/10 p-1 px-2 rounded w-max">
+                        <div className="flex items-center gap-1 font-mono text-xs text-[#2a7060]/90 bg-[#58B49D]/10 p-1 px-2 rounded-md w-max">
                           <BookOpen className="w-3 h-3 text-[#2a7060]" />
                           <span className="truncate max-w-[150px]" title={getUcTitle(t.useCaseId)}>
                             UC: {getUcTitle(t.useCaseId)}
@@ -529,7 +529,7 @@ export default function AufgabenPage({
                         </div>
                       )}
                       {t.vergabeId && (
-                        <div className="flex items-center gap-1 font-mono text-xs text-[#8C3A23]/95 bg-orange-50 p-1 px-2 rounded w-max">
+                        <div className="flex items-center gap-1 font-mono text-xs text-[#8C3A23]/95 bg-orange-50 p-1 px-2 rounded-md w-max">
                           <Award className="w-3 h-3 text-[#8C3A23]" />
                           <span className="truncate max-w-[150px]" title={getVergabeTitle(t.vergabeId)}>
                             VG: {getVergabeTitle(t.vergabeId)}
@@ -537,7 +537,7 @@ export default function AufgabenPage({
                         </div>
                       )}
                       {t.rechnungId && (
-                        <div className="flex items-center gap-1 font-mono text-xs text-zinc-600 bg-zinc-100 p-1 px-2 rounded w-max">
+                        <div className="flex items-center gap-1 font-mono text-xs text-zinc-600 bg-zinc-100 p-1 px-2 rounded-md w-max">
                           <FileText className="w-3 h-3 text-zinc-500" />
                           <span className="truncate max-w-[150px]" title={getRechnungTitle(t.rechnungId)}>
                             BELEG: {getRechnungTitle(t.rechnungId)}
@@ -550,20 +550,20 @@ export default function AufgabenPage({
                     </td>
                     <td className="p-4 text-right">
                       {deleteConfirmId === t.id ? (
-                        <div className="inline-flex items-center gap-1.5 p-1 px-2 bg-red-50 border border-red-200 rounded text-xs font-mono">
+                        <div className="inline-flex items-center gap-1.5 p-1 px-2 bg-red-50 border border-red-200 rounded-md text-xs tabular-nums">
                           <span className="text-red-700 font-bold">Löschen?</span>
                           <button
                             onClick={() => {
                               onDeleteTask(t.id);
                               setDeleteConfirmId(null);
                             }}
-                            className="bg-red-600 hover:bg-red-700 text-white font-bold p-0.5 px-1.5 rounded transition"
+                            className="bg-red-600 hover:bg-red-700 text-white font-bold p-0.5 px-1.5 rounded-md transition"
                           >
                             Ja
                           </button>
                           <button
                             onClick={() => setDeleteConfirmId(null)}
-                            className="bg-zinc-200 hover:bg-zinc-300 text-zinc-700 font-bold p-0.5 px-1.5 rounded transition"
+                            className="bg-zinc-200 hover:bg-zinc-300 text-zinc-700 font-bold p-0.5 px-1.5 rounded-md transition"
                           >
                             Nein
                           </button>
@@ -572,14 +572,14 @@ export default function AufgabenPage({
                         <div className="inline-flex items-center gap-1">
                           <button
                             onClick={() => handleOpenEditTask(t)}
-                            className="p-1.5 border border-zinc-200 text-zinc-500 hover:text-zs-blau-schwarz hover:bg-zinc-100 rounded transition cursor-pointer"
+                            className="p-1.5 border border-zinc-200 text-zinc-500 hover:text-zs-blau-schwarz hover:bg-zinc-100 rounded-md transition cursor-pointer"
                             title="Bearbeiten"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => setDeleteConfirmId(t.id)}
-                            className="p-1.5 border border-zinc-200 text-red-500 hover:bg-red-50 rounded transition cursor-pointer"
+                            className="p-1.5 border border-zinc-200 text-red-600 hover:bg-red-50 rounded-md transition cursor-pointer"
                             title="Löschen"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -599,9 +599,9 @@ export default function AufgabenPage({
       <AnimatePresence>
       {showModal && (
         <OverlayBackdrop className="fixed inset-0 bg-[#041422]/40 z-50 flex items-center justify-center p-4 backdrop-blur-xs">
-          <ModalPanel className="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-lg mt-10 overflow-hidden flex flex-col max-h-[90vh]">
+          <ModalPanel className="bg-white rounded-xl border border-zinc-200 shadow-2xl w-full max-w-lg mt-10 overflow-hidden flex flex-col max-h-[90vh]">
             <div className="p-5 border-b border-zinc-150 flex justify-between items-center bg-zinc-50">
-              <h3 className="font-display font-black text-zs-blau-schwarz text-base">
+              <h3 className="font-display font-semibold text-zs-blau-schwarz text-base">
                 {editingId ? 'Aufgabe bearbeiten' : 'Neue Aufgabe erstellen'}
               </h3>
               <button
@@ -615,8 +615,8 @@ export default function AufgabenPage({
             <form onSubmit={handleFormSubmit} className="p-5 space-y-4 overflow-y-auto flex-1 scrollbar-thin">
               {/* Title */}
               <div className="space-y-1">
-                <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-widest">
-                  Titel der Aufgabe <span className="text-red-500">*</span>
+                <label className="text-xs font-medium text-zinc-500">
+                  Titel der Aufgabe <span className="text-red-600">*</span>
                 </label>
                 <input
                   type="text"
@@ -630,7 +630,7 @@ export default function AufgabenPage({
 
               {/* Description */}
               <div className="space-y-1">
-                <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-widest">
+                <label className="text-xs font-medium text-zinc-500">
                   Beschreibung / Details
                 </label>
                 <textarea
@@ -645,7 +645,7 @@ export default function AufgabenPage({
               <div className="grid grid-cols-2 gap-4">
                 {/* Due Date */}
                 <div className="space-y-1">
-                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-widest flex items-center gap-1">
+                  <label className="text-xs font-medium text-zinc-500 flex items-center gap-1">
                     <Calendar className="w-3 h-3 text-zinc-500" /> Fällig am
                   </label>
                   <input
@@ -658,7 +658,7 @@ export default function AufgabenPage({
 
                 {/* Priority */}
                 <div className="space-y-1">
-                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-widest">
+                  <label className="text-xs font-medium text-zinc-500">
                     Prioritätsstufe
                   </label>
                   <select
@@ -676,7 +676,7 @@ export default function AufgabenPage({
               {/* Status (Optional but good in editor) */}
               {editingId && (
                 <div className="space-y-1">
-                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-widest">
+                  <label className="text-xs font-medium text-zinc-500">
                     aktueller Bearbeitungsstand
                   </label>
                   <select
@@ -693,13 +693,13 @@ export default function AufgabenPage({
 
               {/* Associations (Cross-Ref bindings) */}
               <div className="pt-3 border-t border-zinc-150 space-y-4">
-                <span className="block text-xs font-mono font-black text-[#58B49D] uppercase tracking-wider">
+                <span className="block text-xs font-semibold text-zs-textil-gruen-text">
                   🔗 Zugeordnete Module (Wahlfreie Querverknüpfung)
                 </span>
 
                 {/* Use Case Selection */}
                 <div className="space-y-1">
-                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wide flex items-center gap-1">
+                  <label className="text-xs font-medium text-zinc-500 flex items-center gap-1">
                     <BookOpen className="w-3 h-3 text-[#2a7060]" /> Use-Case / Pilotprojekt
                   </label>
                   <select
@@ -718,8 +718,8 @@ export default function AufgabenPage({
 
                 {/* Vergabe Selection */}
                 <div className="space-y-1">
-                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wide flex items-center gap-1">
-                    <Award className="w-3 h-3 text-amber-600" /> Ausgeschriebenes Vergabeverfahren
+                  <label className="text-xs font-medium text-zinc-500 flex items-center gap-1">
+                    <Award className="w-3 h-3 text-amber-700" /> Ausgeschriebenes Vergabeverfahren
                   </label>
                   <select
                     value={taskVergabeId}
@@ -737,7 +737,7 @@ export default function AufgabenPage({
 
                 {/* Rechnung Selection */}
                 <div className="space-y-1">
-                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wide flex items-center gap-1">
+                  <label className="text-xs font-medium text-zinc-500 flex items-center gap-1">
                     <FileText className="w-3 h-3 text-zinc-500" /> Rechnungsbeleg / Sachkosten
                   </label>
                   <select
@@ -756,7 +756,7 @@ export default function AufgabenPage({
               </div>
 
               {/* Submit / Cancel Buttons */}
-              <div className="pt-4 space-y-2 font-mono text-xs">
+              <div className="pt-4 space-y-2 text-xs">
                 {formError && (
                   <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-sans font-medium">
                     {formError}
@@ -841,7 +841,7 @@ function TaskCard({
       </div>
 
       {/* Due date and priority row */}
-      <div className="flex items-center justify-between pt-1 font-mono text-xs">
+      <div className="flex items-center justify-between pt-1 text-xs">
         {task.dueDate ? (
           <span className="flex items-center gap-1 text-zinc-500 font-semibold">
             <Calendar className="w-3.5 h-3.5 text-zinc-500" />
@@ -855,9 +855,9 @@ function TaskCard({
 
       {/* Linked associations list */}
       {(task.useCaseId || task.vergabeId || task.rechnungId) && (
-        <div className="border-t border-zinc-100 pt-2.5 mt-0.5 space-y-1 text-xs font-mono select-none">
+        <div className="border-t border-zinc-100 pt-2.5 mt-0.5 space-y-1 text-xs select-none">
           {task.useCaseId && (
-            <div className="flex items-center gap-1 text-[#2a7060] bg-[#58B49D]/10 px-2 py-0.5 rounded w-max max-w-full">
+            <div className="flex items-center gap-1 text-[#2a7060] bg-[#58B49D]/10 px-2 py-0.5 rounded-md w-max max-w-full">
               <BookOpen className="w-3 h-3 flex-shrink-0" />
               <span className="truncate" title={getUcTitle(task.useCaseId)}>
                 UC: {getUcTitle(task.useCaseId)}
@@ -865,7 +865,7 @@ function TaskCard({
             </div>
           )}
           {task.vergabeId && (
-            <div className="flex items-center gap-1 text-[#8C3A23] bg-orange-50 px-2 py-0.5 rounded w-max max-w-full">
+            <div className="flex items-center gap-1 text-[#8C3A23] bg-orange-50 px-2 py-0.5 rounded-md w-max max-w-full">
               <Award className="w-3 h-3 flex-shrink-0" />
               <span className="truncate" title={getVergabeTitle(task.vergabeId)}>
                 VG: {getVergabeTitle(task.vergabeId)}
@@ -873,7 +873,7 @@ function TaskCard({
             </div>
           )}
           {task.rechnungId && (
-            <div className="flex items-center gap-1 text-zinc-650 bg-zinc-100 px-2 py-0.5 rounded w-max max-w-full">
+            <div className="flex items-center gap-1 text-zinc-650 bg-zinc-100 px-2 py-0.5 rounded-md w-max max-w-full">
               <FileText className="w-3 h-3 flex-shrink-0" />
               <span className="truncate" title={getRechnungTitle(task.rechnungId)}>
                 BEL: {getRechnungTitle(task.rechnungId)}
@@ -886,18 +886,18 @@ function TaskCard({
       {/* Card actions */}
       <div className="border-t border-zinc-100 pt-2 flex items-center justify-end gap-1.5 h-7">
         {deleteConfirmId === task.id ? (
-          <div className="flex items-center gap-1 px-1 text-xs font-mono bg-red-50 border border-red-200 rounded w-full justify-between">
+          <div className="flex items-center gap-1 px-1 text-xs bg-red-50 border border-red-200 rounded-md w-full justify-between tabular-nums">
             <span className="text-red-700 font-bold">Löschen?</span>
             <div className="flex gap-1">
               <button
                 onClick={() => onDeleteConfirm(task.id)}
-                className="px-2 py-0.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded transition cursor-pointer"
+                className="px-2 py-0.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-md transition cursor-pointer"
               >
                 Ja
               </button>
               <button
                 onClick={onDeleteCancel}
-                className="px-2 py-0.5 bg-zinc-200 hover:bg-zinc-300 text-zinc-700 font-bold rounded transition cursor-pointer"
+                className="px-2 py-0.5 bg-zinc-200 hover:bg-zinc-300 text-zinc-700 font-bold rounded-md transition cursor-pointer"
               >
                 Nein
               </button>
@@ -907,13 +907,13 @@ function TaskCard({
           <div className="inline-flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity bg-white pl-2">
             <button
               onClick={() => onEdit(task)}
-              className="p-1 px-2 border border-zinc-200 text-zinc-600 hover:text-zs-blau-schwarz hover:bg-zinc-50 rounded transition cursor-pointer font-mono text-xs"
+              className="p-1 px-2 border border-zinc-200 text-zinc-600 hover:text-zs-blau-schwarz hover:bg-zinc-50 rounded-md transition cursor-pointer text-xs"
             >
               Bearbeiten
             </button>
             <button
               onClick={() => onDeleteClick(task.id)}
-              className="p-1 text-red-500 hover:bg-red-50 rounded transition cursor-pointer text-xs"
+              className="p-1 text-red-600 hover:bg-red-50 rounded-md transition cursor-pointer text-xs"
             >
               ✕
             </button>

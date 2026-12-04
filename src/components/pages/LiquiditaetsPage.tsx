@@ -128,18 +128,18 @@ export default function LiquiditaetsPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-extrabold text-zs-blau-schwarz tracking-tight">
+        <h1 className="font-display text-3xl font-semibold text-zs-blau-schwarz tracking-tight">
           Liquiditätsüberwachung
         </h1>
-        <p className="text-xs font-mono text-zinc-500 mt-1">
+        <p className="text-xs text-zinc-500 mt-1">
           Vorfinanzierungssaldo WIN.DN GmbH &middot; 90 % Bundesanteil vs. Kassenabflüsse &middot; {activeYearLabel}
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <div className="bg-white p-5 rounded-xl border border-zinc-200">
-          <div className="text-xs font-mono text-zinc-500 uppercase">Förderfähige Kassenabflüsse</div>
-          <div className="text-2xl font-mono font-bold text-zs-blau-schwarz tabular-nums mt-1">
+          <div className="text-xs text-zinc-500">Förderfähige Kassenabflüsse</div>
+          <div className="text-3xl font-mono font-medium text-zs-blau-schwarz tabular-nums mt-1 tracking-tight">
             <AnimatedEuro value={totalAbfluesse} digits={2} />
           </div>
           <div className="text-xs text-zinc-500 mt-1">
@@ -147,16 +147,16 @@ export default function LiquiditaetsPage({
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-zinc-200">
-          <div className="text-xs font-mono text-zinc-500 uppercase">Eingegangene Bundesmittel</div>
-          <div className="text-2xl font-mono font-bold text-[#58B49D] tabular-nums mt-1">
+          <div className="text-xs text-zinc-500">Eingegangene Bundesmittel</div>
+          <div className="text-3xl font-mono font-medium text-zs-blau-schwarz tabular-nums mt-1 tracking-tight">
             <AnimatedEuro value={totalZufluesse} digits={2} />
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-zinc-200">
-          <div className="text-xs font-mono text-zinc-500 uppercase">Vorfinanzierungs-Delta</div>
+          <div className="text-xs text-zinc-500">Vorfinanzierungs-Delta</div>
           <div
             className={`text-2xl font-mono font-bold tabular-nums mt-1 ${
-              vorfinanzierungsDelta > 0 ? 'text-amber-700' : 'text-[#58B49D]'
+              vorfinanzierungsDelta > 0 ? 'text-amber-700' : 'text-zs-textil-gruen-text'
             }`}
           >
             {formatEuro(vorfinanzierungsDelta, 2)}
@@ -165,7 +165,7 @@ export default function LiquiditaetsPage({
       </div>
 
       <div className="bg-white p-6 rounded-xl border border-zinc-200">
-        <h2 className="font-display font-bold text-base text-zs-blau-schwarz mb-4">
+        <h2 className="font-display font-semibold text-base text-zs-blau-schwarz mb-4">
           Kumulierte Mittelabflüsse vs. BAFA-Erstattungen (Quartalsverlauf)
         </h2>
         <div className="h-80">

@@ -61,10 +61,10 @@ export default function AuditLogPage({ logs }: AuditLogPageProps) {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-extrabold text-zs-blau-schwarz tracking-tight">
-            Änderungs<span className="bg-zs-signal-gelb px-1 py-0.5 rounded text-zs-blau-schwarz">protokoll (GoBD)</span>
+          <h1 className="font-display text-3xl font-semibold text-zs-blau-schwarz tracking-tight">
+            Änderungs<span className="bg-zs-signal-gelb px-1 py-0.5 rounded-md text-zs-blau-schwarz">protokoll (GoBD)</span>
           </h1>
-          <p className="text-xs font-mono text-zinc-500 mt-1">
+          <p className="text-xs text-zinc-500 mt-1">
             SHA-256 Hash-verkettete Revisionshistorie aller Beleg- und Zahlungsänderungen
           </p>
         </div>
@@ -95,14 +95,14 @@ export default function AuditLogPage({ logs }: AuditLogPageProps) {
               ? `GoBD SHA-256 Hash-Kette vollständig verifiziert (${verification.checkedCount} Einträge, lückenlos)`
               : `Integritätswarnung: Hash-Kette unterbrochen bei Eintrag #${verification.brokenId}`}
           </div>
-          <div className="text-xs font-mono opacity-80 mt-0.5">
+          <div className="text-xs opacity-80 mt-0.5">
             Jeder Buchungssatz verweist kryptographisch auf den SHA-256-Hash seines Vorgängers (NIST FIPS 180-4).
           </div>
         </div>
       </div>
 
       <div className="bg-white p-4 rounded-xl border border-zinc-200 flex flex-wrap gap-4 items-center">
-        <span className="font-mono text-xs font-bold text-zinc-500 uppercase tracking-widest">Filter:</span>
+        <span className="text-xs font-medium text-zinc-500">Filter:</span>
         <input
           type="text"
           placeholder="Suchen nach Vorgang, Modul oder SHA-256 Hash..."
@@ -110,16 +110,16 @@ export default function AuditLogPage({ logs }: AuditLogPageProps) {
           onChange={(e) => setSearchQuery(e.target.value)}
           className="text-xs border border-zinc-300 rounded-md px-3 py-1.5 outline-none focus:border-zs-blau-schwarz w-full sm:w-80"
         />
-        <div className="text-xs text-zinc-500 font-mono ml-auto">
+        <div className="text-xs text-zinc-500 ml-auto">
           Einträge: <strong>{filteredLogs.length}</strong>
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-zinc-200 shadow-xs overflow-hidden pb-1">
+      <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden pb-1">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 tracking-wider uppercase">
+              <tr className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500">
                 <th className="p-3 pl-5 w-44">Zeitstempel</th>
                 <th className="p-3 w-28">ERP-Modul</th>
                 <th className="p-3 w-24">Vorgang</th>
@@ -131,7 +131,7 @@ export default function AuditLogPage({ logs }: AuditLogPageProps) {
             <tbody>
               {filteredLogs.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="p-8 text-center text-xs text-zinc-500 font-mono">
+                  <td colSpan={6} className="p-8 text-center text-xs text-zinc-500">
                     Keine Logfiles vorhanden.
                   </td>
                 </tr>
@@ -150,13 +150,13 @@ export default function AuditLogPage({ logs }: AuditLogPageProps) {
                           {new Date(l.timestamp).toLocaleTimeString('de-DE')}
                         </td>
                         <td className="p-3">
-                          <span className="px-2 py-0.5 rounded text-xs bg-zinc-100 text-zinc-700 font-bold">
+                          <span className="px-2 py-0.5 rounded-md text-xs bg-zinc-100 text-zinc-700 font-bold">
                             {l.module}
                           </span>
                         </td>
                         <td className="p-3">
                           <span
-                            className={`inline-block px-2 py-0.5 rounded text-xs font-bold ${
+                            className={`inline-block px-2 py-0.5 rounded-md text-xs font-bold ${
                               isCreate
                                 ? 'bg-emerald-50 text-emerald-800'
                                 : isDelete
@@ -171,14 +171,14 @@ export default function AuditLogPage({ logs }: AuditLogPageProps) {
                           <div>{l.details}</div>
                           <div className="flex flex-wrap items-center gap-2 mt-1">
                             {l.pdfHash && (
-                              <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-sky-50 text-sky-800 border border-sky-200">
+                              <span className="text-xs font-mono px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200">
                                 PDF SHA-256: {l.pdfHash.slice(0, 14)}...
                               </span>
                             )}
                             {hasDiff && (
                               <button
                                 onClick={() => setExpandedId(isExpanded ? null : l.id)}
-                                className="text-xs font-mono text-zs-blau-schwarz hover:underline inline-flex items-center gap-0.5 cursor-pointer"
+                                className="text-xs text-zs-blau-schwarz hover:underline inline-flex items-center gap-0.5 cursor-pointer"
                               >
                                 {isExpanded ? (
                                   <ChevronDown className="w-3 h-3" />
@@ -201,14 +201,14 @@ export default function AuditLogPage({ logs }: AuditLogPageProps) {
                       {isExpanded && hasDiff && (
                         <tr className="bg-zinc-50/90 border-b border-zinc-200">
                           <td colSpan={6} className="p-4">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
-                              <div className="p-3 rounded bg-white border border-zinc-200">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs tabular-nums">
+                              <div className="p-3 rounded-md bg-white border border-zinc-200">
                                 <div className="font-bold text-zinc-500 uppercase mb-1">Vorher (Before)</div>
                                 <pre className="whitespace-pre-wrap break-all text-zinc-700">
                                   {l.beforeJson || '– (Neu-Anlage)'}
                                 </pre>
                               </div>
-                              <div className="p-3 rounded bg-white border border-zinc-200">
+                              <div className="p-3 rounded-md bg-white border border-zinc-200">
                                 <div className="font-bold text-zinc-500 uppercase mb-1">Nachher (After)</div>
                                 <pre className="whitespace-pre-wrap break-all text-zinc-700">
                                   {l.afterJson || '–'}

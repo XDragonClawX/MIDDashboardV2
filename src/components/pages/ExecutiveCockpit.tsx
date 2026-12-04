@@ -79,6 +79,7 @@ import {
 } from 'lucide-react';
 import { useChartAnimation } from '../../motion';
 import { AnimatedEuro } from '../ui/AnimatedEuro';
+import { Sparkline, deltaToPrevious } from '../ui/Sparkline';
 
 export interface CockpitDrilldownFilters {
   personalQuarter?: string;
@@ -214,6 +215,36 @@ export default function ExecutiveCockpit({
 
   const istGesamt = useMemo(() => sumEuro(Object.values(posIst)), [posIst]);
   const istSplit = useMemo(() => splitPercent9010(istGesamt), [istGesamt]);
+
+  // Monatsverlauf des kumulierten Ist (Personal + Sachbelege) für die Sparklines der KPI-Karten
+  const istMonthly = useMemo(() => {
+    const persByMonth = new Map<string, PersonalEintrag[]>();
+    yearPers.forEach((p) => {
+      const k = `${p.jahr}-${String(p.monat).padStart(2, '0')}`;
+      persByMonth.set(k, [...(persByMonth.get(k) || []), p]);
+    });
+    const sachByMonth = new Map<string, number>();
+    yearRech.forEach((r) => {
+      const ff = getFoerderfaehigerRechnungsBetrag(r, settings.vorsteuerabzugsberechtigt);
+      if (ff <= 0 || !r.rechnungsdatum) return;
+      const k = r.rechnungsdatum.slice(0, 7);
+      sachByMonth.set(k, addEuro(sachByMonth.get(k) || 0, ff));
+    });
+    const months = [...new Set([...persByMonth.keys(), ...sachByMonth.keys()])].sort();
+    let persSoFar: PersonalEintrag[] = [];
+    let sachSoFar = 0;
+    return months.map((m) => {
+      persSoFar = persSoFar.concat(persByMonth.get(m) || []);
+      sachSoFar = addEuro(sachSoFar, sachByMonth.get(m) || 0);
+      const pt = splitPersonalToProfi(persSoFar, 0.18, mitarbeiterStamm);
+      return sumEuro([pt.pos0812, pt.pos0817, pt.pos0820, pt.pos0843Overhead, sachSoFar]);
+    });
+  }, [yearPers, yearRech, mitarbeiterStamm, settings.vorsteuerabzugsberechtigt]);
+  const bafaRestSeries = useMemo(
+    () => istMonthly.map((v) => subEuro(planSplit.bund90, splitPercent9010(v).bund90)),
+    [istMonthly, planSplit]
+  );
+  const eigenSeries = useMemo(() => istMonthly.map((v) => splitPercent9010(v).eigen10), [istMonthly]);
 
   // Bundesmittel-Saldo & Eigenanteil
   const bafaRest = subEuro(planSplit.bund90, istSplit.bund90);
@@ -405,16 +436,16 @@ export default function ExecutiveCockpit({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-200 pb-4">
         <div>
-          <span className="text-xs font-mono font-semibold text-[#58B49D] uppercase tracking-wider">
+          <span className="text-xs font-semibold text-zs-textil-gruen-text">
             STARK FKZ {PROFI_STARK_FKZ} &middot; {azaMeta.shortLabel}
           </span>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-zs-blau-schwarz tracking-tight mt-0.5">
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-zs-blau-schwarz tracking-tight mt-0.5">
             Executive Cockpit
           </h1>
           <p className="text-xs text-zinc-500 mt-1 flex flex-wrap items-center gap-2">
             <span>WIN.DN Fördermittelsteuerung &middot; {activeYearLabel} &middot; 90 % Bund / 10 % Eigenanteil</span>
             {settings.privacyMode && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zs-blau-schwarz text-zs-signal-gelb font-mono text-xs font-bold">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-zs-blau-schwarz text-zs-signal-gelb font-mono text-xs font-bold">
                 <EyeOff className="w-3 h-3" />
                 Privacy-Modus aktiv
               </span>
@@ -428,7 +459,7 @@ export default function ExecutiveCockpit({
               mittelabrufeSubTab: 'za-rechner',
             })
           }
-          className="px-4 py-2 text-xs font-bold rounded-lg bg-zs-blau-schwarz text-white hover:bg-[#08243d] transition-colors flex items-center gap-2 cursor-pointer self-start sm:self-auto whitespace-nowrap"
+          className="px-4 py-2 text-xs font-bold rounded-lg bg-petrol text-white transition-colors flex items-center gap-2 cursor-pointer self-start sm:self-auto whitespace-nowrap hover:bg-petrol-dark"
         >
           <span>profi-online ZA öffnen</span>
           <ArrowRight className="w-3.5 h-3.5 text-zs-signal-gelb" />
@@ -458,7 +489,7 @@ export default function ExecutiveCockpit({
                 <div className="font-bold">
                   ANBest-P 2-Monats-Verwendungsfrist: Positiver Kassenbestand (+{formatEuro(alert.zeile16Kassenbestand, 2)})
                 </div>
-                <div className="text-xs text-amber-800 mt-0.5 font-mono tabular-nums">
+                <div className="text-xs text-amber-800 mt-0.5 tabular-nums">
                   {alert.bezeichnung} &middot; Fristende: {formatDate(alert.twoMonthDeadline)}{' '}
                   {alert.daysUntilDeadline !== null &&
                     (alert.daysUntilDeadline >= 0
@@ -533,16 +564,30 @@ export default function ExecutiveCockpit({
         >
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
+              <span className="text-xs font-medium text-zinc-500">
                 Bundesmittel-Saldo (90 %)
               </span>
-              <span className="text-xs font-mono text-zs-blau-schwarz opacity-60 group-hover:opacity-100 flex items-center gap-1">
+              <span className="text-xs font-medium text-zs-blau-schwarz opacity-60 group-hover:opacity-100 flex items-center gap-1">
                 <span>Budget</span>
                 <ArrowRight className="w-3 h-3" />
               </span>
             </div>
-            <div className="font-mono text-3xl font-bold text-zs-blau-schwarz tabular-nums mt-3">
+            <div className="font-mono text-4xl font-medium text-zs-blau-schwarz tabular-nums tracking-tight mt-3">
               <AnimatedEuro value={bafaRest} digits={2} />
+            </div>
+            <div className="flex items-center justify-between gap-3 mt-1 min-h-8">
+              {deltaToPrevious(bafaRestSeries) !== null ? (
+                <p className="text-xs text-zinc-500 tabular-nums">
+                <span className="font-medium text-zs-blau-schwarz">
+                  {(deltaToPrevious(bafaRestSeries) ?? 0) >= 0 ? '+' : '−'}
+                  {formatEuro(Math.abs(deltaToPrevious(bafaRestSeries) ?? 0), 0)}
+                </span>{' '}
+                ggü. Vormonat
+                </p>
+              ) : (
+                <span />
+              )}
+              <Sparkline values={bafaRestSeries} color="var(--color-petrol)" height={32} label="Verlauf Bundesmittel-Saldo" />
             </div>
             <p className="text-xs text-zinc-500 mt-1 tabular-nums">
               Restbudget Bund aus {formatEuro(planSplit.bund90, 2)} ({bafaQuotePct.toFixed(1)} % abgerufen)
@@ -568,16 +613,30 @@ export default function ExecutiveCockpit({
         >
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
+              <span className="text-xs font-medium text-zinc-500">
                 Eigenanteil (10 % WIN.DN)
               </span>
-              <span className="text-xs font-mono text-[#BA8B68] opacity-80 group-hover:opacity-100 flex items-center gap-1">
+              <span className="text-xs font-medium text-zs-papier-braun-text opacity-80 group-hover:opacity-100 flex items-center gap-1">
                 <span>Nachweis</span>
                 <ArrowRight className="w-3 h-3" />
               </span>
             </div>
-            <div className="font-mono text-3xl font-bold text-[#BA8B68] tabular-nums mt-3">
+            <div className="font-mono text-4xl font-medium text-zs-blau-schwarz tabular-nums tracking-tight mt-3">
               <AnimatedEuro value={istSplit.eigen10} digits={2} />
+            </div>
+            <div className="flex items-center justify-between gap-3 mt-1 min-h-8">
+              {deltaToPrevious(eigenSeries) !== null ? (
+                <p className="text-xs text-zinc-500 tabular-nums">
+                <span className="font-medium text-zs-blau-schwarz">
+                  {(deltaToPrevious(eigenSeries) ?? 0) >= 0 ? '+' : '−'}
+                  {formatEuro(Math.abs(deltaToPrevious(eigenSeries) ?? 0), 0)}
+                </span>{' '}
+                ggü. Vormonat
+                </p>
+              ) : (
+                <span />
+              )}
+              <Sparkline values={eigenSeries} color="var(--color-zs-papier-braun)" height={32} label="Verlauf Eigenanteil" />
             </div>
             <p className="text-xs text-zinc-500 mt-1 tabular-nums">
               Erbrachter Eigenanteil von {formatEuro(planSplit.eigen10, 2)} Plan-Soll ({eigenQuotePct.toFixed(1)} %)
@@ -603,16 +662,30 @@ export default function ExecutiveCockpit({
         >
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
+              <span className="text-xs font-medium text-zinc-500">
                 Offene Abrufe &amp; Auszahlungen
               </span>
-              <span className="text-xs font-mono text-[#58B49D] opacity-80 group-hover:opacity-100 flex items-center gap-1">
+              <span className="text-xs font-medium text-zs-textil-gruen-text opacity-80 group-hover:opacity-100 flex items-center gap-1">
                 <span>Abrufe</span>
                 <ArrowRight className="w-3 h-3" />
               </span>
             </div>
-            <div className="font-mono text-3xl font-bold text-[#58B49D] tabular-nums mt-3">
+            <div className="font-mono text-4xl font-medium text-zs-blau-schwarz tabular-nums tracking-tight mt-3">
               <AnimatedEuro value={offeneForderungen} digits={2} />
+            </div>
+            <div className="flex items-center justify-between gap-3 mt-1 min-h-8">
+              {deltaToPrevious(istMonthly) !== null ? (
+                <p className="text-xs text-zinc-500 tabular-nums">
+                <span className="font-medium text-zs-blau-schwarz">
+                  {(deltaToPrevious(istMonthly) ?? 0) >= 0 ? '+' : '−'}
+                  {formatEuro(Math.abs(deltaToPrevious(istMonthly) ?? 0), 0)}
+                </span>{' '}
+                ggü. Vormonat
+                </p>
+              ) : (
+                <span />
+              )}
+              <Sparkline values={istMonthly} color="var(--color-zs-textil-gruen)" height={32} label="Verlauf kumuliertes Ist" />
             </div>
             <p className="text-xs text-zinc-500 mt-1 tabular-nums">
               {latestZa
@@ -620,7 +693,7 @@ export default function ExecutiveCockpit({
                 : `Eingegangen: ${formatEuro(abrufEingegangen, 2)} / ${formatEuro(abrufBeantragt, 2)}`}
             </p>
           </div>
-          <div className="mt-4 flex items-center justify-between text-xs font-mono text-zinc-500 border-t border-zinc-100 pt-2.5">
+          <div className="mt-4 flex items-center justify-between text-xs text-zinc-500 border-t border-zinc-100 pt-2.5">
             <span>Kumuliertes Ist (100 %):</span>
             <span className="font-bold text-zs-blau-schwarz tabular-nums">{formatEuro(istGesamt, 2)}</span>
           </div>
@@ -642,21 +715,21 @@ export default function ExecutiveCockpit({
         <div className="lg:col-span-7 bg-white rounded-xl border border-zinc-200 overflow-hidden flex flex-col">
           <div className="px-5 py-4 border-b border-zinc-100 flex items-center justify-between">
             <div>
-              <h2 className="font-display font-bold text-base text-zs-blau-schwarz">
+              <h2 className="font-display font-semibold text-base text-zs-blau-schwarz">
                 profi-online Kostenpositionen (0812–0843)
               </h2>
               <p className="text-xs text-zinc-500 mt-0.5">
                 {azaMeta.label} &middot; Klicken für Drilldown
               </p>
             </div>
-            <span className="text-xs font-mono text-zinc-500 tabular-nums">
+            <span className="text-xs text-zinc-500 tabular-nums">
               Gesamt-Plan: {formatEuro(planGesamt, 2)}
             </span>
           </div>
           <div className="overflow-x-auto flex-grow">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 uppercase">
+                <tr className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500">
                   <th className="py-2.5 px-4">Pos.</th>
                   <th className="py-2.5 px-3">Bezeichnung</th>
                   <th className="py-2.5 px-3 text-right">AZA-Plan</th>
@@ -706,7 +779,7 @@ export default function ExecutiveCockpit({
                               ? 'text-red-700'
                               : pct > 90
                               ? 'text-amber-700'
-                              : 'text-[#58B49D]'
+                              : 'text-zs-textil-gruen-text'
                           }`}
                         >
                           {pct.toFixed(1)} %
@@ -723,7 +796,7 @@ export default function ExecutiveCockpit({
         {/* Chart */}
         <div className="lg:col-span-5 bg-white rounded-xl border border-zinc-200 p-5 flex flex-col">
           <div className="mb-3">
-            <h2 className="font-display font-bold text-base text-zs-blau-schwarz">
+            <h2 className="font-display font-semibold text-base text-zs-blau-schwarz">
               Soll / Ist je profi-Position
             </h2>
             <p className="text-xs text-zinc-500">
@@ -761,10 +834,10 @@ export default function ExecutiveCockpit({
         {/* Verfalls-Radar & Übertragungs-Hinweis */}
         <div className="bg-white rounded-xl border border-zinc-200 p-5 flex flex-col justify-between space-y-3">
           <div>
-            <div className="text-xs font-mono text-zinc-500 uppercase font-bold">
+            <div className="text-xs text-zinc-500 font-medium">
               Kassenschluss 15.11. &middot; Verfalls-Radar Pos. 0835
             </div>
-            <div className="font-mono text-2xl font-bold text-zs-blau-schwarz tabular-nums mt-2">
+            <div className="font-mono text-3xl font-medium text-zs-blau-schwarz tabular-nums mt-2 tracking-tight">
               <AnimatedEuro value={unspentAlert2026.rest0835} digits={2} />
             </div>
             <p className="text-xs text-zinc-500 mt-1">
@@ -785,7 +858,7 @@ export default function ExecutiveCockpit({
         {/* Vergaben & Pilot-Use-Cases */}
         <div className="bg-white rounded-xl border border-zinc-200 p-5 flex flex-col justify-between space-y-3">
           <div>
-            <div className="text-xs font-mono text-zinc-500 uppercase font-bold">
+            <div className="text-xs text-zinc-500 font-medium">
               Compliance &amp; Transformationspiloten
             </div>
             <div className="grid grid-cols-2 gap-3 mt-3">
@@ -794,7 +867,7 @@ export default function ExecutiveCockpit({
                 onClick={() => onNavigateDetail('vergaben', {})}
                 className="p-3 rounded-lg bg-zinc-50 border border-zinc-200 hover:border-zs-blau-schwarz text-left cursor-pointer"
               >
-                <div className="text-xs font-mono text-zinc-500 uppercase">Ohne BAFA-Freigabe</div>
+                <div className="text-xs text-zinc-500">Ohne BAFA-Freigabe</div>
                 <div className={`text-xl font-mono font-bold tabular-nums mt-0.5 ${vergabenOhneBafa > 0 ? 'text-red-700' : 'text-emerald-700'}`}>
                   {vergabenOhneBafa}
                 </div>
@@ -804,7 +877,7 @@ export default function ExecutiveCockpit({
                 onClick={() => onNavigateDetail('usecase', {})}
                 className="p-3 rounded-lg bg-zinc-50 border border-zinc-200 hover:border-zs-blau-schwarz text-left cursor-pointer"
               >
-                <div className="text-xs font-mono text-zinc-500 uppercase">Aktive Use-Cases</div>
+                <div className="text-xs text-zinc-500">Aktive Use-Cases</div>
                 <div className="text-xl font-mono font-bold text-zs-blau-schwarz tabular-nums mt-0.5">
                   {activePilotsCount}
                 </div>
@@ -823,7 +896,7 @@ export default function ExecutiveCockpit({
         <div className="bg-white rounded-xl border border-zinc-200 p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-mono text-zinc-500 uppercase font-bold">
+              <span className="text-xs text-zinc-500 font-medium">
                 Fällige Aufgaben ({offeneTasks.length})
               </span>
               <button
@@ -836,7 +909,7 @@ export default function ExecutiveCockpit({
               </button>
             </div>
             {offeneTasks.length === 0 ? (
-              <p className="text-xs text-zinc-500 font-mono py-4 text-center">
+              <p className="text-xs text-zinc-500 py-4 text-center">
                 Keine offenen Aufgaben.
               </p>
             ) : (
@@ -857,7 +930,7 @@ export default function ExecutiveCockpit({
                     <div className="min-w-0 flex-1">
                       <div className="font-semibold text-zs-blau-schwarz truncate">{t.title}</div>
                       {t.dueDate && (
-                        <div className="text-xs font-mono text-zinc-500">
+                        <div className="text-xs text-zinc-500">
                           Fällig: {formatDate(t.dueDate)}
                         </div>
                       )}
@@ -869,7 +942,7 @@ export default function ExecutiveCockpit({
           </div>
           {tasks.some((t) => t.status === 'erledigt') && (
             <div className="mt-3 pt-2 border-t border-zinc-100 text-xs text-zinc-500 flex items-center gap-1.5 font-mono">
-              <CheckSquare className="w-3.5 h-3.5 text-[#58B49D]" />
+              <CheckSquare className="w-3.5 h-3.5 text-zs-textil-gruen-text" />
               <span>{tasks.filter((t) => t.status === 'erledigt').length} erledigt</span>
             </div>
           )}
@@ -884,13 +957,13 @@ export default function ExecutiveCockpit({
           {/* Operation Kassenschluss 15.11. */}
           <div className="lg:col-span-4 bg-[#041422] text-white rounded-xl p-5 flex flex-col justify-between space-y-4">
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs font-mono text-[#58B49D]">
+              <div className="flex items-center justify-between text-xs text-[#58B49D] tabular-nums">
                 <span className="inline-flex items-center gap-1.5 font-bold">
                   <Flag className="w-3.5 h-3.5" /> Operation Kassenschluss {bossEvent.targetYear}
                 </span>
                 <span className="tabular-nums">Frist: 15.11.</span>
               </div>
-              <div className="font-display font-bold text-lg">
+              <div className="font-display font-semibold text-lg">
                 Jahresabschluss-Fortschritt: {bossEvent.progressPct} %
               </div>
               <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden">
@@ -931,8 +1004,8 @@ export default function ExecutiveCockpit({
           <div className="lg:col-span-8 bg-white rounded-xl border border-zinc-200 p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div>
-                <h2 className="font-display font-bold text-base text-zs-blau-schwarz flex items-center gap-2">
-                  <Award className="w-4 h-4 text-[#BA8B68]" />
+                <h2 className="font-display font-semibold text-base text-zs-blau-schwarz flex items-center gap-2">
+                  <Award className="w-4 h-4 text-zs-papier-braun-text" />
                   <span>Projekt-Trophäenschrank (Operational Mastery)</span>
                 </h2>
                 <p className="text-xs text-zinc-500 mt-0.5">
@@ -940,7 +1013,7 @@ export default function ExecutiveCockpit({
                   freigeschaltet, bleiben sie revisionssicher im Audit-Log erhalten
                 </p>
               </div>
-              <span className="font-mono text-xs font-bold text-zs-blau-schwarz tabular-nums">
+              <span className="text-xs font-bold text-zs-blau-schwarz tabular-nums">
                 {unlockedCount} / {achievements.length} freigeschaltet
               </span>
             </div>
@@ -1001,18 +1074,18 @@ function StreakTile({
       }`}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-500">{label}</span>
+        <span className="text-xs font-medium text-zinc-500">{label}</span>
         <Flame className={`w-4 h-4 shrink-0 ${active ? 'text-orange-500' : 'text-zinc-300'}`} aria-hidden="true" />
       </div>
       <div className="mt-1 flex items-baseline gap-1.5">
-        <span className="font-display font-bold text-2xl text-zs-blau-schwarz tabular-nums">{streak.current}</span>
+        <span className="font-display font-semibold text-2xl text-zs-blau-schwarz tabular-nums">{streak.current}</span>
         <span className="text-xs text-zinc-500">{unit} in Folge</span>
       </div>
       <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono text-zinc-500">
         <span>Rekord {streak.best}</span>
         <span aria-hidden="true">·</span>
         <span
-          className={`px-1.5 py-0.5 rounded ${
+          className={`px-1.5 py-0.5 rounded-md ${
             streak.jokerUsed ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'
           }`}
         >
@@ -1052,7 +1125,7 @@ function AchievementCard({ achievement: ach }: { achievement: DisplayAchievement
           <Sparkles className="w-4 h-4 shrink-0 text-[#D4A017]" aria-hidden="true" />
         ) : (
           <CheckCircle2
-            className={`w-4 h-4 shrink-0 ${ach.unlocked ? 'text-[#10B981]' : 'text-zinc-300'}`}
+            className={`w-4 h-4 shrink-0 ${ach.unlocked ? 'text-emerald-700' : 'text-zinc-300'}`}
             aria-hidden="true"
           />
         )}
@@ -1061,7 +1134,7 @@ function AchievementCard({ achievement: ach }: { achievement: DisplayAchievement
       <div className="font-bold text-xs text-zs-blau-schwarz mt-1 flex items-center gap-1.5 flex-wrap">
         <span>{concealed ? '???' : ach.title}</span>
         {ach.tier && tierStyle && (
-          <span className={`text-xs font-mono px-1.5 py-0.5 rounded ${tierStyle.badge}`}>
+          <span className={`text-xs font-mono px-1.5 py-0.5 rounded-md ${tierStyle.badge}`}>
             {TIER_LABEL[ach.tier]}
           </span>
         )}
@@ -1076,7 +1149,7 @@ function AchievementCard({ achievement: ach }: { achievement: DisplayAchievement
       )}
 
       {!concealed && ach.nextTier && (
-        <div className="mt-1 font-mono text-xs text-zinc-500">
+        <div className="mt-1 text-xs text-zinc-500">
           Nächste Stufe: {TIER_LABEL[ach.nextTier.tier]} bei {ach.nextTier.threshold}
         </div>
       )}

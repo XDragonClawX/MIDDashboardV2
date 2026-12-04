@@ -52,7 +52,8 @@ for (const m of matches) {
   if (fs.existsSync(cssFilePath)) {
     console.log(`Inlining CSS: ${m.fileName}`);
     const cssContent = fs.readFileSync(cssFilePath, 'utf-8');
-    htmlContent = htmlContent.replace(m.fullTag, `<style>${cssContent}</style>`);
+    // Ersetzung als Funktion: ein String würde $&, $` und $$ im Inhalt als Sonderzeichen auswerten
+    htmlContent = htmlContent.replace(m.fullTag, () => `<style>${cssContent}</style>`);
     inlinedCssCount++;
   } else {
     console.warn(`Warnung: CSS Datei ${cssFilePath} wurde nicht gefunden.`);
@@ -79,7 +80,15 @@ for (const m of jsMatches) {
     
     // Wenn es inlined ist, mÃ¼ssen wir type="module" entfernen, da manche Browser blockieren.
     // Wir ersetzen den gesamten Tag mit einem einfachen non-module script tag.
-    htmlContent = htmlContent.replace(m.fullTag, `<script type="text/javascript">\n${jsContent}\n</script>`);
+    // Ein klassisches Script läuft sofort, anders als type="module" nicht erst nach dem Parsen.
+    // Im <head> fände React #root noch nicht (Fehler #299). Deshalb Tag entfernen und Code ans Ende von <body> setzen.
+    // Ersetzungen als Funktion: ein String würde $&, $` und $$ im minifizierten Code als Sonderzeichen auswerten
+    htmlContent = htmlContent.replace(m.fullTag, () => '');
+    const bodyEnd = htmlContent.lastIndexOf('</body>');
+    const scriptTag = `<script type="text/javascript">\n${jsContent}\n</script>\n`;
+    htmlContent = bodyEnd === -1
+      ? htmlContent + scriptTag
+      : htmlContent.slice(0, bodyEnd) + scriptTag + htmlContent.slice(bodyEnd);
     inlinedJsCount++;
   } else {
     console.warn(`Warnung: JS Datei ${jsFilePath} wurde nicht gefunden.`);

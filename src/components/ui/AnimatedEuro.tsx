@@ -16,6 +16,7 @@ interface AnimatedEuroProps {
  * - Wird eine laufende Animation unterbrochen, geht es vom aktuell
  *   angezeigten Wert aus weiter.
  * - Bei "Bewegung reduzieren" wird der neue Wert direkt gesetzt.
+ * - Das €-Zeichen steht kleiner und blasser hinter dem Betrag.
  * - tabular-nums hält die Ziffernbreite konstant, damit nichts wackelt.
  */
 export function AnimatedEuro({ value, digits = 0 }: AnimatedEuroProps) {
@@ -41,5 +42,13 @@ export function AnimatedEuro({ value, digits = 0 }: AnimatedEuroProps) {
     return () => controls.stop();
   }, [value, reduceMotion]);
 
-  return <span className="tabular-nums">{formatEuro(display, digits)}</span>;
+  // Das €-Zeichen kleiner und zurückgenommen, damit die Ziffern führen
+  const text = formatEuro(display, digits);
+  const number = text.replace(/\s?€$/, '');
+  return (
+    <span className="tabular-nums whitespace-nowrap">
+      {number}
+      {number !== text && <span className="ml-1 text-[0.6em] font-normal opacity-50">€</span>}
+    </span>
+  );
 }
