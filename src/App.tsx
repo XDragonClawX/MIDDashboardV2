@@ -92,11 +92,14 @@ import {
   CheckCircle2,
   ArrowUpRight,
   SlidersHorizontal,
+  CalendarClock,
   ChevronDown,
 } from 'lucide-react';
 
 // Subpages import
 import ExecutiveCockpit, { CockpitDrilldownFilters } from './components/pages/ExecutiveCockpit';
+import FristenPage from './components/pages/FristenPage';
+import { collectFristen, fristLage, heuteLokalISO } from './fristen';
 import BudgetPage, { BudgetFocus, BudgetTab } from './components/pages/BudgetPage';
 import PersonalkostenPage from './components/pages/PersonalkostenPage';
 import RechnungsPage from './components/pages/RechnungsPage';
@@ -389,6 +392,16 @@ export default function App() {
   const [selectedUseCaseId, setSelectedUseCaseId] = useState<number | null>(null);
   const [complianceOpen, setComplianceOpen] = useState(false);
   const [viewMenuOpen, setViewMenuOpen] = useState(false);
+
+  // Alle Fristen modulübergreifend (Fristen-Seite, Badge in der Navigation)
+  const fristen = useMemo(
+    () => collectFristen({ zas, vergaben, oekoprofitCheckups, tasks, usecases }),
+    [zas, vergaben, oekoprofitCheckups, tasks, usecases]
+  );
+  const fristenDringend = useMemo(() => {
+    const heute = heuteLokalISO();
+    return fristen.filter((f) => ['ueberfaellig', 'heute', 'woche'].includes(fristLage(f, heute))).length;
+  }, [fristen]);
 
   // Header-Menüs mit Escape schließen
   useEffect(() => {
@@ -1896,12 +1909,13 @@ export default function App() {
               <nav className="space-y-0.5">
                 {[
                   { key: 'cockpit', label: 'Executive Cockpit', icon: LayoutDashboard },
+                  { key: 'fristen', label: 'Fristen & Termine', icon: CalendarClock, badge: fristenDringend },
                   { key: 'budget', label: 'Budget & AZA-Plan', icon: Coins },
                   { key: 'personal', label: 'Personalkosten 0812–0820', icon: Users },
                   { key: 'rechnungen', label: 'Sachbelege 0831–0843', icon: FileSpreadsheet },
                   { key: 'mittelabrufe', label: 'Mittelabrufe & profi-online ZA', icon: ArrowDownCircle },
                   { key: 'liqui', label: 'Liquiditätsüberwachung', icon: TrendingUp },
-                ].map((item) => {
+                ].map((item: { key: string; label: string; icon: typeof TrendingUp; badge?: number }) => {
                   const Icon = item.icon;
                   const isSelected = activePage === item.key;
                   return (
@@ -1916,7 +1930,15 @@ export default function App() {
                       }`}
                     >
                       <Icon className="w-4 h-4 shrink-0" />
-                      <span className="text-left">{item.label}</span>
+                      <span className="text-left flex-1">{item.label}</span>
+                      {!!item.badge && (
+                        <span
+                          className="min-w-5 h-5 px-1.5 rounded-full bg-zs-signal-gelb text-zs-blau-schwarz text-[11px] font-semibold tabular-nums flex items-center justify-center"
+                          aria-label={`${item.badge} dringende Fristen`}
+                        >
+                          {item.badge}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -2512,6 +2534,10 @@ export default function App() {
                 onNavigateToVergaben={() => navigateDirectFromMenu('vergaben')}
               />
             )}
+            {activePage === 'fristen' && (
+              <FristenPage fristen={fristen} onNavigate={navigateDirectFromMenu} />
+            )}
+
             {activePage === 'aufgaben' && (
               <AufgabenPage
                 tasks={tasks}
