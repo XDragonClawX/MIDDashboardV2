@@ -8,7 +8,7 @@
 import type { OekoprofitCheckup, Task, UseCase, Vergabe, Zahlungsanforderung } from './types';
 import { addBusinessDaysISO, addWeeksISO, validateZaChain, formatEuro } from './utils';
 
-export type FristKategorie = 'ZA-Verwendung' | 'Kassenschluss' | 'Vergabe' | 'Ökoprofit' | 'Aufgabe' | 'Use Case';
+export type FristKategorie = 'ZA-Verwendung' | 'Kassenschluss' | 'Vergabe' | 'Ökoprofit' | 'Aufgabe' | 'Use Case' | 'Kontakt';
 
 export const FRIST_KATEGORIEN: FristKategorie[] = [
   'ZA-Verwendung',
@@ -17,6 +17,7 @@ export const FRIST_KATEGORIEN: FristKategorie[] = [
   'Ökoprofit',
   'Aufgabe',
   'Use Case',
+  'Kontakt',
 ];
 
 export interface Frist {
@@ -39,6 +40,9 @@ export interface FristQuellen {
   oekoprofitCheckups: OekoprofitCheckup[];
   tasks: Task[];
   usecases: UseCase[];
+  /** nächste Schritte aus der Kontakthistorie (Startups & Netzwerk) */
+  kontakte?: { id: number; partnerId: number; naechsterSchritt: string; faelligAm?: string; erledigt?: boolean }[];
+  partnerNamen?: Record<number, string>;
   /** Förderjahre, für die der Kassenschluss (15.11.) angezeigt wird */
   kassenschlussJahre?: number[];
   /** Stichtag für Ereignisse, die mit Ablauf erledigt sind (Kassenschluss); Standard: heute */
@@ -153,6 +157,20 @@ export function collectFristen(q: FristQuellen): Frist[] {
       kategorie: 'Use Case',
       erledigt: u.status === 'abgeschlossen',
       targetPage: 'usecase',
+    });
+  });
+
+  // 6. Nächste Schritte aus der Kontakthistorie
+  (q.kontakte ?? []).forEach((k) => {
+    if (!k.faelligAm || !k.naechsterSchritt.trim()) return;
+    out.push({
+      id: `kontakt-${k.id}`,
+      datum: k.faelligAm,
+      titel: k.naechsterSchritt,
+      detail: `Kontakt: ${q.partnerNamen?.[k.partnerId] ?? 'Partner'}`,
+      kategorie: 'Kontakt',
+      erledigt: !!k.erledigt,
+      targetPage: 'netzwerk',
     });
   });
 

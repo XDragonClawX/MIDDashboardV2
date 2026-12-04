@@ -39,6 +39,7 @@ const KAT_STYLE: Record<FristKategorie, { dot: string; pill: string }> = {
   Ökoprofit: { dot: 'bg-emerald-500', pill: 'bg-emerald-50 text-emerald-800' },
   Aufgabe: { dot: 'bg-zinc-500', pill: 'bg-zinc-100 text-zinc-700' },
   'Use Case': { dot: 'bg-sky-500', pill: 'bg-sky-50 text-sky-800' },
+  Kontakt: { dot: 'bg-rose-500', pill: 'bg-rose-50 text-rose-800' },
 };
 
 const GRUPPEN: { lage: FristLage; titel: string }[] = [

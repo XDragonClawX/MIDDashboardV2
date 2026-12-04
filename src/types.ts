@@ -298,6 +298,14 @@ export interface OekoprofitCheckup {
   tranche3Invoiced?: boolean;
   status: 'Geplant' | 'In Beratung' | 'Reporting offen' | 'Abgeschlossen';
   notizen?: string;
+  // Kohorten-Pipeline: was nach dem Checkup passiert
+  pitchDatum?: string; // YYYY-MM-DD
+  pitchEvent?: string; // z. B. DN POWER UP
+  kooperationPartnerId?: number | null; // regionales KMU / Industrieunternehmen
+  useCaseId?: number | null;
+  /** die drei Handlungsempfehlungen aus dem Abschluss-Reporting */
+  empfehlungen?: string[];
+  empfehlungenUebernommen?: boolean;
 }
 
 // ── Gamification Stufe 1: Stufen, Serien, dauerhafte Freischaltungen ──

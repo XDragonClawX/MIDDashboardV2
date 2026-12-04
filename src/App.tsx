@@ -96,6 +96,9 @@ import {
   SlidersHorizontal,
   CalendarClock,
   Sprout,
+  Scale,
+  ChartGantt,
+  Rocket,
   ChevronDown,
 } from 'lucide-react';
 
@@ -104,6 +107,10 @@ import ExecutiveCockpit, { CockpitDrilldownFilters } from './components/pages/Ex
 import FristenPage from './components/pages/FristenPage';
 import { collectFristen, fristLage, heuteLokalISO } from './fristen';
 import WirkungPage from './components/pages/WirkungPage';
+import FoerderrechtPage from './components/pages/FoerderrechtPage';
+import SteuerungPage from './components/pages/SteuerungPage';
+import NetzwerkPage from './components/pages/NetzwerkPage';
+import { PM_STORAGE_KEY, PmDaten, sanitizePm } from './pmDaten';
 import { WIRKUNG_STORAGE_KEY, WirkungDaten, sanitizeWirkung, computeWirkung } from './wirkung';
 import BudgetPage, { BudgetFocus, BudgetTab } from './components/pages/BudgetPage';
 import PersonalkostenPage from './components/pages/PersonalkostenPage';
@@ -317,6 +324,9 @@ export default function App() {
   const [wirkung, setWirkung] = useState<WirkungDaten>(() =>
     sanitizeWirkung(injected?.wirkung || loadFromStorage(WIRKUNG_STORAGE_KEY, {}))
   );
+  // Arbeitsdaten der Projektleitung (Ampel-Schwelle, Soll-VZÄ, Sachbericht, Kontakte, Meilensteine)
+  const [pmDaten, setPmDaten] = useState<PmDaten>(() => sanitizePm(injected?.pm || loadFromStorage(PM_STORAGE_KEY, null)));
+  const updatePm = (patch: Partial<PmDaten>) => setPmDaten((prev) => ({ ...prev, ...patch }));
 
   const [logs, setLogs] = useState<AuditLog[]>(() => {
     const rawLogs = injected?.logs ||
@@ -405,8 +415,17 @@ export default function App() {
 
   // Alle Fristen modulübergreifend (Fristen-Seite, Badge in der Navigation)
   const fristen = useMemo(
-    () => collectFristen({ zas, vergaben, oekoprofitCheckups, tasks, usecases }),
-    [zas, vergaben, oekoprofitCheckups, tasks, usecases]
+    () =>
+      collectFristen({
+        zas,
+        vergaben,
+        oekoprofitCheckups,
+        tasks,
+        usecases,
+        kontakte: pmDaten.kontakte,
+        partnerNamen: Object.fromEntries(partners.map((p) => [p.id, p.name])),
+      }),
+    [zas, vergaben, oekoprofitCheckups, tasks, usecases, pmDaten.kontakte, partners]
   );
   const fristenDringend = useMemo(() => {
     const heute = heuteLokalISO();
@@ -605,6 +624,7 @@ export default function App() {
   useEffect(() => { saveToStorage('midpct_uc_notes', ucNotes); }, [ucNotes]);
   useEffect(() => { saveToStorage('midpct_uc_invoices', ucInvoices); }, [ucInvoices]);
   useEffect(() => { saveToStorage(WIRKUNG_STORAGE_KEY, wirkung); }, [wirkung]);
+  useEffect(() => { saveToStorage(PM_STORAGE_KEY, pmDaten); }, [pmDaten]);
   useEffect(() => { saveToStorage('midpct_audit_logs', logs); }, [logs]);
   useEffect(() => { saveToStorage('midpct_usecases', usecases); }, [usecases]);
   useEffect(() => { saveToStorage('midpct_deleted_usecases', deletedUcs); }, [deletedUcs]);
@@ -630,6 +650,7 @@ export default function App() {
     if (snap.ucNotes) setUcNotes(snap.ucNotes);
     if (snap.ucInvoices) setUcInvoices(snap.ucInvoices);
     if (snap.wirkung) setWirkung(sanitizeWirkung(snap.wirkung));
+    if (snap.pm) setPmDaten(sanitizePm(snap.pm));
     if (snap.usecases) setUsecases(snap.usecases);
     if (snap.deletedUcs) setDeletedUcs(snap.deletedUcs);
     if (snap.logs && !logSnapshot) setLogs(ensureAuditLogChain(snap.logs));
@@ -665,6 +686,7 @@ export default function App() {
     logs,
     achievementUnlocks: achievementUnlocks ?? [],
     wirkung,
+    pm: pmDaten,
   });
 
   // Initial server hydration check (only when served via http(s) and no offline injection)
@@ -778,6 +800,7 @@ export default function App() {
     logs,
     achievementUnlocks,
     wirkung,
+    pmDaten,
   ]);
 
   const handleSyncWithServer = async (direction: 'push' | 'pull'): Promise<{ ok: boolean; message: string }> => {
@@ -1717,6 +1740,7 @@ export default function App() {
     localStorage.removeItem('midpct_uc_notes');
     localStorage.removeItem('midpct_uc_invoices');
     localStorage.removeItem(WIRKUNG_STORAGE_KEY);
+    localStorage.removeItem(PM_STORAGE_KEY);
     localStorage.removeItem('midpct_usecases');
     localStorage.removeItem('midpct_deleted_usecases');
     localStorage.removeItem('midpct_audit_logs');
@@ -1726,6 +1750,7 @@ export default function App() {
     setSettings(DEFAULT_SETTINGS);
     setMitarbeiterStamm(INITIAL_MITARBEITER_STAMM);
     setWirkung({});
+    setPmDaten(sanitizePm(null));
     setMitarbeiterList(['von Styp-Rekowski', 'Lena Guth', 'Lea Fischöder']);
     setPersonal(INITIAL_PERSONAL);
     setRechnungen(INITIAL_RECHNUNGEN);
@@ -1965,6 +1990,8 @@ export default function App() {
                   { key: 'rechnungen', label: 'Sachbelege 0831–0843', icon: FileSpreadsheet },
                   { key: 'mittelabrufe', label: 'Mittelabrufe & profi-online ZA', icon: ArrowDownCircle },
                   { key: 'liqui', label: 'Liquiditätsüberwachung', icon: TrendingUp },
+                  { key: 'foerderrecht', label: 'Förderrecht & Prüfung', icon: Scale },
+                  { key: 'steuerung', label: 'Projektsteuerung', icon: ChartGantt },
                 ].map((item: { key: string; label: string; icon: typeof TrendingUp; badge?: number }) => {
                   const Icon = item.icon;
                   const isSelected = activePage === item.key;
@@ -2003,6 +2030,7 @@ export default function App() {
                   { key: 'usecase', label: 'Use-Case Management', icon: BookOpen },
                   { key: 'wirkung', label: 'Wirkung & Transformation', icon: Sprout },
                   { key: 'partner', label: 'Partner Datenbank', icon: Database },
+                  { key: 'netzwerk', label: 'Startups & Netzwerk', icon: Rocket },
                   { key: 'aufgaben', label: 'Aufgaben & To-Dos', icon: CheckSquare },
                 ].map((item) => {
                   const Icon = item.icon;
@@ -2594,6 +2622,54 @@ export default function App() {
                 wirkung={wirkung}
                 onChange={setWirkung}
                 onOpenUseCase={(useCaseId) => handleCockpitDrilldown('usecase', { useCaseId })}
+              />
+            )}
+
+            {activePage === 'foerderrecht' && (
+              <FoerderrechtPage
+                personal={personal}
+                rechnungen={rechnungen}
+                mitarbeiterStamm={mitarbeiterStamm}
+                zas={zas}
+                mittelabrufe={mittelabrufe}
+                settings={settings}
+                pm={pmDaten}
+                onPmChange={updatePm}
+                heuteISO={heuteLokalISO()}
+              />
+            )}
+            {activePage === 'steuerung' && (
+              <SteuerungPage
+                settings={settings}
+                personal={personal}
+                rechnungen={rechnungen}
+                mitarbeiterStamm={mitarbeiterStamm}
+                usecases={usecases}
+                vergaben={vergaben}
+                oekoprofitCheckups={oekoprofitCheckups}
+                zas={zas}
+                mittelabrufe={mittelabrufe}
+                partners={partners}
+                wirkung={wirkung}
+                pm={pmDaten}
+                onPmChange={updatePm}
+                onNavigate={navigateDirectFromMenu}
+                heuteISO={heuteLokalISO()}
+              />
+            )}
+            {activePage === 'netzwerk' && (
+              <NetzwerkPage
+                partners={partners}
+                usecases={usecases}
+                matches={matches}
+                oekoprofitCheckups={oekoprofitCheckups}
+                onAddOekoprofit={handleAddOekoprofit}
+                onUpdateOekoprofit={handleUpdateOekoprofit}
+                onAddTask={handleAddTask}
+                onToggleMatch={(i, pr, t) => handleToggleMatch(i, pr, t as PartnerMatch['type'])}
+                pm={pmDaten}
+                onPmChange={updatePm}
+                heuteISO={heuteLokalISO()}
               />
             )}
 
