@@ -30,7 +30,9 @@ import {
   SEED_MITARBEITER_STAMM as INITIAL_MITARBEITER_STAMM,
   DEFAULT_SETTINGS,
   AZA_VERSION_META,
+  getAzaPlan,
 } from './data';
+import { buildGremienberichtHtml } from './gremienbericht';
 import {
   loadLocalStorage as loadFromStorage,
   saveLocalStorage as saveToStorage,
@@ -92,11 +94,17 @@ import {
   CheckCircle2,
   ArrowUpRight,
   SlidersHorizontal,
+  CalendarClock,
+  Sprout,
   ChevronDown,
 } from 'lucide-react';
 
 // Subpages import
 import ExecutiveCockpit, { CockpitDrilldownFilters } from './components/pages/ExecutiveCockpit';
+import FristenPage from './components/pages/FristenPage';
+import { collectFristen, fristLage, heuteLokalISO } from './fristen';
+import WirkungPage from './components/pages/WirkungPage';
+import { WIRKUNG_STORAGE_KEY, WirkungDaten, sanitizeWirkung, computeWirkung } from './wirkung';
 import BudgetPage, { BudgetFocus, BudgetTab } from './components/pages/BudgetPage';
 import PersonalkostenPage from './components/pages/PersonalkostenPage';
 import RechnungsPage from './components/pages/RechnungsPage';
@@ -305,6 +313,11 @@ export default function App() {
     injected?.ucInvoices || loadFromStorage('midpct_uc_invoices', {})
   );
 
+  // Manuell erfasste Wirkungs-Kennzahlen je Use Case (CO₂, Ressourcen, Arbeitsplätze, Investitionen)
+  const [wirkung, setWirkung] = useState<WirkungDaten>(() =>
+    sanitizeWirkung(injected?.wirkung || loadFromStorage(WIRKUNG_STORAGE_KEY, {}))
+  );
+
   const [logs, setLogs] = useState<AuditLog[]>(() => {
     const rawLogs = injected?.logs ||
       loadFromStorage<AuditLog[]>('midpct_audit_logs', [
@@ -389,6 +402,16 @@ export default function App() {
   const [selectedUseCaseId, setSelectedUseCaseId] = useState<number | null>(null);
   const [complianceOpen, setComplianceOpen] = useState(false);
   const [viewMenuOpen, setViewMenuOpen] = useState(false);
+
+  // Alle Fristen modulübergreifend (Fristen-Seite, Badge in der Navigation)
+  const fristen = useMemo(
+    () => collectFristen({ zas, vergaben, oekoprofitCheckups, tasks, usecases }),
+    [zas, vergaben, oekoprofitCheckups, tasks, usecases]
+  );
+  const fristenDringend = useMemo(() => {
+    const heute = heuteLokalISO();
+    return fristen.filter((f) => ['ueberfaellig', 'heute', 'woche'].includes(fristLage(f, heute))).length;
+  }, [fristen]);
 
   // Header-Menüs mit Escape schließen
   useEffect(() => {
@@ -490,6 +513,40 @@ export default function App() {
     setSidebarOpen(false);
   };
 
+  /** Gremienbericht: zweiseitiges A4-Dokument in neuem Fenster, Druckdialog für PDF. */
+  const openGremienbericht = () => {
+    const html = buildGremienberichtHtml({
+      heuteISO: heuteLokalISO(),
+      planstandLabel: AZA_VERSION_META[settings.azaVersion].label,
+      fkz: PROFI_STARK_FKZ,
+      plan: getAzaPlan(settings.azaVersion),
+      personal,
+      rechnungen,
+      mittelabrufe,
+      vergaben,
+      usecases,
+      vorsteuerabzugsberechtigt: !!settings.vorsteuerabzugsberechtigt,
+      fristen,
+      compliance: {
+        score: complianceShield.score,
+        quests: complianceShield.quests.map((q) => ({ title: q.title, detail: q.detail })),
+      },
+      gobdIntakt: auditVerify.valid,
+      wirkung: computeWirkung({ usecases, partners, vergaben, oekoprofitCheckups, wirkung }),
+      datenschutz: !!settings.privacyMode,
+    });
+    const win = window.open('', '_blank');
+    if (!win) {
+      alert('Pop-up blockiert: Bitte Pop-ups für dieses Dashboard erlauben.');
+      return;
+    }
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    win.focus();
+    setTimeout(() => win.print(), 400);
+  };
+
   const handleCockpitDrilldown = (page: string, filters: CockpitDrilldownFilters) => {
     setPersonalQuarterFilter(filters.personalQuarter ?? 'all');
     setRechnungenKategorieFilter(filters.rechnungenKategorie ?? 'all');
@@ -547,6 +604,7 @@ export default function App() {
   useEffect(() => { saveToStorage('midpct_buchungen', buchungen); }, [buchungen]);
   useEffect(() => { saveToStorage('midpct_uc_notes', ucNotes); }, [ucNotes]);
   useEffect(() => { saveToStorage('midpct_uc_invoices', ucInvoices); }, [ucInvoices]);
+  useEffect(() => { saveToStorage(WIRKUNG_STORAGE_KEY, wirkung); }, [wirkung]);
   useEffect(() => { saveToStorage('midpct_audit_logs', logs); }, [logs]);
   useEffect(() => { saveToStorage('midpct_usecases', usecases); }, [usecases]);
   useEffect(() => { saveToStorage('midpct_deleted_usecases', deletedUcs); }, [deletedUcs]);
@@ -571,6 +629,7 @@ export default function App() {
     if (snap.tasks) setTasks(snap.tasks);
     if (snap.ucNotes) setUcNotes(snap.ucNotes);
     if (snap.ucInvoices) setUcInvoices(snap.ucInvoices);
+    if (snap.wirkung) setWirkung(sanitizeWirkung(snap.wirkung));
     if (snap.usecases) setUsecases(snap.usecases);
     if (snap.deletedUcs) setDeletedUcs(snap.deletedUcs);
     if (snap.logs && !logSnapshot) setLogs(ensureAuditLogChain(snap.logs));
@@ -605,6 +664,7 @@ export default function App() {
     deletedUcs,
     logs,
     achievementUnlocks: achievementUnlocks ?? [],
+    wirkung,
   });
 
   // Initial server hydration check (only when served via http(s) and no offline injection)
@@ -717,6 +777,7 @@ export default function App() {
     deletedUcs,
     logs,
     achievementUnlocks,
+    wirkung,
   ]);
 
   const handleSyncWithServer = async (direction: 'push' | 'pull'): Promise<{ ok: boolean; message: string }> => {
@@ -1655,6 +1716,7 @@ export default function App() {
     localStorage.removeItem('midpct_buchungen');
     localStorage.removeItem('midpct_uc_notes');
     localStorage.removeItem('midpct_uc_invoices');
+    localStorage.removeItem(WIRKUNG_STORAGE_KEY);
     localStorage.removeItem('midpct_usecases');
     localStorage.removeItem('midpct_deleted_usecases');
     localStorage.removeItem('midpct_audit_logs');
@@ -1663,6 +1725,7 @@ export default function App() {
 
     setSettings(DEFAULT_SETTINGS);
     setMitarbeiterStamm(INITIAL_MITARBEITER_STAMM);
+    setWirkung({});
     setMitarbeiterList(['von Styp-Rekowski', 'Lena Guth', 'Lea Fischöder']);
     setPersonal(INITIAL_PERSONAL);
     setRechnungen(INITIAL_RECHNUNGEN);
@@ -1896,12 +1959,13 @@ export default function App() {
               <nav className="space-y-0.5">
                 {[
                   { key: 'cockpit', label: 'Executive Cockpit', icon: LayoutDashboard },
+                  { key: 'fristen', label: 'Fristen & Termine', icon: CalendarClock, badge: fristenDringend },
                   { key: 'budget', label: 'Budget & AZA-Plan', icon: Coins },
                   { key: 'personal', label: 'Personalkosten 0812–0820', icon: Users },
                   { key: 'rechnungen', label: 'Sachbelege 0831–0843', icon: FileSpreadsheet },
                   { key: 'mittelabrufe', label: 'Mittelabrufe & profi-online ZA', icon: ArrowDownCircle },
                   { key: 'liqui', label: 'Liquiditätsüberwachung', icon: TrendingUp },
-                ].map((item) => {
+                ].map((item: { key: string; label: string; icon: typeof TrendingUp; badge?: number }) => {
                   const Icon = item.icon;
                   const isSelected = activePage === item.key;
                   return (
@@ -1916,7 +1980,15 @@ export default function App() {
                       }`}
                     >
                       <Icon className="w-4 h-4 shrink-0" />
-                      <span className="text-left">{item.label}</span>
+                      <span className="text-left flex-1">{item.label}</span>
+                      {!!item.badge && (
+                        <span
+                          className="min-w-5 h-5 px-1.5 rounded-full bg-zs-signal-gelb text-zs-blau-schwarz text-[11px] font-semibold tabular-nums flex items-center justify-center"
+                          aria-label={`${item.badge} dringende Fristen`}
+                        >
+                          {item.badge}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -1929,6 +2001,7 @@ export default function App() {
                 {[
                   { key: 'vergaben', label: 'Vergabevorgänge', icon: Award },
                   { key: 'usecase', label: 'Use-Case Management', icon: BookOpen },
+                  { key: 'wirkung', label: 'Wirkung & Transformation', icon: Sprout },
                   { key: 'partner', label: 'Partner Datenbank', icon: Database },
                   { key: 'aufgaben', label: 'Aufgaben & To-Dos', icon: CheckSquare },
                 ].map((item) => {
@@ -2512,6 +2585,22 @@ export default function App() {
                 onNavigateToVergaben={() => navigateDirectFromMenu('vergaben')}
               />
             )}
+            {activePage === 'wirkung' && (
+              <WirkungPage
+                usecases={usecases}
+                partners={partners}
+                vergaben={vergaben}
+                oekoprofitCheckups={oekoprofitCheckups}
+                wirkung={wirkung}
+                onChange={setWirkung}
+                onOpenUseCase={(useCaseId) => handleCockpitDrilldown('usecase', { useCaseId })}
+              />
+            )}
+
+            {activePage === 'fristen' && (
+              <FristenPage fristen={fristen} onNavigate={navigateDirectFromMenu} />
+            )}
+
             {activePage === 'aufgaben' && (
               <AufgabenPage
                 tasks={tasks}
@@ -2549,6 +2638,7 @@ export default function App() {
                 settings={settings}
                 activeYear={activeYear}
                 activeYearLabel={activeYearLabel}
+                onGremienbericht={openGremienbericht}
               />
             )}
             {activePage === 'audit' && <AuditLogPage logs={logs} />}
