@@ -103,3 +103,32 @@ export function downloadCSV(filename: string, rows: (string | number)[][]): void
   link.click();
   document.body.removeChild(link);
 }
+
+// ── Förderjahr-Filter ──
+// activeYear: null = alle Jahre, 'gesamt25' = 04–12/2025, 'mrz29' = 01–03/2029, sonst '2026' usw.
+// Gleiche Regeln wie auf den Fachseiten (Personalkosten, Sachbelege, Mittelabrufe).
+
+/** Lohnbeleg nach Abrechnungsjahr und -monat. */
+export function matchesYearByMonth(jahr: number, monat: number, activeYear: string | null): boolean {
+  if (!activeYear) return true;
+  if (activeYear === 'gesamt25') return jahr === 2025 && monat >= 4;
+  if (activeYear === 'mrz29') return jahr === 2029 && monat <= 3;
+  return String(jahr) === String(activeYear);
+}
+
+/** Beleg nach Datum (YYYY-MM-DD). */
+export function matchesYearByDate(datum: string | null | undefined, activeYear: string | null): boolean {
+  if (!activeYear) return true;
+  if (!datum) return false;
+  const von = activeYear === 'gesamt25' ? '2025-04-01' : activeYear === 'mrz29' ? '2029-01-01' : `${activeYear}-01-01`;
+  const bis = activeYear === 'gesamt25' ? '2025-12-31' : activeYear === 'mrz29' ? '2029-03-31' : `${activeYear}-12-31`;
+  return datum >= von && datum <= bis;
+}
+
+/** Datensatz nach Förderjahr. */
+export function matchesYearByFoerderjahr(foerderjahr: number, activeYear: string | null): boolean {
+  if (!activeYear) return true;
+  if (activeYear === 'gesamt25') return foerderjahr === 2025;
+  if (activeYear === 'mrz29') return foerderjahr === 2029;
+  return String(foerderjahr) === String(activeYear);
+}

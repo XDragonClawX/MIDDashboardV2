@@ -1,6 +1,6 @@
 import React from 'react';
 import { PersonalEintrag, Rechnungsbeleg, Mittelabruf, UseCase, Vergabe, Task } from '../../types';
-import { formatEuro } from '../../utils';
+import { formatEuro, matchesYearByMonth, matchesYearByDate, matchesYearByFoerderjahr } from '../../utils';
 import { 
   ResponsiveContainer, 
   BarChart, 
@@ -68,9 +68,9 @@ interface ExecutiveCockpitProps {
 }
 
 export default function ExecutiveCockpit({
-  personal,
-  rechnungen,
-  mittelabrufe,
+  personal: personalAll,
+  rechnungen: rechnungenAll,
+  mittelabrufe: mittelabrufeAll,
   usecases,
   vergaben,
   activeYear,
@@ -80,6 +80,12 @@ export default function ExecutiveCockpit({
   onNavigateDetail,
 }: ExecutiveCockpitProps) {
   const chartAnimation = useChartAnimation();
+
+  // Finanzdaten auf das gewählte Förderjahr eingrenzen (gleiche Regeln wie auf den Fachseiten).
+  // Use Cases, Vergaben und Aufgaben bleiben projektweit, sie sind keinem Förderjahr zugeordnet.
+  const personal = personalAll.filter((p) => matchesYearByMonth(p.jahr, p.monat, activeYear));
+  const rechnungen = rechnungenAll.filter((r) => matchesYearByDate(r.rechnungsdatum, activeYear));
+  const mittelabrufe = mittelabrufeAll.filter((a) => matchesYearByFoerderjahr(a.foerderjahr, activeYear));
   
   const [isFlowCollapsed, setIsFlowCollapsed] = React.useState(false);
 
@@ -121,6 +127,10 @@ export default function ExecutiveCockpit({
   // Actual invoice expenses compared with the 10% allowance
   const actualInvoicesSum = rechnungen.reduce((s, r) => s + r.betragNetto, 0);
   const allowanceUtilizationRate = sachkosten > 0 ? (actualInvoicesSum / sachkosten) * 100 : 0;
+
+  // Prozentangabe nur, wenn es eine Bezugsgröße gibt; sonst "–" statt eines irreführenden "0.0%"
+  const formatRate = (rate: number, base: number) => (base > 0 ? `${rate.toFixed(1)}%` : '–');
+  const hasYearData = personal.length + rechnungen.length + mittelabrufe.length > 0;
 
   // 2. Chart Prep
   const quarterData = [1, 2, 3, 4].map((q) => {
@@ -297,7 +307,7 @@ export default function ExecutiveCockpit({
               </div>
               <div className="flex items-center gap-1">
                 <span className="text-zinc-500 font-mono text-xs">/ {formatEuro(totalFoerderungPlanSoll, 0)}</span>
-                <span className="text-[#58B49D] font-mono text-xs font-bold">({targetReachingPercentage.toFixed(1)}%)</span>
+                <span className="text-[#58B49D] font-mono text-xs font-bold">({formatRate(targetReachingPercentage, totalFoerderungPlanSoll)})</span>
               </div>
             </div>
 
@@ -310,7 +320,7 @@ export default function ExecutiveCockpit({
               </div>
               <div className="flex items-center gap-1">
                 <span className="text-zinc-500 font-mono text-xs">/ {formatEuro(sachkosten, 0)}</span>
-                <span className={`font-mono text-xs font-bold ${allowanceUtilizationRate > 100 ? 'text-red-400' : 'text-zs-signal-gelb'}`}>({allowanceUtilizationRate.toFixed(1)}%)</span>
+                <span className={`font-mono text-xs font-bold ${allowanceUtilizationRate > 100 ? 'text-red-400' : 'text-zs-signal-gelb'}`}>({formatRate(allowanceUtilizationRate, sachkosten)})</span>
               </div>
             </div>
 
@@ -330,6 +340,9 @@ export default function ExecutiveCockpit({
           <div className="bg-white/5 border border-white/10 rounded-lg p-2.5 px-4 text-right">
             <span className="text-xs uppercase text-zinc-400 block tracking-wider">Ausgewähltes Jahr</span>
             <span className="text-lg font-bold text-zs-signal-gelb font-mono block">{activeYearLabel}</span>
+            {activeYear && !hasYearData && (
+              <span className="text-xs text-zinc-400 block mt-1">Keine Buchungen in diesem Jahr</span>
+            )}
           </div>
           <span className="text-xs italic mt-auto">WIN.DN GmbH &middot; Revisionskonform</span>
         </div>
@@ -563,7 +576,7 @@ export default function ExecutiveCockpit({
                       ></div>
                     </div>
                     <span className="text-xs text-zinc-450 block text-right mt-0.5 font-mono">
-                      Sachbeleg-Ausschöpfung: {allowanceUtilizationRate.toFixed(1)}%
+                      Sachbeleg-Ausschöpfung: {formatRate(allowanceUtilizationRate, sachkosten)}
                     </span>
                   </div>
 
