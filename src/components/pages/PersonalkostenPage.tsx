@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { PersonalEintrag } from '../../types';
 import { formatEuro, formatDate, getQuarterFromMonth } from '../../utils';
+import { AnimatePresence } from 'motion/react';
+import { OverlayBackdrop, ModalPanel } from '../ui/Overlay';
 
 interface PersonalkostenPageProps {
   personal: PersonalEintrag[];
@@ -192,7 +194,7 @@ export default function PersonalkostenPage({
         <div className="flex flex-wrap gap-2.5">
           <button
             onClick={() => setShowManageNamesModal(true)}
-            className="px-4 py-2 text-xs font-semibold rounded-full border-1.5 border-zs-blau-schwarz/20 font-mono text-zs-blau-schwarz transition-all hover:bg-zs-blau-schwarz hover:text-white cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold rounded-full border-1.5 border-zs-blau-schwarz/20 font-mono text-zs-blau-schwarz transition hover:bg-zs-blau-schwarz hover:text-white cursor-pointer"
           >
             ✏️ Namen verwalten
           </button>
@@ -205,7 +207,7 @@ export default function PersonalkostenPage({
               setFormMitarbeiter(mitarbeiterList[0]);
               setShowAddModal(true);
             }}
-            className="px-5 py-2 text-xs font-bold rounded-full bg-zs-signal-gelb text-zs-blau-schwarz hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition-all shadow-xs cursor-pointer"
+            className="px-5 py-2 text-xs font-bold rounded-full bg-zs-signal-gelb text-zs-blau-schwarz hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition shadow-xs cursor-pointer"
           >
             + Eintrag erfassen
           </button>
@@ -223,7 +225,7 @@ export default function PersonalkostenPage({
                 <button
                   key={q}
                   onClick={() => onQuarterChange && onQuarterChange(q)}
-                  className={`px-3 py-1 text-xs font-mono font-semibold rounded-full border transition-all cursor-pointer ${
+                  className={`px-3 py-1 text-xs font-mono font-semibold rounded-full border transition cursor-pointer ${
                     isSelected
                       ? 'bg-zs-blau-schwarz text-white border-zs-blau-schwarz'
                       : 'bg-zinc-50 border-zinc-200 text-zinc-600 hover:bg-zinc-100'
@@ -302,7 +304,7 @@ export default function PersonalkostenPage({
                     <td className="p-3 pl-5 font-semibold text-zs-blau-schwarz text-xs">
                       <span 
                         onClick={() => handleNameClick(p)}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-zinc-100 text-zinc-800 rounded-full text-xs font-medium border border-zinc-200 cursor-pointer hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb hover:border-zs-blau-schwarz transition-all"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-zinc-100 text-zinc-800 rounded-full text-xs font-medium border border-zinc-200 cursor-pointer hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb hover:border-zs-blau-schwarz transition"
                         title="Namen ändern (Global/Einzelfall)"
                       >
                         {p.mitarbeiter}
@@ -320,7 +322,7 @@ export default function PersonalkostenPage({
                     <td className="p-3 text-center text-xs relative">
                       <button
                         onClick={() => setActiveDropdownId(activeDropdownId === p.id ? null : p.id)}
-                        className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold font-mono tracking-wider transition-all border cursor-pointer ${
+                        className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold font-mono tracking-wider transition border cursor-pointer ${
                           p.status === 'EINGEREICHT' ? 'bg-[#58B49D]/10 text-[#2a7060] border-[#58B49D]/35' :
                           p.status === 'IN_PRUEFUNG' ? 'bg-[#7F6DBA]/10 text-[#54468f] border-[#7F6DBA]/35' :
                           p.status === 'ARCHIVIERT' ? 'bg-zinc-100 text-zinc-600 border-zinc-200' :
@@ -342,7 +344,7 @@ export default function PersonalkostenPage({
                                   onUpdateEintragStatus(p.id, status);
                                   setActiveDropdownId(null);
                                 }}
-                                className="w-full text-left px-3 py-2 hover:bg-zs-signal-gelb/30 transition-all cursor-pointer"
+                                className="w-full text-left px-3 py-2 hover:bg-zs-signal-gelb/30 transition cursor-pointer"
                               >
                                 {status}
                               </button>
@@ -360,12 +362,13 @@ export default function PersonalkostenPage({
       </div>
 
       {/* ── MODAL: ADD PERSONAL ENTRY ── */}
+      <AnimatePresence>
       {showAddModal && (
-        <div className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-lg w-full overflow-hidden animate-fade-in">
+        <OverlayBackdrop className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+          <ModalPanel className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-lg w-full overflow-hidden">
             <div className="p-5 border-b border-zinc-100 flex justify-between items-center">
               <h3 className="font-display font-bold text-lg text-zs-blau-schwarz">Lohnkostensatz erfassen</h3>
-              <button onClick={() => setShowAddModal(false)} className="text-zinc-500 hover:text-zs-blau-schwarz transition-all text-xl font-bold cursor-pointer">✕</button>
+              <button onClick={() => setShowAddModal(false)} className="text-zinc-500 hover:text-zs-blau-schwarz transition text-xl font-bold cursor-pointer">✕</button>
             </div>
             <form onSubmit={handleAddEntrySubmit}>
               <div className="p-6 space-y-4">
@@ -479,29 +482,31 @@ export default function PersonalkostenPage({
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 rounded-full border border-zinc-200 text-xs font-semibold text-zinc-500 hover:bg-zinc-100 transition-all cursor-pointer"
+                  className="px-4 py-2 rounded-full border border-zinc-200 text-xs font-semibold text-zinc-500 hover:bg-zinc-100 transition cursor-pointer"
                 >
                   Abbrechen
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-full bg-zs-signal-gelb text-zs-blau-schwarz font-bold text-xs hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition-all cursor-pointer"
+                  className="px-5 py-2 rounded-full bg-zs-signal-gelb text-zs-blau-schwarz font-bold text-xs hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition cursor-pointer"
                 >
                   Eintrag speichern
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+          </ModalPanel>
+        </OverlayBackdrop>
       )}
+      </AnimatePresence>
 
       {/* ── MODAL: MANAGE NAMES ── */}
+      <AnimatePresence>
       {showManageNamesModal && (
-        <div className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-md w-full overflow-hidden animate-fade-in">
+        <OverlayBackdrop className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+          <ModalPanel className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-md w-full overflow-hidden">
             <div className="p-5 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/30">
               <h3 className="font-display font-bold text-ash-deep text-zs-blau-schwarz">Projektmitarbeiter verwalten</h3>
-              <button onClick={() => setShowManageNamesModal(false)} className="text-zinc-500 hover:text-zs-blau-schwarz transition-all text-xl font-bold cursor-pointer">✕</button>
+              <button onClick={() => setShowManageNamesModal(false)} className="text-zinc-500 hover:text-zs-blau-schwarz transition text-xl font-bold cursor-pointer">✕</button>
             </div>
             <div className="p-6 space-y-4">
               <p className="text-xs text-zinc-500 font-sans leading-relaxed">
@@ -517,7 +522,7 @@ export default function PersonalkostenPage({
                   mitarbeiterList.map((m, index) => {
                     const count = personal.filter((p) => p.mitarbeiter === m).length;
                     return (
-                      <div key={m} className="flex justify-between items-center bg-white p-2 rounded-lg border border-zinc-100 hover:border-zinc-200 transition-all">
+                      <div key={m} className="flex justify-between items-center bg-white p-2 rounded-lg border border-zinc-100 hover:border-zinc-200 transition">
                         {editingNameIndex === index ? (
                           <input
                             type="text"
@@ -560,13 +565,13 @@ export default function PersonalkostenPage({
                                   setEditingNameIndex(index);
                                   setEditingNameValue(m);
                                 }}
-                                className="px-2 py-1 rounded bg-zinc-100 hover:bg-zs-blau-schwarz hover:text-white transition-all text-xs font-semibold text-zinc-600 cursor-pointer"
+                                className="px-2 py-1 rounded bg-zinc-100 hover:bg-zs-blau-schwarz hover:text-white transition text-xs font-semibold text-zinc-600 cursor-pointer"
                               >
                                 Rumpf
                               </button>
                               <button
                                 onClick={() => handleRemoveMitarbeiterName(m)}
-                                className="px-1.5 py-1 text-xs font-semibold text-red-500 rounded hover:bg-red-50 transition-all cursor-pointer"
+                                className="px-1.5 py-1 text-xs font-semibold text-red-500 rounded hover:bg-red-50 transition cursor-pointer"
                                 title="Aus Liste löschen"
                               >
                                 &#10005;
@@ -595,7 +600,7 @@ export default function PersonalkostenPage({
                 <button
                   type="button"
                   onClick={handleAddNewMitarbeiterName}
-                  className="px-4 py-2 font-bold text-xs rounded-lg bg-zs-blau-schwarz text-zs-signal-gelb hover:opacity-95 transition-all cursor-pointer"
+                  className="px-4 py-2 font-bold text-xs rounded-lg bg-zs-blau-schwarz text-zs-signal-gelb hover:opacity-95 transition cursor-pointer"
                 >
                   + Add
                 </button>
@@ -604,14 +609,15 @@ export default function PersonalkostenPage({
             <div className="p-4 border-t border-zinc-100 flex justify-end bg-zinc-50/50">
               <button
                 onClick={() => setShowManageNamesModal(false)}
-                className="px-4 py-2 rounded-full border border-zinc-200 text-xs font-semibold text-zinc-500 hover:bg-zinc-100 transition-all cursor-pointer"
+                className="px-4 py-2 rounded-full border border-zinc-200 text-xs font-semibold text-zinc-500 hover:bg-zinc-100 transition cursor-pointer"
               >
                 Schließen
               </button>
             </div>
-          </div>
-        </div>
+          </ModalPanel>
+        </OverlayBackdrop>
       )}
+      </AnimatePresence>
     </div>
   );
 }

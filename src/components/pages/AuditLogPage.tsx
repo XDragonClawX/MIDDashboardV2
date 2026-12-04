@@ -51,7 +51,7 @@ export default function AuditLogPage({ logs }: AuditLogPageProps) {
         </div>
         <button
           onClick={downloadAuditCSV}
-          className="px-5 py-2 text-xs font-bold rounded-full bg-zs-signal-gelb text-zs-blau-schwarz hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition-all shadow-xs cursor-pointer self-start sm:self-auto"
+          className="px-5 py-2 text-xs font-bold rounded-full bg-zs-signal-gelb text-zs-blau-schwarz hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition shadow-xs cursor-pointer self-start sm:self-auto"
         >
           ⬇️ Verlauf exportieren
         </button>

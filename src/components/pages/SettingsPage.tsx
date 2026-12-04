@@ -274,7 +274,7 @@ export default function SettingsPage({
               <div className="flex justify-between items-start">
                 <div className="flex items-center gap-3">
                   <span className="p-2 bg-emerald-100 rounded-lg text-emerald-800">
-                    <CheckCircle2 className="w-5 h-5 animate-pulse" />
+                    <CheckCircle2 className="w-5 h-5" />
                   </span>
                   <div>
                     <h3 className="text-emerald-950 font-bold text-sm">Bereit für Restauration</h3>
@@ -283,7 +283,7 @@ export default function SettingsPage({
                 </div>
                 <button 
                   onClick={() => setPreviewSnapshot(null)}
-                  className="p-1 rounded-full hover:bg-emerald-100 text-[#134e4a] transition-all cursor-pointer"
+                  className="p-1 rounded-full hover:bg-emerald-100 text-[#134e4a] transition cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -327,13 +327,13 @@ export default function SettingsPage({
               <div className="mt-5 flex gap-3">
                 <button
                   onClick={() => triggerRestoreSnapshot(previewSnapshot.data)}
-                  className="flex-1 bg-emerald-700 text-white font-bold text-xs py-2.5 rounded-full hover:bg-emerald-800 shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                  className="flex-1 bg-emerald-700 text-white font-bold text-xs py-2.5 rounded-full hover:bg-emerald-800 shadow-md hover:shadow-lg transition cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   <FolderOpen className="w-4 h-4" /> Snapshot jetzt einspielen &amp; aktivieren
                 </button>
                 <button
                   onClick={() => setPreviewSnapshot(null)}
-                  className="bg-white text-emerald-800 font-bold text-xs px-4 py-2.5 rounded-full border border-emerald-200 hover:bg-emerald-50 transition-all cursor-pointer"
+                  className="bg-white text-emerald-800 font-bold text-xs px-4 py-2.5 rounded-full border border-emerald-200 hover:bg-emerald-50 transition cursor-pointer"
                 >
                   Abbrechen
                 </button>
@@ -342,7 +342,7 @@ export default function SettingsPage({
           )}
 
           {/* Backup Importer Zone */}
-          <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs relative overflow-hidden transition-all duration-300">
+          <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs relative overflow-hidden transition">
             <h3 className="font-display font-black text-sm text-[#041422] flex items-center gap-2">
               <UploadCloud className="w-4 h-4 text-[#58B49D]" /> Offline-Snapshot laden (.json)
             </h3>
@@ -355,7 +355,7 @@ export default function SettingsPage({
               onDragLeave={handleDrag}
               onDragOver={handleDrag}
               onDrop={handleDrop}
-              className={`mt-4 border-2 border-dashed rounded-xl p-8 text-center transition-all ${
+              className={`mt-4 border-2 border-dashed rounded-xl p-8 text-center transition ${
                 dragActive 
                   ? 'border-emerald-600 bg-emerald-50/50' 
                   : 'border-zinc-200 hover:border-[#58B49D] bg-zinc-50/30'
@@ -368,7 +368,7 @@ export default function SettingsPage({
                 </p>
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-4 py-1.5 text-xs font-bold rounded-full bg-[#041422] text-white hover:opacity-90 transition-all cursor-pointer mt-1"
+                  className="px-4 py-1.5 text-xs font-bold rounded-full bg-[#041422] text-white hover:opacity-90 transition cursor-pointer mt-1"
                 >
                   Datei auswählen
                 </button>
@@ -411,7 +411,7 @@ export default function SettingsPage({
               <button
                 type="submit"
                 disabled={!newSlotName.trim()}
-                className={`px-4 py-2 text-xs font-bold rounded-full flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-all ${
+                className={`px-4 py-2 text-xs font-bold rounded-full flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition ${
                   newSlotName.trim()
                     ? 'bg-[#58B49D] text-[#041422] hover:bg-[#4ea28c]'
                     : 'bg-zinc-100 text-zinc-500 cursor-not-allowed'
@@ -432,7 +432,7 @@ export default function SettingsPage({
                 localSlots.map((slot) => (
                   <div 
                     key={slot.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-3.5 rounded-xl border border-zinc-200 bg-zinc-50/40 hover:bg-zinc-50 transition-all text-xs"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-3.5 rounded-xl border border-zinc-200 bg-zinc-50/40 hover:bg-zinc-50 transition text-xs"
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-1.5">
@@ -454,14 +454,14 @@ export default function SettingsPage({
                     <div className="flex gap-1.5 self-end sm:self-center">
                       <button
                         onClick={() => handleRestoreSlot(slot)}
-                        className="bg-white hover:bg-[#041422] text-[#041422] hover:text-[#58B49D] p-2 hover:border-[#041422] font-semibold rounded-lg border border-zinc-200 transition-all cursor-pointer flex items-center justify-center gap-1 text-xs"
+                        className="bg-white hover:bg-[#041422] text-[#041422] hover:text-[#58B49D] p-2 hover:border-[#041422] font-semibold rounded-lg border border-zinc-200 transition cursor-pointer flex items-center justify-center gap-1 text-xs"
                         title="Snapshot einspielen"
                       >
                         <RotateCcw className="w-3.5 h-3.5" /> Einspielen
                       </button>
                       <button
                         onClick={() => handleDeleteSlot(slot.id)}
-                        className="text-red-650 hover:bg-red-50 p-2 rounded-lg border border-transparent hover:border-red-100 transition-all cursor-pointer"
+                        className="text-red-650 hover:bg-red-50 p-2 rounded-lg border border-transparent hover:border-red-100 transition cursor-pointer"
                         title="Snapshot löschen"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -487,7 +487,7 @@ export default function SettingsPage({
             </p>
             <button
               onClick={handleExportClick}
-              className="w-full px-4 py-2.5 text-xs font-bold rounded-full bg-[#041422] text-[#58B49D] hover:opacity-95 transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm"
+              className="w-full px-4 py-2.5 text-xs font-bold rounded-full bg-[#041422] text-[#58B49D] hover:opacity-95 transition cursor-pointer flex items-center justify-center gap-2 shadow-sm"
             >
               <DownloadCloud className="w-4 h-4" /> Backup exportieren (.json)
             </button>
@@ -506,7 +506,7 @@ export default function SettingsPage({
 
             <button
               onClick={handleResetClick}
-              className={`w-full px-4 py-2.5 text-xs font-bold rounded-full transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+              className={`w-full px-4 py-2.5 text-xs font-bold rounded-full transition cursor-pointer flex items-center justify-center gap-1.5 ${
                 resetConfirmed
                   ? 'bg-red-650 text-white animate-pulse'
                   : 'bg-red-50 text-red-650 hover:bg-red-100 border border-red-200'
@@ -552,7 +552,7 @@ export default function SettingsPage({
         </div>
         <div className="divide-y divide-zinc-100">
           {constants.map((c, i) => (
-            <div key={i} className="flex justify-between items-center p-4 text-xs font-sans hover:bg-zinc-50/30 transition-all">
+            <div key={i} className="flex justify-between items-center p-4 text-xs font-sans hover:bg-zinc-50/30 transition">
               <span className="font-semibold text-zinc-700">{c.key}</span>
               <span className="font-mono text-[#041422] font-semibold bg-zinc-100 px-3 py-1 rounded border border-zinc-150">{c.val}</span>
             </div>

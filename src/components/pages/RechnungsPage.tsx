@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { Rechnungsbeleg } from '../../types';
 import { formatEuro, formatDate, getQuarterFromMonth } from '../../utils';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, PieChart, Pie, Cell } from 'recharts';
+import { useChartAnimation } from '../../motion';
+import { AnimatePresence } from 'motion/react';
+import { OverlayBackdrop, ModalPanel } from '../ui/Overlay';
 
 interface RechnungsPageProps {
   rechnungen: Rechnungsbeleg[];
@@ -22,6 +25,7 @@ export default function RechnungsPage({
   initialCategory = 'all',
   onCategoryChange,
 }: RechnungsPageProps) {
+  const chartAnimation = useChartAnimation();
   // Local states
   const [showAddModal, setShowAddModal] = useState(false);
   const [activeDropdownId, setActiveDropdownId] = useState<number | null>(null);
@@ -170,7 +174,7 @@ export default function RechnungsPage({
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="px-5 py-2 text-xs font-bold rounded-full bg-zs-signal-gelb text-zs-blau-schwarz hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition-all shadow-xs self-start sm:self-auto cursor-pointer"
+          className="px-5 py-2 text-xs font-bold rounded-full bg-zs-signal-gelb text-zs-blau-schwarz hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition shadow-xs self-start sm:self-auto cursor-pointer"
         >
           + Neue Rechnung erfassen
         </button>
@@ -247,7 +251,7 @@ export default function RechnungsPage({
           <option value="2029">2029</option>
         </select>
         {filterKat && (
-          <span className="text-xs font-mono bg-[#BA8B68]/10 text-zs-papier-braun font-black px-2.5 py-1 rounded border border-zs-papier-braun/20 animate-pulse">
+          <span className="text-xs font-mono bg-[#BA8B68]/10 text-zs-papier-braun font-black px-2.5 py-1 rounded border border-zs-papier-braun/20">
             Gebohrt: {filterKat}
           </span>
         )}
@@ -260,7 +264,7 @@ export default function RechnungsPage({
               onCategoryChange('all');
             }
           }}
-          className="text-xs font-mono text-zinc-500 hover:text-zs-blau-schwarz transition-all cursor-pointer underline decoration-dotted ml-auto"
+          className="text-xs font-mono text-zinc-500 hover:text-zs-blau-schwarz transition cursor-pointer underline decoration-dotted ml-auto"
         >
           Filter zurücksetzen
         </button>
@@ -281,7 +285,7 @@ export default function RechnungsPage({
                     <XAxis dataKey="name" fontSize={10} stroke="#9CA3AF" tickFormatter={(v) => v.length > 11 ? `${v.slice(0, 10)}…` : v} />
                     <YAxis fontSize={9} stroke="#9CA3AF" tickFormatter={(v) => `${v} €`} />
                     <Tooltip formatter={(v: number) => [formatEuro(v, 2), '']} />
-                    <Bar dataKey="value" fill="#7F6DBA" radius={[4, 4, 0, 0]} maxBarSize={30} />
+                    <Bar {...chartAnimation} dataKey="value" fill="#7F6DBA" radius={[4, 4, 0, 0]} maxBarSize={30} />
                   </BarChart>
                 </ResponsiveContainer>
               )}
@@ -298,7 +302,7 @@ export default function RechnungsPage({
                   <div className="h-[80%] w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
-                        <Pie data={statusData} innerRadius={45} outerRadius={65} paddingAngle={2} dataKey="value">
+                        <Pie {...chartAnimation} data={statusData} innerRadius={45} outerRadius={65} paddingAngle={2} dataKey="value">
                           {statusData.map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                           ))}
@@ -374,7 +378,7 @@ export default function RechnungsPage({
                     <td className="p-3 text-center text-xs relative">
                       <button
                         onClick={() => setActiveDropdownId(activeDropdownId === r.id ? null : r.id)}
-                        className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold font-mono tracking-wider transition-all border cursor-pointer ${
+                        className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold font-mono tracking-wider transition border cursor-pointer ${
                           r.status === 'EINGEREICHT' ? 'bg-[#58B49D]/10 text-[#2a7060] border-[#58B49D]/35' :
                           r.status === 'IN_PRUEFUNG' ? 'bg-[#7F6DBA]/10 text-[#54468f] border-[#7F6DBA]/35' :
                           r.status === 'ARCHIVIERT' ? 'bg-zinc-100 text-zinc-600 border-zinc-200' :
@@ -396,7 +400,7 @@ export default function RechnungsPage({
                                   onUpdateRechnungStatus(r.id, status);
                                   setActiveDropdownId(null);
                                 }}
-                                className="w-full text-left px-3 py-2 hover:bg-zs-signal-gelb/30 transition-all cursor-pointer"
+                                className="w-full text-left px-3 py-2 hover:bg-zs-signal-gelb/30 transition cursor-pointer"
                               >
                                 {status}
                               </button>
@@ -414,12 +418,13 @@ export default function RechnungsPage({
       </div>
 
       {/* ── MODAL: SAVE ACCOUNTING INVOICE ── */}
+      <AnimatePresence>
       {showAddModal && (
-        <div className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-xl w-full overflow-hidden animate-fade-in">
+        <OverlayBackdrop className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+          <ModalPanel className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-xl w-full overflow-hidden">
             <div className="p-5 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/30">
               <h3 className="font-display font-bold text-lg text-zs-blau-schwarz">Rechnungsbeleg erfassen</h3>
-              <button onClick={() => setShowAddModal(false)} className="text-zinc-500 hover:text-zs-blau-schwarz transition-all text-xl font-bold cursor-pointer">✕</button>
+              <button onClick={() => setShowAddModal(false)} className="text-zinc-500 hover:text-zs-blau-schwarz transition text-xl font-bold cursor-pointer">✕</button>
             </div>
             <form onSubmit={handleAddSubmit}>
               <div className="p-6 space-y-4">
@@ -596,21 +601,22 @@ export default function RechnungsPage({
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 rounded-full border border-zinc-200 text-xs font-semibold text-zinc-500 hover:bg-zinc-100 transition-all cursor-pointer"
+                  className="px-4 py-2 rounded-full border border-zinc-200 text-xs font-semibold text-zinc-500 hover:bg-zinc-100 transition cursor-pointer"
                 >
                   Abbrechen
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-full bg-zs-signal-gelb text-zs-blau-schwarz font-bold text-xs hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition-all cursor-pointer"
+                  className="px-5 py-2 rounded-full bg-zs-signal-gelb text-zs-blau-schwarz font-bold text-xs hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition cursor-pointer"
                 >
                   Beleg speichern
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+          </ModalPanel>
+        </OverlayBackdrop>
       )}
+      </AnimatePresence>
     </div>
   );
 }

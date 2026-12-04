@@ -3,6 +3,9 @@ import { PersonalEintrag, Rechnungsbeleg, Mittelabruf, Buchung } from '../../typ
 import { formatEuro } from '../../utils';
 import { AZA_PLAN, AZA_JAHRE } from '../../data';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
+import { useChartAnimation } from '../../motion';
+import { AnimatePresence } from 'motion/react';
+import { OverlayBackdrop, ModalPanel } from '../ui/Overlay';
 
 interface BudgetPageProps {
   personal: PersonalEintrag[];
@@ -27,6 +30,7 @@ export default function BudgetPage({
   onAddBuchung,
   onUpdateBuchungStatus,
 }: BudgetPageProps) {
+  const chartAnimation = useChartAnimation();
   // Tabs state
   const [activeTab, setActiveTab] = useState<'kategorie' | 'jahre' | 'personal' | 'vergaben' | 'buchungen'>('kategorie');
   const [showAddBookingModal, setShowAddBookingModal] = useState(false);
@@ -93,7 +97,7 @@ export default function BudgetPage({
         </div>
         <div className="w-full bg-zinc-150 h-2.5 rounded-full overflow-hidden flex relative">
           <div
-            className={`h-full rounded-full transition-all duration-300 ${colorStyle}`}
+            className={`h-full rounded-full transition-[width] duration-300 ${colorStyle}`}
             style={{ width: `${Math.min(depletionPct, 100)}%` }}
           />
           {isExceeded && (
@@ -181,7 +185,7 @@ export default function BudgetPage({
         </div>
         <button
           onClick={() => setShowAddBookingModal(true)}
-          className="px-5 py-2 text-xs font-bold rounded-full bg-zs-signal-gelb text-zs-blau-schwarz hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition-all shadow-xs cursor-pointer align-self-start sm:align-self-auto"
+          className="px-5 py-2 text-xs font-bold rounded-full bg-zs-signal-gelb text-zs-blau-schwarz hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition shadow-xs cursor-pointer align-self-start sm:align-self-auto"
         >
           + Buchung erfassen
         </button>
@@ -192,7 +196,7 @@ export default function BudgetPage({
         <div className="flex gap-1.5 flex-wrap">
           <button
             onClick={() => onSetGlobalYear(null)}
-            className={`px-3 py-1.5 rounded-full text-xs font-mono font-medium border cursor-pointer transition-all ${
+            className={`px-3 py-1.5 rounded-full text-xs font-mono font-medium border cursor-pointer transition ${
               activeYear === null ? 'bg-zs-blau-schwarz border-zs-blau-schwarz text-zs-signal-gelb' : 'bg-zinc-50 border-zinc-200 text-zinc-500 hover:border-zinc-300'
             }`}
           >
@@ -202,7 +206,7 @@ export default function BudgetPage({
             <button
               key={y.key}
               onClick={() => onSetGlobalYear(y.key)}
-              className={`px-3 py-1.5 rounded-full text-xs font-mono font-medium border cursor-pointer transition-all ${
+              className={`px-3 py-1.5 rounded-full text-xs font-mono font-medium border cursor-pointer transition ${
                 activeYear === y.key ? 'bg-zs-blau-schwarz border-zs-blau-schwarz text-zs-signal-gelb' : 'bg-zinc-50 border-zinc-200 text-zinc-500 hover:border-zinc-300'
               }`}
             >
@@ -258,7 +262,7 @@ export default function BudgetPage({
           <div className="h-44 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={pieData} innerRadius={50} outerRadius={70} paddingAngle={3} dataKey="value">
+                <Pie {...chartAnimation} data={pieData} innerRadius={50} outerRadius={70} paddingAngle={3} dataKey="value">
                   {pieData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
@@ -286,7 +290,7 @@ export default function BudgetPage({
         <div className="flex border-b border-zinc-200 px-5 bg-zinc-50/50">
           <button
             onClick={() => setActiveTab('kategorie')}
-            className={`py-3.5 px-4 font-mono text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
+            className={`py-3.5 px-4 font-mono text-xs font-bold uppercase tracking-wider border-b-2 transition cursor-pointer ${
               activeTab === 'kategorie' ? 'border-zs-signal-gelb text-zs-blau-schwarz' : 'border-transparent text-zinc-500 hover:text-zinc-600'
             }`}
           >
@@ -294,7 +298,7 @@ export default function BudgetPage({
           </button>
           <button
             onClick={() => setActiveTab('jahre')}
-            className={`py-3.5 px-4 font-mono text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
+            className={`py-3.5 px-4 font-mono text-xs font-bold uppercase tracking-wider border-b-2 transition cursor-pointer ${
               activeTab === 'jahre' ? 'border-zs-signal-gelb text-zs-blau-schwarz' : 'border-transparent text-zinc-500 hover:text-zinc-600'
             }`}
           >
@@ -302,7 +306,7 @@ export default function BudgetPage({
           </button>
           <button
             onClick={() => setActiveTab('personal')}
-            className={`py-3.5 px-4 font-mono text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
+            className={`py-3.5 px-4 font-mono text-xs font-bold uppercase tracking-wider border-b-2 transition cursor-pointer ${
               activeTab === 'personal' ? 'border-zs-signal-gelb text-zs-blau-schwarz' : 'border-transparent text-zinc-500 hover:text-zinc-600'
             }`}
           >
@@ -310,7 +314,7 @@ export default function BudgetPage({
           </button>
           <button
             onClick={() => setActiveTab('vergaben')}
-            className={`py-3.5 px-4 font-mono text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
+            className={`py-3.5 px-4 font-mono text-xs font-bold uppercase tracking-wider border-b-2 transition cursor-pointer ${
               activeTab === 'vergaben' ? 'border-zs-signal-gelb text-zs-blau-schwarz' : 'border-transparent text-zinc-500 hover:text-zinc-600'
             }`}
           >
@@ -318,7 +322,7 @@ export default function BudgetPage({
           </button>
           <button
             onClick={() => setActiveTab('buchungen')}
-            className={`py-3.5 px-4 font-mono text-xs font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
+            className={`py-3.5 px-4 font-mono text-xs font-bold uppercase tracking-wider border-b-2 transition cursor-pointer ${
               activeTab === 'buchungen' ? 'border-zs-signal-gelb text-zs-blau-schwarz' : 'border-transparent text-zinc-500 hover:text-zinc-600'
             }`}
           >
@@ -594,7 +598,7 @@ export default function BudgetPage({
                           <td className="p-3 text-center text-xs relative">
                             <button
                               onClick={() => setActiveDropdownId(activeDropdownId === b.id ? null : b.id)}
-                              className="px-2.5 py-0.5 rounded-full text-xs font-bold font-mono tracking-wider transition-all border cursor-pointer bg-zinc-100 hover:bg-zinc-200 text-zinc-700"
+                              className="px-2.5 py-0.5 rounded-full text-xs font-bold font-mono tracking-wider transition border cursor-pointer bg-zinc-100 hover:bg-zinc-200 text-zinc-700"
                             >
                               {b.status} &nbsp;▾
                             </button>
@@ -610,7 +614,7 @@ export default function BudgetPage({
                                         onUpdateBuchungStatus(b.id, st);
                                         setActiveDropdownId(null);
                                       }}
-                                      className="w-full text-left px-3 py-2 hover:bg-zs-signal-gelb/30 transition-all cursor-pointer"
+                                      className="w-full text-left px-3 py-2 hover:bg-zs-signal-gelb/30 transition cursor-pointer"
                                     >
                                       {st}
                                     </button>
@@ -631,12 +635,13 @@ export default function BudgetPage({
       </div>
 
       {/* ── MODAL: SAVE MANUAL BOOKING ── */}
+      <AnimatePresence>
       {showAddBookingModal && (
-        <div className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-md w-full overflow-hidden animate-fade-in">
+        <OverlayBackdrop className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+          <ModalPanel className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-md w-full overflow-hidden">
             <div className="p-5 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/30">
               <h3 className="font-display font-bold text-lg text-zs-blau-schwarz">Manuelle Buchung registrieren</h3>
-              <button onClick={() => setShowAddBookingModal(false)} className="text-zinc-500 hover:text-zs-blau-schwarz transition-all text-xl font-bold cursor-pointer">✕</button>
+              <button onClick={() => setShowAddBookingModal(false)} className="text-zinc-500 hover:text-zs-blau-schwarz transition text-xl font-bold cursor-pointer">✕</button>
             </div>
             <form onSubmit={handleBookingSubmit}>
               <div className="p-6 space-y-4">
@@ -741,21 +746,22 @@ export default function BudgetPage({
                 <button
                   type="button"
                   onClick={() => setShowAddBookingModal(false)}
-                  className="px-4 py-2 rounded-full border border-zinc-200 text-xs font-semibold text-zinc-500 hover:bg-zinc-100 transition-all cursor-pointer"
+                  className="px-4 py-2 rounded-full border border-zinc-200 text-xs font-semibold text-zinc-500 hover:bg-zinc-100 transition cursor-pointer"
                 >
                   Abbrechen
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-full bg-zs-signal-gelb text-zs-blau-schwarz font-bold text-xs hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition-all cursor-pointer"
+                  className="px-5 py-2 rounded-full bg-zs-signal-gelb text-zs-blau-schwarz font-bold text-xs hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition cursor-pointer"
                 >
                   Buchung speichern
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+          </ModalPanel>
+        </OverlayBackdrop>
       )}
+      </AnimatePresence>
     </div>
   );
 }

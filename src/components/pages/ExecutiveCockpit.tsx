@@ -45,6 +45,7 @@ import {
   Compass,
   Briefcase
 } from 'lucide-react';
+import { useChartAnimation } from '../../motion';
 
 interface ExecutiveCockpitProps {
   personal: PersonalEintrag[];
@@ -76,6 +77,7 @@ export default function ExecutiveCockpit({
   onUpdateTask,
   onNavigateDetail,
 }: ExecutiveCockpitProps) {
+  const chartAnimation = useChartAnimation();
   
   const [isFlowCollapsed, setIsFlowCollapsed] = React.useState(false);
 
@@ -236,7 +238,9 @@ export default function ExecutiveCockpit({
           height: 100%;
           width: 50px;
           background: linear-gradient(90deg, transparent, #58B49D, #041422, transparent);
-          animation: flowHorizontal 2s infinite cubic-bezier(0.4, 0, 0.2, 1);
+          animation: flowHorizontal 1.6s infinite cubic-bezier(0.4, 0, 0.2, 1);
+          animation-play-state: paused;
+          opacity: 0; /* angehalten unsichtbar; die Keyframes blenden ihn bei 15 % bis 85 % ein */
         }
         .flow-line-v {
           position: relative;
@@ -254,6 +258,15 @@ export default function ExecutiveCockpit({
           height: 25px;
           background: linear-gradient(180deg, transparent, #58B49D, #041422, transparent);
           animation: flowVertical 1.6s infinite cubic-bezier(0.4, 0, 0.2, 1);
+          animation-play-state: paused;
+          opacity: 0; /* angehalten unsichtbar; die Keyframes blenden ihn bei 15 % bis 85 % ein */
+        }
+        /* Fluss nur zeigen, wenn das Panel aktiv betrachtet wird */
+        .flow-panel:hover .flow-line-h::after,
+        .flow-panel:hover .flow-line-v::after,
+        .flow-panel:focus-within .flow-line-h::after,
+        .flow-panel:focus-within .flow-line-v::after {
+          animation-play-state: running;
         }
       `}} />
       
@@ -264,7 +277,7 @@ export default function ExecutiveCockpit({
         
         <div className="space-y-2 z-10 w-full md:flex-1 md:min-w-0 md:pr-6">
           <div className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-md px-3 py-1 rounded-full text-xs font-mono tracking-widest text-[#58B49D] font-bold uppercase border border-white/5">
-            <span className="w-2 h-2 rounded-full bg-[#58B49D] animate-bubble-pulse"></span>
+            <span className="w-2 h-2 rounded-full bg-[#58B49D]"></span>
             IT-Projektsteuerung &middot; MiD-PCT
           </div>
           <h1 className="font-display text-3xl md:text-4xl font-extrabold tracking-tight">
@@ -324,7 +337,7 @@ export default function ExecutiveCockpit({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         
         {/* KPI 1: BAFA eingegangen */}
-        <div className="bg-white p-5 rounded-2xl border border-zinc-200/80 shadow-xs relative overflow-hidden transition-all duration-300 hover:shadow-md hover:border-zinc-300">
+        <div className="bg-white p-5 rounded-2xl border border-zinc-200/80 shadow-xs relative overflow-hidden transition hover:shadow-md hover:border-zinc-300">
           <div className="flex justify-between items-start">
             <span className="text-xs font-mono font-bold tracking-widest text-zinc-500 uppercase">
               BAFA EINGEGANGEN (IST)
@@ -351,7 +364,7 @@ export default function ExecutiveCockpit({
             </div>
             <div className="w-full bg-zinc-100 h-1 rounded-full overflow-hidden">
               <div 
-                className="bg-zs-blau-schwarz h-full rounded-full transition-all duration-500"
+                className="bg-zs-blau-schwarz h-full rounded-full transition-[width] duration-300"
                 style={{ width: `${Math.min(100, bafaAnteil > 0 ? (totalBafaEingegangen / bafaAnteil) * 100 : 0)}%` }}
               ></div>
             </div>
@@ -359,7 +372,7 @@ export default function ExecutiveCockpit({
         </div>
 
         {/* KPI 2: LHO NRW eingegangen */}
-        <div className="bg-white p-5 rounded-2xl border border-zinc-200/80 shadow-xs relative overflow-hidden transition-all duration-300 hover:shadow-md hover:border-zinc-300">
+        <div className="bg-white p-5 rounded-2xl border border-zinc-200/80 shadow-xs relative overflow-hidden transition hover:shadow-md hover:border-zinc-300">
           <div className="flex justify-between items-start">
             <span className="text-xs font-mono font-bold tracking-widest text-zinc-500 uppercase">
               LHO NRW EINGEGANGEN
@@ -386,7 +399,7 @@ export default function ExecutiveCockpit({
             </div>
             <div className="w-full bg-zinc-100 h-1 rounded-full overflow-hidden">
               <div 
-                className="bg-zs-textil-gruen h-full rounded-full transition-all duration-500"
+                className="bg-zs-textil-gruen h-full rounded-full transition-[width] duration-300"
                 style={{ width: `${Math.min(100, lhoAnteil > 0 ? (totalLhoEingegangen / lhoAnteil) * 100 : 0)}%` }}
               ></div>
             </div>
@@ -394,7 +407,7 @@ export default function ExecutiveCockpit({
         </div>
 
         {/* KPI 3: Global project volume */}
-        <div className="bg-white p-5 rounded-2xl border border-zinc-200/80 shadow-xs relative overflow-hidden transition-all duration-300 hover:shadow-md hover:border-zinc-300">
+        <div className="bg-white p-5 rounded-2xl border border-zinc-200/80 shadow-xs relative overflow-hidden transition hover:shadow-md hover:border-zinc-300">
           <div className="flex justify-between items-start">
             <span className="text-xs font-mono font-bold tracking-widest text-zinc-500 uppercase">
               PROJEKTVOLUMEN GESAMT
@@ -414,13 +427,13 @@ export default function ExecutiveCockpit({
           </div>
 
           <div className="mt-4 pt-1.5 border-t border-zinc-100 flex items-center justify-between gap-2 text-xs font-mono text-zinc-500">
-            <span>Projektzeitraum:</span>
+            <span>Laufzeit:</span>
             <span className="font-bold text-zinc-600 whitespace-nowrap">04/2025 – 03/2029</span>
           </div>
         </div>
 
         {/* KPI 4: Active entities */}
-        <div className="bg-white p-5 rounded-2xl border border-zinc-200/80 shadow-xs relative overflow-hidden transition-all duration-300 hover:shadow-md hover:border-zinc-300">
+        <div className="bg-white p-5 rounded-2xl border border-zinc-200/80 shadow-xs relative overflow-hidden transition hover:shadow-md hover:border-zinc-300">
           <div className="flex justify-between items-start">
             <span className="text-xs font-mono font-bold tracking-widest text-zinc-500 uppercase">
               STRUKTURELLE AKTIVITÄT
@@ -450,7 +463,7 @@ export default function ExecutiveCockpit({
       </div>
 
       {/* 3. Relational Flow Schematics: Cumulative flow calculation */}
-      <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs relative overflow-hidden transition-all duration-300">
+      <div className="flow-panel bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs relative overflow-hidden">
         <div className="absolute top-0 right-0 p-3 text-zinc-200 pointer-events-none font-bold font-mono tracking-widest text-[50px] opacity-10 select-none">
           FLOW
         </div>
@@ -466,7 +479,7 @@ export default function ExecutiveCockpit({
             }
           }}
         >
-          <Activity className="w-4 h-4 text-zs-blau-schwarz group-hover:scale-115 transition-transform duration-200" />
+          <Activity className="w-4 h-4 text-zs-blau-schwarz transition-colors" />
           <h2 className="text-xs font-mono font-bold tracking-wider text-zs-blau-schwarz uppercase group-hover:text-zinc-650 transition-colors">
             Kaskadierendes Finanz-Zuordnungsmodell (Kumuliert)
           </h2>
@@ -617,7 +630,7 @@ export default function ExecutiveCockpit({
               <div className="h-40 flex items-center justify-center relative">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
-                    <Pie
+                    <Pie {...chartAnimation}
                       data={budgetSplitData}
                       cx="50%"
                       cy="50%"
@@ -679,7 +692,7 @@ export default function ExecutiveCockpit({
                     <XAxis dataKey="name" fontSize={9} fontClassName="font-mono" stroke="#94A3B8" tickLine={false} />
                     <YAxis fontSize={8} fontClassName="font-mono" stroke="#94A3B8" tickLine={false} axisLine={false} tickFormatter={(v) => v >= 1000 ? `${(v/1000).toFixed(0)}k` : v} />
                     <Tooltip content={<CustomTooltip />} />
-                    <Bar 
+                    <Bar {...chartAnimation} 
                       name="Lohnkosten IST" 
                       dataKey="AG-Kosten" 
                       fill="#041422" 
@@ -692,7 +705,7 @@ export default function ExecutiveCockpit({
                       }}
                       className="cursor-pointer hover:opacity-85 transition-opacity"
                     />
-                    <Bar 
+                    <Bar {...chartAnimation} 
                       name="Zuwendungsfähig" 
                       dataKey="Förderfähig" 
                       fill="#cbd5e1" 
@@ -752,7 +765,7 @@ export default function ExecutiveCockpit({
                     <YAxis fontSize={8} fontClassName="font-mono" stroke="#94A3B8" tickLine={false} axisLine={false} tickFormatter={(v) => v >= 1000 ? `${(v/1000).toFixed(0)}k €` : `${v} €`} />
                     <Tooltip content={<CustomTooltip />} />
                     <Legend iconType="circle" wrapperStyle={{ fontSize: 9, fontFamily: 'monospace', paddingTop: 8 }} />
-                    <Bar 
+                    <Bar {...chartAnimation} 
                       name="Soll Beantragt" 
                       dataKey="Beantragt" 
                       fill="#94A3B8" 
@@ -770,7 +783,7 @@ export default function ExecutiveCockpit({
                       }}
                       className="cursor-pointer hover:opacity-85 transition-opacity"
                     />
-                    <Bar 
+                    <Bar {...chartAnimation} 
                       name="Ist Eingegangen" 
                       dataKey="Eingegangen" 
                       fill="#58B49D" 
@@ -814,7 +827,7 @@ export default function ExecutiveCockpit({
                       <XAxis type="number" fontSize={8} stroke="#94A3B8" tickLine={false} tickFormatter={(v) => `${(v/1000).toFixed(0)}k`} />
                       <YAxis type="category" dataKey="name" stroke="#041422" fontSize={8} tickLine={false} width={60} />
                       <Tooltip formatter={(v: number) => [formatEuro(v, 2), 'Betrag']} />
-                      <Bar 
+                      <Bar {...chartAnimation} 
                         dataKey="value" 
                         fill="#BA8B68" 
                         radius={[0, 3, 3, 0]} 
@@ -867,7 +880,7 @@ export default function ExecutiveCockpit({
                 <div className="h-28 flex items-center justify-center relative">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
-                      <Pie
+                      <Pie {...chartAnimation}
                         data={taskStatusData}
                         cx="50%"
                         cy="50%"
@@ -931,7 +944,7 @@ export default function ExecutiveCockpit({
                   tasks.filter(t => t.status !== 'erledigt').slice(0, 3).map((t) => (
                     <div 
                       key={t.id} 
-                      className="p-2 bg-zinc-50/70 border border-zinc-200 rounded-lg hover:border-zinc-300 transition-all flex items-start justify-between gap-2.5 text-xs"
+                      className="p-2 bg-zinc-50/70 border border-zinc-200 rounded-lg hover:border-zinc-300 transition flex items-start justify-between gap-2.5 text-xs"
                     >
                       <div className="flex items-start gap-2 min-w-0">
                         <button 

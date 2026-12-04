@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { Mittelabruf } from '../../types';
 import { formatEuro, formatDate } from '../../utils';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
+import { useChartAnimation } from '../../motion';
+import { AnimatePresence } from 'motion/react';
+import { OverlayBackdrop, ModalPanel } from '../ui/Overlay';
 
 interface MittelabrufePageProps {
   mittelabrufe: Mittelabruf[];
@@ -22,6 +25,7 @@ export default function MittelabrufePage({
   initialGeber = 'all',
   onGeberChange,
 }: MittelabrufePageProps) {
+  const chartAnimation = useChartAnimation();
   // Local states
   const [showAddModal, setShowAddModal] = useState(false);
   const [activeDropdownId, setActiveDropdownId] = useState<number | null>(null);
@@ -137,7 +141,7 @@ export default function MittelabrufePage({
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="px-5 py-2 text-xs font-bold rounded-full bg-zs-signal-gelb text-zs-blau-schwarz hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition-all shadow-xs cursor-pointer self-start sm:self-auto"
+          className="px-5 py-2 text-xs font-bold rounded-full bg-zs-signal-gelb text-zs-blau-schwarz hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition shadow-xs cursor-pointer self-start sm:self-auto"
         >
           + Abruf registrieren
         </button>
@@ -160,7 +164,7 @@ export default function MittelabrufePage({
             </p>
           </div>
           {daysLeft <= 30 && daysLeft > 0 && (
-            <div className="mt-4 px-3 py-2 bg-red-100 border border-red-300 rounded-lg text-xs font-mono font-bold text-red-700 animate-pulse">
+            <div role="alert" className="mt-4 px-3 py-2 bg-red-100 border border-red-300 rounded-lg text-xs font-mono font-bold text-red-700 animate-attention">
               ⚠️ DRINGLICH: Weniger als 30 Tage verbleibend!
             </div>
           )}
@@ -182,7 +186,7 @@ export default function MittelabrufePage({
               <div
                 key={item.id}
                 onClick={() => toggleCheck(item.id)}
-                className={`flex gap-3 text-xs items-start p-2.5 rounded-lg border cursor-pointer select-none transition-all ${
+                className={`flex gap-3 text-xs items-start p-2.5 rounded-lg border cursor-pointer select-none transition ${
                   item.completed
                     ? 'bg-zinc-50 border-zinc-150 text-zinc-500'
                     : 'bg-white border-zinc-200 text-zs-blau-schwarz hover:border-zinc-300'
@@ -239,8 +243,8 @@ export default function MittelabrufePage({
                   <YAxis fontSize={9} stroke="#9CA3AF" tickFormatter={(v) => `${(v/1000).toFixed(0)}k €`} />
                   <Tooltip formatter={(v: number) => [formatEuro(v, 2), '']} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Bar dataKey="Beantragt" fill="#041422" radius={[4, 4, 0, 0]} maxBarSize={30} />
-                  <Bar dataKey="Eingegangen" fill="#58B49D" radius={[4, 4, 0, 0]} maxBarSize={30} />
+                  <Bar {...chartAnimation} dataKey="Beantragt" fill="#041422" radius={[4, 4, 0, 0]} maxBarSize={30} />
+                  <Bar {...chartAnimation} dataKey="Eingegangen" fill="#58B49D" radius={[4, 4, 0, 0]} maxBarSize={30} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -269,7 +273,7 @@ export default function MittelabrufePage({
                       onGeberChange(g.key);
                     }
                   }}
-                  className={`px-3 py-1 text-xs font-mono font-semibold rounded-full border transition-all cursor-pointer ${
+                  className={`px-3 py-1 text-xs font-mono font-semibold rounded-full border transition cursor-pointer ${
                     isSelected
                       ? 'bg-zs-blau-schwarz text-white border-zs-blau-schwarz'
                       : 'bg-zinc-50 border-zinc-200 text-zinc-650 hover:bg-zinc-100'
@@ -344,7 +348,7 @@ export default function MittelabrufePage({
                       <td className="p-3 text-center text-xs relative">
                         <button
                           onClick={() => setActiveDropdownId(activeDropdownId === a.id ? null : a.id)}
-                          className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold font-mono tracking-wider transition-all border cursor-pointer ${
+                          className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold font-mono tracking-wider transition border cursor-pointer ${
                             a.status === 'EINGEREICHT' ? 'bg-[#58B49D]/10 text-[#2a7060] border-[#58B49D]/35' :
                             a.status === 'IN_PRUEFUNG' ? 'bg-[#7F6DBA]/10 text-[#54468f] border-[#7F6DBA]/35' :
                             a.status === 'ARCHIVIERT' ? 'bg-zinc-100 text-zinc-600 border-zinc-200' :
@@ -366,7 +370,7 @@ export default function MittelabrufePage({
                                     onUpdateMittelabrufStatus(a.id, status);
                                     setActiveDropdownId(null);
                                   }}
-                                  className="w-full text-left px-3 py-2 hover:bg-zs-signal-gelb/30 transition-all cursor-pointer"
+                                  className="w-full text-left px-3 py-2 hover:bg-zs-signal-gelb/30 transition cursor-pointer"
                                 >
                                   {status}
                                 </button>
@@ -385,12 +389,13 @@ export default function MittelabrufePage({
       </div>
 
       {/* ── MODAL: REGISTER DRAWING ── */}
+      <AnimatePresence>
       {showAddModal && (
-        <div className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-md w-full overflow-hidden animate-fade-in">
+        <OverlayBackdrop className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+          <ModalPanel className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-md w-full overflow-hidden">
             <div className="p-5 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/30">
               <h3 className="font-display font-bold text-lg text-zs-blau-schwarz">Mittelabruf registrieren</h3>
-              <button onClick={() => setShowAddModal(false)} className="text-zinc-500 hover:text-zs-blau-schwarz transition-all text-xl font-bold cursor-pointer">✕</button>
+              <button onClick={() => setShowAddModal(false)} className="text-zinc-500 hover:text-zs-blau-schwarz transition text-xl font-bold cursor-pointer">✕</button>
             </div>
             <form onSubmit={handleAddSubmit}>
               <div className="p-6 space-y-4">
@@ -500,21 +505,22 @@ export default function MittelabrufePage({
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 rounded-full border border-zinc-200 text-xs font-semibold text-zinc-500 hover:bg-zinc-100 transition-all cursor-pointer"
+                  className="px-4 py-2 rounded-full border border-zinc-200 text-xs font-semibold text-zinc-500 hover:bg-zinc-100 transition cursor-pointer"
                 >
                   Abbrechen
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-full bg-zs-signal-gelb text-zs-blau-schwarz font-bold text-xs hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition-all cursor-pointer"
+                  className="px-5 py-2 rounded-full bg-zs-signal-gelb text-zs-blau-schwarz font-bold text-xs hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition cursor-pointer"
                 >
                   Registrieren
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+          </ModalPanel>
+        </OverlayBackdrop>
       )}
+      </AnimatePresence>
     </div>
   );
 }

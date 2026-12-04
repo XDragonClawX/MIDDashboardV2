@@ -86,6 +86,8 @@ import ExcelImportPage from './components/pages/ExcelImportPage';
 import ReportingPage from './components/pages/ReportingPage';
 import AuditLogPage from './components/pages/AuditLogPage';
 import SettingsPage from './components/pages/SettingsPage';
+import { AnimatePresence } from 'motion/react';
+import { OverlayBackdrop, ModalPanel } from './components/ui/Overlay';
 
 export default function App() {
   // Sidebar toggler for mobile responsive
@@ -872,12 +874,14 @@ export default function App() {
     <div className="min-h-screen bg-zinc-50 flex font-sans text-zinc-800 antialiased selection:bg-zs-signal-gelb/40 selection:text-zs-blau-schwarz">
       
       {/* Sidebar background backdrop overlay for mobile/tablet */}
-      {sidebarOpen && (
-        <div 
-          className="fixed inset-0 bg-[#041422]/70 backdrop-blur-xs z-20 xl:hidden transition-opacity duration-300 cursor-pointer"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
+      <AnimatePresence>
+        {sidebarOpen && (
+          <OverlayBackdrop
+            className="fixed inset-0 bg-[#041422]/70 backdrop-blur-xs z-20 xl:hidden cursor-pointer"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+      </AnimatePresence>
 
       {/* ── SIDEBAR NAVIGATION ── */}
       <aside
@@ -896,7 +900,7 @@ export default function App() {
           <div className="px-4 mb-4">
             <button
               onClick={() => setSearchOpen(true)}
-              className="w-full relative bg-white/10 hover:bg-white/15 transition-all text-left rounded border border-white/20 p-2.5 flex items-center justify-between cursor-pointer"
+              className="w-full relative bg-white/10 hover:bg-white/15 transition text-left rounded border border-white/20 p-2.5 flex items-center justify-between cursor-pointer"
             >
               <div className="text-xs text-white/70 flex items-center gap-2">
                 <Search className="w-3.5 h-3.5 text-white/70" />
@@ -928,7 +932,7 @@ export default function App() {
                       setActivePage(item.key);
                       setSidebarOpen(false);
                     }}
-                    className={`w-full flex items-center gap-3 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${
+                    className={`w-full flex items-center gap-3 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition ${
                       isSelected
                         ? 'bg-zs-signal-gelb text-zs-blau-schwarz font-extrabold shadow-sm'
                         : 'text-zinc-450 hover:text-white hover:bg-white/5'
@@ -960,7 +964,7 @@ export default function App() {
                       setActivePage(item.key);
                       setSidebarOpen(false);
                     }}
-                    className={`w-full flex items-center gap-3 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${
+                    className={`w-full flex items-center gap-3 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition ${
                       isSelected
                         ? 'bg-zs-signal-gelb text-zs-blau-schwarz font-extrabold shadow-sm'
                         : 'text-zinc-450 hover:text-white hover:bg-white/5'
@@ -992,7 +996,7 @@ export default function App() {
                       setActivePage(item.key);
                       setSidebarOpen(false);
                     }}
-                    className={`w-full flex items-center gap-3 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${
+                    className={`w-full flex items-center gap-3 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition ${
                       isSelected
                         ? 'bg-zs-signal-gelb text-zs-blau-schwarz font-extrabold shadow-sm'
                         : 'text-zinc-450 hover:text-white hover:bg-white/5'
@@ -1023,7 +1027,7 @@ export default function App() {
                   <button
                     key={yr.label}
                     onClick={() => setActiveYear(yr.val)}
-                    className={`py-1 rounded text-center cursor-pointer transition-all font-bold ${
+                    className={`py-1 rounded text-center cursor-pointer transition font-bold ${
                       isSelected
                         ? 'bg-zs-signal-gelb text-zs-blau-schwarz'
                         : 'bg-white/10 hover:bg-white/20 text-white/80'
@@ -1064,7 +1068,7 @@ export default function App() {
               <select
                 value={activeYear || ''}
                 onChange={(e) => setActiveYear(e.target.value === '' ? null : e.target.value)}
-                className="text-xs bg-zinc-50 border border-zinc-300 rounded-full px-3.5 py-1.5 cursor-pointer font-bold text-zs-blau-schwarz outline-none hover:border-zinc-400 transition-all font-mono"
+                className="text-xs bg-zinc-50 border border-zinc-300 rounded-full px-3.5 py-1.5 cursor-pointer font-bold text-zs-blau-schwarz outline-none hover:border-zinc-400 transition font-mono"
               >
                 <option value="">Alle Förderjahre (2025-2029)</option>
                 <option value="gesamt25">2025 (Ab April-Dez)</option>
@@ -1080,7 +1084,7 @@ export default function App() {
             {/* Global search launcher widget (Strg+K) */}
             <button
               onClick={() => setSearchOpen(true)}
-              className="px-4 py-2 text-xs border border-zinc-200 rounded-full bg-zinc-50 text-zinc-400 select-none cursor-pointer flex items-center gap-3.5 hover:border-zinc-300 transition-all font-mono"
+              className="px-4 py-2 text-xs border border-zinc-200 rounded-full bg-zinc-50 text-zinc-400 select-none cursor-pointer flex items-center gap-3.5 hover:border-zinc-300 transition font-mono"
             >
               <Search className="w-3.5 h-3.5 text-zinc-400" />
               <span className="hidden sm:inline">Strg+K suchen...</span>
@@ -1088,7 +1092,7 @@ export default function App() {
             
             <div className="w-px h-6 bg-zinc-200" />
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#58B49D] animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-[#58B49D]" />
               <span className="text-xs font-mono font-bold tracking-wider text-zs-blau-schwarz uppercase">DIN-CONNECTED</span>
             </div>
           </div>
@@ -1274,10 +1278,11 @@ export default function App() {
       </div>
 
       {/* ── MODAL: GLOBAL SEARCH MODAL (Ctrl+K overlay) ── */}
+      <AnimatePresence>
       {searchOpen && (
-        <div className="fixed inset-0 bg-[#041422]/60 backdrop-blur-xs flex items-center justify-center z-50 p-4" onClick={() => setSearchOpen(false)}>
-          <div
-            className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-lg w-full overflow-hidden animate-scale-up"
+        <OverlayBackdrop className="fixed inset-0 bg-[#041422]/60 backdrop-blur-xs flex items-center justify-center z-50 p-4" onClick={() => setSearchOpen(false)}>
+          <ModalPanel
+            className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-lg w-full overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Input bar */}
@@ -1314,7 +1319,7 @@ export default function App() {
                         setSearchOpen(false);
                         setSearchQuery('');
                       }}
-                      className="flex justify-between items-center p-2.5 rounded-lg hover:bg-zs-signal-gelb/25 cursor-pointer text-xs transition-all border border-transparent hover:border-zinc-200"
+                      className="flex justify-between items-center p-2.5 rounded-lg hover:bg-zs-signal-gelb/25 cursor-pointer text-xs transition border border-transparent hover:border-zinc-200"
                     >
                       <div className="flex items-center gap-3">
                         <span className="text-xs font-mono font-bold bg-[#041422]/10 px-2 py-0.5 rounded text-zs-blau-schwarz text-left">
@@ -1333,9 +1338,10 @@ export default function App() {
               <span>Navigieren Sie per Mausklick</span>
               <span>Made in Düren &bull; WIN.DN</span>
             </div>
-          </div>
-        </div>
+          </ModalPanel>
+        </OverlayBackdrop>
       )}
+      </AnimatePresence>
     </div>
   );
 }
