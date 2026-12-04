@@ -3,6 +3,7 @@ import { PersonalEintrag } from '../../types';
 import { formatEuro, formatDate, getQuarterFromMonth } from '../../utils';
 import { AnimatePresence } from 'motion/react';
 import { OverlayBackdrop, ModalPanel } from '../ui/Overlay';
+import { AnimatedEuro } from '../ui/AnimatedEuro';
 
 interface PersonalkostenPageProps {
   personal: PersonalEintrag[];
@@ -258,13 +259,13 @@ export default function PersonalkostenPage({
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
           <div className="text-xs font-mono text-zinc-500 font-semibold text-zs-papier-braun">PLAN-AG-KOSTEN GESAMT</div>
           <div className="text-2xl font-mono font-bold text-zs-blau-schwarz mt-1">
-            {formatEuro(totAgKosten, 2)}
+            <AnimatedEuro value={totAgKosten} digits={2} />
           </div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
           <div className="text-xs font-mono text-zinc-500 font-semibold text-emerald-600">INCL. OVERHEAD FÖRDERBAR</div>
           <div className="text-2xl font-mono font-bold text-zs-textil-gruen mt-1">
-            {formatEuro(totFoerderbar, 2)}
+            <AnimatedEuro value={totFoerderbar} digits={2} />
           </div>
         </div>
       </div>

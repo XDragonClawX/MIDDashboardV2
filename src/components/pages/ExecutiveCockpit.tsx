@@ -45,7 +45,9 @@ import {
   Compass,
   Briefcase
 } from 'lucide-react';
-import { useChartAnimation } from '../../motion';
+import { useChartAnimation, transitionSlow } from '../../motion';
+import { AnimatePresence, motion } from 'motion/react';
+import { AnimatedEuro } from '../ui/AnimatedEuro';
 
 interface ExecutiveCockpitProps {
   personal: PersonalEintrag[];
@@ -209,7 +211,7 @@ export default function ExecutiveCockpit({
   };
 
   return (
-    <div className="space-y-8 animate-fade-in max-w-full">
+    <div className="space-y-8 max-w-full">
       <style dangerouslySetInnerHTML={{ __html: `
         @keyframes flowHorizontal {
           0% { left: -30%; }
@@ -349,7 +351,7 @@ export default function ExecutiveCockpit({
           
           <div className="mt-4">
             <span className="text-2xl font-mono font-extrabold text-zs-blau-schwarz block">
-              {formatEuro(totalBafaEingegangen, 2)}
+              <AnimatedEuro value={totalBafaEingegangen} digits={2} />
             </span>
             <span className="text-xs text-zinc-500 font-mono mt-0.5 block">
               Soll Bund (90%): <strong className="text-zinc-800">{formatEuro(bafaAnteil)}</strong>
@@ -384,7 +386,7 @@ export default function ExecutiveCockpit({
 
           <div className="mt-4">
             <span className="text-2xl font-mono font-extrabold text-zs-textil-gruen block">
-              {formatEuro(totalLhoEingegangen, 2)}
+              <AnimatedEuro value={totalLhoEingegangen} digits={2} />
             </span>
             <span className="text-xs text-zinc-500 font-mono mt-0.5 block">
               Soll NRW (7.5%): <strong className="text-zinc-800">{formatEuro(lhoAnteil)}</strong>
@@ -473,8 +475,10 @@ export default function ExecutiveCockpit({
           className="flex items-center gap-2 cursor-pointer select-none group focus:outline-none"
           role="button"
           tabIndex={0}
+          aria-expanded={!isFlowCollapsed}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
               setIsFlowCollapsed(!isFlowCollapsed);
             }
           }}
@@ -498,8 +502,17 @@ export default function ExecutiveCockpit({
           </div>
         </div>
 
+        <AnimatePresence initial={false}>
         {!isFlowCollapsed && (
-          <div className="animate-fade-in pt-4 mt-4 border-t border-zinc-100">
+          <motion.div
+            key="flow-content"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={transitionSlow}
+            className="overflow-hidden"
+          >
+          <div className="pt-4 mt-4 border-t border-zinc-100">
             {/* Desktop Cascading Schematic */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
               
@@ -534,7 +547,7 @@ export default function ExecutiveCockpit({
               <div className="md:col-span-3">
                 <div className="bg-gradient-to-br from-zinc-50 to-zinc-100 p-5 rounded-2xl border-2 border-zs-blau-schwarz/25 relative text-center">
                   <div className="text-xs font-mono text-zs-blau-schwarz/70 uppercase tracking-wider font-bold">C. Gesamt Förderfähig (A + B)</div>
-                  <div className="text-xl font-mono font-black text-zs-blau-schwarz mt-1.5">{formatEuro(foerderfaehig)}</div>
+                  <div className="text-xl font-mono font-black text-zs-blau-schwarz mt-1.5"><AnimatedEuro value={foerderfaehig} /></div>
                   <div className="text-xs text-zinc-500 font-mono mt-1">100% veranschlagte Summe</div>
                   
                   {/* Receipt validation metrics */}
@@ -603,7 +616,9 @@ export default function ExecutiveCockpit({
 
             </div>
           </div>
+          </motion.div>
         )}
+        </AnimatePresence>
       </div>
 
       {/* 4. MAIN THREE-COLUMN WORKSPACE - Elegant Side-By-Side Dashboard */}

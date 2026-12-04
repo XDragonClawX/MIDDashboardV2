@@ -238,7 +238,7 @@ export default function SettingsPage({
   };
 
   return (
-    <div className="space-y-8 animate-fade-in max-w-full">
+    <div className="space-y-8 max-w-full">
       
       {/* 1. Header Banner */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between bg-[#041422] text-white p-6 md:p-8 rounded-3xl relative overflow-hidden shadow-lg border border-white/5">

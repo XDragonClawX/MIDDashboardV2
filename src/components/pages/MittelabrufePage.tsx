@@ -5,6 +5,7 @@ import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Toolti
 import { useChartAnimation } from '../../motion';
 import { AnimatePresence } from 'motion/react';
 import { OverlayBackdrop, ModalPanel } from '../ui/Overlay';
+import { AnimatedEuro } from '../ui/AnimatedEuro';
 
 interface MittelabrufePageProps {
   mittelabrufe: Mittelabruf[];
@@ -213,19 +214,19 @@ export default function MittelabrufePage({
           <div className="bg-white p-5 rounded-2xl border border-zinc-200">
             <div className="text-xs font-mono text-zinc-500">BEANTRAGT IN PERIODE</div>
             <div className="text-2xl font-mono font-bold text-zs-blau-schwarz mt-1">
-              {formatEuro(totBeantragt, 2)}
+              <AnimatedEuro value={totBeantragt} digits={2} />
             </div>
           </div>
           <div className="bg-white p-5 rounded-2xl border border-zinc-200">
             <div className="text-xs font-mono text-zinc-500 font-semibold text-zs-textil-gruen">EINGEGANGEN</div>
             <div className="text-2xl font-mono font-bold text-zs-textil-gruen mt-1">
-              {formatEuro(totEingegangen, 2)}
+              <AnimatedEuro value={totEingegangen} digits={2} />
             </div>
           </div>
           <div className="bg-white p-5 rounded-2xl border border-zinc-200">
             <div className="text-xs font-mono text-zinc-500 font-semibold text-amber-500">AUSSTEHENDER BETRAG</div>
             <div className="text-2xl font-mono font-bold text-amber-500 mt-1">
-              {formatEuro(pendingFunds, 2)}
+              <AnimatedEuro value={pendingFunds} digits={2} />
             </div>
           </div>
         </div>

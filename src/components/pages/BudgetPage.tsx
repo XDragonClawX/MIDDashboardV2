@@ -6,6 +6,7 @@ import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
 import { useChartAnimation } from '../../motion';
 import { AnimatePresence } from 'motion/react';
 import { OverlayBackdrop, ModalPanel } from '../ui/Overlay';
+import { AnimatedEuro } from '../ui/AnimatedEuro';
 
 interface BudgetPageProps {
   personal: PersonalEintrag[];
@@ -224,25 +225,25 @@ export default function BudgetPage({
         <div className="bg-white p-5 rounded-xl border border-zinc-200">
           <div className="text-xs font-mono text-zinc-500">PLAN BUDGET PERIODE</div>
           <div className="text-2xl font-mono font-bold text-zs-blau-schwarz mt-1">
-            {formatEuro(totBudgetValAvailable, 2)}
+            <AnimatedEuro value={totBudgetValAvailable} digits={2} />
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-zinc-200">
           <div className="text-xs font-mono text-zinc-500">BAFA ANTEIL PLAN (90%)</div>
           <div className="text-2xl font-mono font-bold text-zs-blau-schwarz mt-1">
-            {formatEuro(bafaAnteilGlobal, 2)}
+            <AnimatedEuro value={bafaAnteilGlobal} digits={2} />
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-zinc-200">
           <div className="text-xs font-mono text-zinc-500 text-zs-textil-gruen font-semibold">LHO NRW ANTEIL PLAN (7,5%)</div>
           <div className="text-2xl font-mono font-bold text-zs-textil-gruen mt-1">
-            {formatEuro(lhoAnteilGlobal, 2)}
+            <AnimatedEuro value={lhoAnteilGlobal} digits={2} />
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-zinc-200">
           <div className="text-xs font-mono text-zinc-500 text-[#5a5a00] font-semibold">EIGENANTEIL PLAN (2,5%)</div>
           <div className="text-2xl font-mono font-bold text-[#5a5a00] mt-1">
-            {formatEuro(eigenAnteilGlobal, 2)}
+            <AnimatedEuro value={eigenAnteilGlobal} digits={2} />
           </div>
         </div>
       </div>
