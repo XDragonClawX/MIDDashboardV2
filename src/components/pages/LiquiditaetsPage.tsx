@@ -3,6 +3,7 @@ import { PersonalEintrag, Rechnungsbeleg, Mittelabruf, Buchung } from '../../typ
 import { formatEuro } from '../../utils';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, AreaChart, Area } from 'recharts';
 import { useChartAnimation } from '../../motion';
+import { AnimatedEuro } from '../ui/AnimatedEuro';
 
 interface LiquiditaetsPageProps {
   personal: PersonalEintrag[];
@@ -172,25 +173,25 @@ export default function LiquiditaetsPage({
         <div className="bg-white p-5 rounded-2xl border border-zinc-200 shadow-xs">
           <div className="text-xs font-mono text-zinc-500">FINANZ-ZUFLUSS IN PERIODE</div>
           <div className="text-2xl font-mono font-bold text-zs-textil-gruen mt-1">
-            {formatEuro(totalInflows, 2)}
+            <AnimatedEuro value={totalInflows} digits={2} />
           </div>
         </div>
         <div className="bg-white p-5 rounded-2xl border border-zinc-200 shadow-xs">
           <div className="text-xs font-mono text-zinc-500">FINANZ-ABFLUSS (AUSGABEN)</div>
           <div className="text-2xl font-mono font-bold text-red-650 mt-1" style={{ color: '#D04C3D' }}>
-            {formatEuro(totalOutflows, 2)}
+            <AnimatedEuro value={totalOutflows} digits={2} />
           </div>
         </div>
         <div className="bg-white p-5 rounded-2xl border border-zinc-200 shadow-xs">
           <div className="text-xs font-mono text-zinc-500 font-semibold text-zs-blau-schwarz">NETTO-SALDO PERIODE</div>
           <div className={`text-2xl font-mono font-bold mt-1 ${netSurplus >= 0 ? 'text-zs-textil-gruen' : 'text-red-500'}`}>
-            {netSurplus >= 0 ? '+' : ''}{formatEuro(netSurplus, 2)}
+            {netSurplus >= 0 ? '+' : ''}<AnimatedEuro value={netSurplus} digits={2} />
           </div>
         </div>
         <div className="bg-white p-5 rounded-2xl border border-zinc-200 shadow-xs">
           <div className="text-xs font-mono text-zinc-500 font-semibold text-zs-papier-braun">MAX. VORFINANZIERUNGSBEDARF</div>
           <div className="text-2xl font-mono font-bold text-zs-papier-braun mt-1">
-            {formatEuro(Math.abs(maxPreFinanceRequired), 2)}
+            <AnimatedEuro value={Math.abs(maxPreFinanceRequired)} digits={2} />
           </div>
         </div>
       </div>

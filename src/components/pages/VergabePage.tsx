@@ -3,6 +3,7 @@ import { Vergabe, Task } from '../../types';
 import { formatEuro, formatDate } from '../../utils';
 import { AnimatePresence } from 'motion/react';
 import { OverlayBackdrop, ModalPanel } from '../ui/Overlay';
+import { AnimatedEuro } from '../ui/AnimatedEuro';
 
 interface VergabePageProps {
   vergaben: Vergabe[];
@@ -181,7 +182,7 @@ export default function VergabePage({
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
           <div className="text-xs font-mono text-zinc-500 font-semibold text-zs-textil-gruen">AUFTRAGSWERT PROZESS</div>
           <div className="text-2xl font-mono font-bold text-zs-textil-gruen mt-1">
-            {formatEuro(totalVolume, 2)}
+            <AnimatedEuro value={totalVolume} digits={2} />
           </div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-zinc-200">

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   PersonalEintrag,
   Rechnungsbeleg,
@@ -86,7 +86,8 @@ import ExcelImportPage from './components/pages/ExcelImportPage';
 import ReportingPage from './components/pages/ReportingPage';
 import AuditLogPage from './components/pages/AuditLogPage';
 import SettingsPage from './components/pages/SettingsPage';
-import { AnimatePresence } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
+import { transitionBase } from './motion';
 import { OverlayBackdrop, ModalPanel } from './components/ui/Overlay';
 
 export default function App() {
@@ -152,6 +153,12 @@ export default function App() {
 
   // Navigations page
   const [activePage, setActivePage] = useState<string>('cockpit');
+
+  // Beim Seitenwechsel nach oben scrollen, damit die neue Seite von vorn beginnt
+  const mainRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 });
+  }, [activePage]);
 
   // Filter year
   const [activeYear, setActiveYear] = useState<string | null>(null);
@@ -1099,8 +1106,15 @@ export default function App() {
         </header>
 
         {/* ── CORE VIEW PAGES INJECTOR ── */}
-        <main className="flex-grow p-6 overflow-y-auto scrollbar-thin bg-zinc-50/50 print:p-0">
-          <div className={`${activePage === 'cockpit' ? 'max-w-full px-2 lg:px-6' : 'max-w-7xl'} mx-auto pb-12 print:pb-0`}>
+        <main ref={mainRef} className="flex-grow p-6 overflow-y-auto scrollbar-thin bg-zinc-50/50 print:p-0">
+          {/* Seitenwechsel: eine kurze Einblendung für alle Module (key erzwingt Neustart) */}
+          <motion.div
+            key={activePage}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={transitionBase}
+            className={`${activePage === 'cockpit' ? 'max-w-full px-2 lg:px-6' : 'max-w-7xl'} mx-auto pb-12 print:pb-0`}
+          >
             {activePage === 'cockpit' && (
               <ExecutiveCockpit
                 personal={personal}
@@ -1273,7 +1287,7 @@ export default function App() {
                 exportDatabaseSnapshot={exportDatabaseSnapshot}
               />
             )}
-          </div>
+          </motion.div>
         </main>
       </div>
 

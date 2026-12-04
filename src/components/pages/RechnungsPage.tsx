@@ -5,6 +5,7 @@ import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Toolti
 import { useChartAnimation } from '../../motion';
 import { AnimatePresence } from 'motion/react';
 import { OverlayBackdrop, ModalPanel } from '../ui/Overlay';
+import { AnimatedEuro } from '../ui/AnimatedEuro';
 
 interface RechnungsPageProps {
   rechnungen: Rechnungsbeleg[];
@@ -191,19 +192,19 @@ export default function RechnungsPage({
         <div className="bg-white p-5 rounded-xl border border-zinc-200">
           <div className="text-xs font-mono text-zinc-500">KOSTEN NETTO GESAMT</div>
           <div className="text-2xl font-mono font-bold text-zs-blau-schwarz mt-1">
-            {formatEuro(totNetto, 2)}
+            <AnimatedEuro value={totNetto} digits={2} />
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-zinc-200">
           <div className="text-xs font-mono font-semibold tracking-wider text-emerald-600 uppercase">FÖRDERFÄHIG BRUTTO</div>
           <div className="text-2xl font-mono font-bold text-zs-textil-gruen mt-1">
-            {formatEuro(totFoerdNetto, 2)}
+            <AnimatedEuro value={totFoerdNetto} digits={2} />
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-zinc-200 relative">
           <div className="text-xs font-mono font-semibold tracking-wider text-red-600 uppercase">NICHT FÖRDERFÄHIG</div>
           <div className="text-2xl font-mono font-bold text-red-600 mt-1">
-            {formatEuro(totNichtFoerdNetto, 2)}
+            <AnimatedEuro value={totNichtFoerdNetto} digits={2} />
           </div>
         </div>
       </div>
