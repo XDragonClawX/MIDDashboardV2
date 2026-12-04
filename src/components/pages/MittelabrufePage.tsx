@@ -46,6 +46,8 @@ import {
   Trophy,
   DownloadCloud,
 } from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
+import { ModalForm, OverlayBackdrop } from '../ui/Overlay';
 
 export type MittelabrufeSubTab = 'za-rechner' | 'abrufe';
 export type AbrufStatusFilter = 'all' | 'open' | 'paid';
@@ -529,7 +531,7 @@ export default function MittelabrufePage({
 
             <div className={`w-full h-1.5 rounded-full overflow-hidden ${gamificationEnabled ? 'bg-white/10' : 'bg-zinc-100'}`}>
               <div
-                className={`h-full transition-all duration-500 ${
+                className={`h-full transition-[width] duration-300 ${
                   bossEvent.trophyUnlocked
                     ? 'bg-emerald-500'
                     : gamificationEnabled
@@ -595,7 +597,7 @@ export default function MittelabrufePage({
                     <div
                       key={z.id}
                       onClick={() => setSelectedZaId(z.id)}
-                      className={`p-3 rounded-xl border transition-all cursor-pointer ${
+                      className={`p-3 rounded-xl border transition cursor-pointer ${
                         isSel
                           ? 'border-zs-blau-schwarz bg-[#041422]/[0.03]'
                           : 'border-zinc-200 hover:border-zinc-300 bg-white'
@@ -1124,12 +1126,13 @@ export default function MittelabrufePage({
       )}
 
       {/* Modal: Neuer Mittelabruf */}
+      <AnimatePresence>
       {showNewAbrufModal && (
-        <div
+        <OverlayBackdrop
           className="fixed inset-0 bg-[#041422]/60 backdrop-blur-xs flex items-center justify-center z-50 p-4"
           onClick={() => setShowNewAbrufModal(false)}
         >
-          <form
+          <ModalForm
             onSubmit={handleAbrufSubmit}
             onClick={(e) => e.stopPropagation()}
             className="bg-white rounded-2xl border border-zinc-200 max-w-md w-full p-6 space-y-4 shadow-2xl"
@@ -1216,9 +1219,10 @@ export default function MittelabrufePage({
                 Speichern
               </button>
             </div>
-          </form>
-        </div>
+          </ModalForm>
+        </OverlayBackdrop>
       )}
+      </AnimatePresence>
     </div>
   );
 }

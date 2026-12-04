@@ -25,6 +25,9 @@ import {
   ShieldAlert,
   Info,
 } from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
+import { ModalForm, OverlayBackdrop } from '../ui/Overlay';
+import { AnimatedEuro } from '../ui/AnimatedEuro';
 
 interface RechnungsPageProps {
   rechnungen: Rechnungsbeleg[];
@@ -276,19 +279,19 @@ export default function RechnungsPage({
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
           <div className="text-xs font-mono text-zinc-500 uppercase">Förderfähige Ausgaben (gefiltert)</div>
           <div className="text-2xl font-mono font-bold text-zs-blau-schwarz tabular-nums mt-1">
-            {formatEuro(totalFoerderfaehig, 2)}
+            <AnimatedEuro value={totalFoerderfaehig} digits={2} />
           </div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
           <div className="text-xs font-mono text-zinc-500 uppercase">90 % Bundesanteil (BAFA)</div>
           <div className="text-2xl font-mono font-bold text-[#58B49D] tabular-nums mt-1">
-            {formatEuro(totalSplit.bund90, 2)}
+            <AnimatedEuro value={totalSplit.bund90} digits={2} />
           </div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
           <div className="text-xs font-mono text-zinc-500 uppercase">10 % Eigenanteil (WIN.DN)</div>
           <div className="text-2xl font-mono font-bold text-[#BA8B68] tabular-nums mt-1">
-            {formatEuro(totalSplit.eigen10, 2)}
+            <AnimatedEuro value={totalSplit.eigen10} digits={2} />
           </div>
         </div>
       </div>
@@ -431,12 +434,13 @@ export default function RechnungsPage({
       </div>
 
       {/* Modal: Sachbeleg erfassen */}
+      <AnimatePresence>
       {showAddModal && (
-        <div
+        <OverlayBackdrop
           className="fixed inset-0 bg-[#041422]/60 backdrop-blur-xs flex items-center justify-center z-50 p-4"
           onClick={() => setShowAddModal(false)}
         >
-          <form
+          <ModalForm
             onSubmit={handleSubmit}
             onClick={(e) => e.stopPropagation()}
             className="bg-white rounded-2xl border border-zinc-200 max-w-2xl w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto"
@@ -644,9 +648,10 @@ export default function RechnungsPage({
                 Beleg speichern
               </button>
             </div>
-          </form>
-        </div>
+          </ModalForm>
+        </OverlayBackdrop>
       )}
+      </AnimatePresence>
     </div>
   );
 }

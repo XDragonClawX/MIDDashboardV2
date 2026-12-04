@@ -109,6 +109,9 @@ import ReportingPage from './components/pages/ReportingPage';
 import AuditLogPage from './components/pages/AuditLogPage';
 import SettingsPage from './components/pages/SettingsPage';
 import TVoDRechnerPage from './components/pages/TVoDRechnerPage';
+import { AnimatePresence, motion } from 'motion/react';
+import { transitionBase } from './motion';
+import { ModalPanel, OverlayBackdrop } from './components/ui/Overlay';
 
 declare global {
   interface Window {
@@ -355,6 +358,12 @@ export default function App() {
 
   // Navigation & filter states
   const [activePage, setActivePage] = useState<string>('cockpit');
+
+  // Beim Seitenwechsel nach oben scrollen, damit die neue Seite von vorn beginnt
+  const mainRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 });
+  }, [activePage]);
   const [activeYear, setActiveYear] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -1825,12 +1834,14 @@ export default function App() {
   return (
     <div className="min-h-screen bg-zinc-50 flex font-sans text-zinc-800 antialiased selection:bg-zs-signal-gelb/40 selection:text-zs-blau-schwarz">
       {/* Sidebar background backdrop overlay for mobile/tablet */}
+      <AnimatePresence>
       {sidebarOpen && !settings.boardroomMode && (
-        <div
-          className="fixed inset-0 bg-[#041422]/70 backdrop-blur-xs z-20 xl:hidden transition-opacity duration-300 cursor-pointer"
+        <OverlayBackdrop
+          className="fixed inset-0 bg-[#041422]/70 backdrop-blur-xs z-20 xl:hidden cursor-pointer"
           onClick={() => setSidebarOpen(false)}
         />
       )}
+      </AnimatePresence>
 
       {/* ── SIDEBAR NAVIGATION (hidden cleanly in Boardroom mode or Print) ── */}
       {!settings.boardroomMode && (
@@ -1852,7 +1863,7 @@ export default function App() {
             <div className="px-4 mb-4">
               <button
                 onClick={() => setSearchOpen(true)}
-                className="w-full relative bg-white/10 hover:bg-white/15 transition-all text-left rounded border border-white/20 p-2.5 flex items-center justify-between cursor-pointer"
+                className="w-full relative bg-white/10 hover:bg-white/15 transition text-left rounded border border-white/20 p-2.5 flex items-center justify-between cursor-pointer"
               >
                 <div className="text-xs text-white/70 flex items-center gap-2">
                   <Search className="w-3.5 h-3.5 text-white/70" />
@@ -1881,7 +1892,7 @@ export default function App() {
                     <button
                       key={item.key}
                       onClick={() => navigateDirectFromMenu(item.key)}
-                      className={`w-full flex items-center gap-3 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition-all cursor-pointer ${
+                      className={`w-full flex items-center gap-3 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition cursor-pointer ${
                         isSelected
                           ? 'bg-zs-signal-gelb text-zs-blau-schwarz font-extrabold shadow-sm'
                           : 'text-zinc-400 hover:text-white hover:bg-white/5'
@@ -1910,7 +1921,7 @@ export default function App() {
                     <button
                       key={item.key}
                       onClick={() => navigateDirectFromMenu(item.key)}
-                      className={`w-full flex items-center gap-3 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition-all cursor-pointer ${
+                      className={`w-full flex items-center gap-3 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition cursor-pointer ${
                         isSelected
                           ? 'bg-zs-signal-gelb text-zs-blau-schwarz font-extrabold shadow-sm'
                           : 'text-zinc-400 hover:text-white hover:bg-white/5'
@@ -1940,7 +1951,7 @@ export default function App() {
                     <button
                       key={item.key}
                       onClick={() => navigateDirectFromMenu(item.key)}
-                      className={`w-full flex items-center gap-3 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition-all cursor-pointer ${
+                      className={`w-full flex items-center gap-3 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition cursor-pointer ${
                         isSelected
                           ? 'bg-zs-signal-gelb text-zs-blau-schwarz font-extrabold shadow-sm'
                           : 'text-zinc-400 hover:text-white hover:bg-white/5'
@@ -1971,7 +1982,7 @@ export default function App() {
                     <button
                       key={yr.label}
                       onClick={() => setActiveYear(yr.val)}
-                      className={`py-1 rounded text-center cursor-pointer transition-all font-bold ${
+                      className={`py-1 rounded text-center cursor-pointer transition font-bold ${
                         isSelected
                           ? 'bg-zs-signal-gelb text-zs-blau-schwarz'
                           : 'bg-white/10 hover:bg-white/20 text-white/80'
@@ -2024,7 +2035,7 @@ export default function App() {
               <select
                 value={activeYear || ''}
                 onChange={(e) => setActiveYear(e.target.value === '' ? null : e.target.value)}
-                className="text-xs bg-zinc-50 border border-zinc-300 rounded-full px-3 py-1.5 cursor-pointer font-bold text-zs-blau-schwarz outline-none hover:border-zinc-400 transition-all font-mono"
+                className="text-xs bg-zinc-50 border border-zinc-300 rounded-full px-3 py-1.5 cursor-pointer font-bold text-zs-blau-schwarz outline-none hover:border-zinc-400 transition font-mono"
               >
                 <option value="">Alle Förderjahre (2025–2029)</option>
                 <option value="gesamt25">2025 (Apr–Dez)</option>
@@ -2039,7 +2050,7 @@ export default function App() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setSearchOpen(true)}
-              className="px-3 py-1.5 text-xs border border-zinc-200 rounded-lg bg-zinc-50 text-zinc-500 select-none cursor-pointer flex items-center gap-2 hover:border-zinc-300 transition-all font-mono"
+              className="px-3 py-1.5 text-xs border border-zinc-200 rounded-lg bg-zinc-50 text-zinc-500 select-none cursor-pointer flex items-center gap-2 hover:border-zinc-300 transition font-mono"
             >
               <Search className="w-3.5 h-3.5 text-zinc-500" />
               <span className="hidden md:inline">Strg+K</span>
@@ -2227,7 +2238,7 @@ export default function App() {
         </header>
 
         {/* ── CORE VIEW PAGES INJECTOR ── */}
-        <main className="flex-grow p-6 overflow-y-auto scrollbar-thin bg-zinc-50/50 print:p-0 print:bg-white">
+        <main ref={mainRef} className="flex-grow p-6 overflow-y-auto scrollbar-thin bg-zinc-50/50 print:p-0 print:bg-white">
           {/* DIN-A4 WIN.DN Print Letterhead */}
           <div className="print-letterhead hidden print:flex items-end justify-between mb-6 pb-3 border-b-2 border-[#041422]">
             <div>
@@ -2247,7 +2258,12 @@ export default function App() {
             </div>
           </div>
 
-          <div
+          {/* Seitenwechsel: eine kurze Einblendung für alle Module (key erzwingt Neustart) */}
+          <motion.div
+            key={activePage}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={transitionBase}
             className={`${
               activePage === 'cockpit' || settings.boardroomMode ? 'max-w-full px-2 lg:px-6' : 'max-w-7xl'
             } mx-auto pb-12 print:pb-0 print:max-w-full print:px-0`}
@@ -2477,7 +2493,7 @@ export default function App() {
                 exportDatabaseSnapshot={exportDatabaseSnapshot}
               />
             )}
-          </div>
+          </motion.div>
         </main>
       </div>
 
@@ -2487,13 +2503,14 @@ export default function App() {
       )}
 
       {/* ── MODAL: GLOBAL SEARCH MODAL (Ctrl+K overlay) ── */}
+      <AnimatePresence>
       {searchOpen && (
-        <div
+        <OverlayBackdrop
           className="fixed inset-0 bg-[#041422]/60 backdrop-blur-xs flex items-center justify-center z-50 p-4"
           onClick={() => setSearchOpen(false)}
         >
-          <div
-            className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-lg w-full overflow-hidden animate-fade-in animate-scale-up"
+          <ModalPanel
+            className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-lg w-full overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-4 border-b border-zinc-200 flex items-center gap-3">
@@ -2530,7 +2547,7 @@ export default function App() {
                         setSearchOpen(false);
                         setSearchQuery('');
                       }}
-                      className="flex justify-between items-center p-2.5 rounded-lg hover:bg-zs-signal-gelb/25 cursor-pointer text-xs transition-all border border-transparent hover:border-zinc-200"
+                      className="flex justify-between items-center p-2.5 rounded-lg hover:bg-zs-signal-gelb/25 cursor-pointer text-xs transition border border-transparent hover:border-zinc-200"
                     >
                       <div className="flex items-center gap-3">
                         <span className="text-xs font-mono font-bold bg-[#041422]/10 px-2 py-0.5 rounded text-zs-blau-schwarz text-left">
@@ -2549,9 +2566,10 @@ export default function App() {
               <span>Navigieren Sie per Mausklick</span>
               <span>Made in Düren &bull; WIN.DN</span>
             </div>
-          </div>
-        </div>
+          </ModalPanel>
+        </OverlayBackdrop>
       )}
+      </AnimatePresence>
     </div>
   );
 }

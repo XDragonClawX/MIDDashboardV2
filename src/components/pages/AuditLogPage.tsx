@@ -70,7 +70,7 @@ export default function AuditLogPage({ logs }: AuditLogPageProps) {
         </div>
         <button
           onClick={downloadAuditCSV}
-          className="px-5 py-2 text-xs font-bold rounded-full bg-zs-signal-gelb text-zs-blau-schwarz hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition-all shadow-xs cursor-pointer self-start sm:self-auto flex items-center gap-1.5"
+          className="px-5 py-2 text-xs font-bold rounded-full bg-zs-signal-gelb text-zs-blau-schwarz hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition shadow-xs cursor-pointer self-start sm:self-auto flex items-center gap-1.5"
         >
           <Download className="w-3.5 h-3.5" />
           <span>GoBD-Log exportieren (.csv)</span>

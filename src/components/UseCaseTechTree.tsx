@@ -298,7 +298,7 @@ export default function UseCaseTechTree({
                       key={u.id}
                       type="button"
                       onClick={() => onSelectUseCase(u.id)}
-                      className={`w-full text-left p-2.5 rounded-lg border transition-all cursor-pointer ${
+                      className={`w-full text-left p-2.5 rounded-lg border transition cursor-pointer ${
                         isDone
                           ? 'bg-emerald-50/70 border-[#10B981] hover:bg-emerald-50'
                           : isActive
@@ -385,7 +385,7 @@ export default function UseCaseTechTree({
                             key={cand.id}
                             type="button"
                             onClick={() => handleAddCandidate(cand)}
-                            className="w-full text-left p-2.5 rounded-lg border border-dashed border-zinc-300 bg-white/80 hover:border-[#0A2B32] hover:bg-white transition-all cursor-pointer"
+                            className="w-full text-left p-2.5 rounded-lg border border-dashed border-zinc-300 bg-white/80 hover:border-[#0A2B32] hover:bg-white transition cursor-pointer"
                           >
                             <div className="flex items-center justify-between text-xs font-mono text-zinc-500">
                               <span className="font-bold text-zs-deep-teal truncate">
@@ -426,7 +426,7 @@ export default function UseCaseTechTree({
                   </div>
                   <div className="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-[#00B4D8] to-[#10B981] transition-all duration-300"
+                      className="h-full bg-gradient-to-r from-[#00B4D8] to-[#10B981] transition-[width] duration-300"
                       style={{ width: `${endgame.readinessPct}%` }}
                     />
                   </div>

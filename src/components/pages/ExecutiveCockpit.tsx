@@ -77,6 +77,8 @@ import {
   Lock,
   Sparkles,
 } from 'lucide-react';
+import { useChartAnimation } from '../../motion';
+import { AnimatedEuro } from '../ui/AnimatedEuro';
 
 export interface CockpitDrilldownFilters {
   personalQuarter?: string;
@@ -132,6 +134,7 @@ export default function ExecutiveCockpit({
   onUpdateUseCase,
   onNavigateDetail,
 }: ExecutiveCockpitProps) {
+  const chartAnimation = useChartAnimation();
   const gamificationEnabled = settings.gamificationMode !== false;
   const activePlan = useMemo(() => getAzaPlan(settings.azaVersion), [settings.azaVersion]);
   const azaMeta = AZA_VERSION_META[settings.azaVersion];
@@ -526,7 +529,7 @@ export default function ExecutiveCockpit({
               budgetFocus: 'bundesmittel',
             })
           }
-          className="text-left bg-white p-6 rounded-xl border border-zinc-200 hover:border-zs-blau-schwarz transition-all flex flex-col justify-between cursor-pointer group"
+          className="text-left bg-white p-6 rounded-xl border border-zinc-200 hover:border-zs-blau-schwarz transition flex flex-col justify-between cursor-pointer group"
         >
           <div>
             <div className="flex items-center justify-between">
@@ -539,7 +542,7 @@ export default function ExecutiveCockpit({
               </span>
             </div>
             <div className="font-mono text-3xl font-bold text-zs-blau-schwarz tabular-nums mt-3">
-              {formatEuro(bafaRest, 2)}
+              <AnimatedEuro value={bafaRest} digits={2} />
             </div>
             <p className="text-xs text-zinc-500 mt-1 tabular-nums">
               Restbudget Bund aus {formatEuro(planSplit.bund90, 2)} ({bafaQuotePct.toFixed(1)} % abgerufen)
@@ -547,7 +550,7 @@ export default function ExecutiveCockpit({
           </div>
           <div className="mt-4 w-full bg-zinc-100 h-2 rounded-full overflow-hidden">
             <div
-              className="bg-zs-blau-schwarz h-full transition-all duration-300"
+              className="bg-zs-blau-schwarz h-full transition-[width] duration-300"
               style={{ width: `${bafaQuotePct}%` }}
             />
           </div>
@@ -561,7 +564,7 @@ export default function ExecutiveCockpit({
               budgetFocus: 'eigenanteil',
             })
           }
-          className="text-left bg-white p-6 rounded-xl border border-zinc-200 hover:border-[#BA8B68] transition-all flex flex-col justify-between cursor-pointer group"
+          className="text-left bg-white p-6 rounded-xl border border-zinc-200 hover:border-[#BA8B68] transition flex flex-col justify-between cursor-pointer group"
         >
           <div>
             <div className="flex items-center justify-between">
@@ -574,7 +577,7 @@ export default function ExecutiveCockpit({
               </span>
             </div>
             <div className="font-mono text-3xl font-bold text-[#BA8B68] tabular-nums mt-3">
-              {formatEuro(istSplit.eigen10, 2)}
+              <AnimatedEuro value={istSplit.eigen10} digits={2} />
             </div>
             <p className="text-xs text-zinc-500 mt-1 tabular-nums">
               Erbrachter Eigenanteil von {formatEuro(planSplit.eigen10, 2)} Plan-Soll ({eigenQuotePct.toFixed(1)} %)
@@ -582,7 +585,7 @@ export default function ExecutiveCockpit({
           </div>
           <div className="mt-4 w-full bg-zinc-100 h-2 rounded-full overflow-hidden">
             <div
-              className="bg-[#BA8B68] h-full transition-all duration-300"
+              className="bg-[#BA8B68] h-full transition-[width] duration-300"
               style={{ width: `${eigenQuotePct}%` }}
             />
           </div>
@@ -596,7 +599,7 @@ export default function ExecutiveCockpit({
               mittelabrufeStatusFilter: 'open',
             })
           }
-          className="text-left bg-white p-6 rounded-xl border border-zinc-200 hover:border-[#58B49D] transition-all flex flex-col justify-between cursor-pointer group"
+          className="text-left bg-white p-6 rounded-xl border border-zinc-200 hover:border-[#58B49D] transition flex flex-col justify-between cursor-pointer group"
         >
           <div>
             <div className="flex items-center justify-between">
@@ -609,7 +612,7 @@ export default function ExecutiveCockpit({
               </span>
             </div>
             <div className="font-mono text-3xl font-bold text-[#58B49D] tabular-nums mt-3">
-              {formatEuro(offeneForderungen, 2)}
+              <AnimatedEuro value={offeneForderungen} digits={2} />
             </div>
             <p className="text-xs text-zinc-500 mt-1 tabular-nums">
               {latestZa
@@ -745,8 +748,8 @@ export default function ExecutiveCockpit({
                     borderColor: '#e4e4e7',
                   }}
                 />
-                <Bar dataKey="Plan" fill="#e4e4e7" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Ist" fill="#041422" radius={[4, 4, 0, 0]} />
+                <Bar {...chartAnimation} dataKey="Plan" fill="#e4e4e7" radius={[4, 4, 0, 0]} />
+                <Bar {...chartAnimation} dataKey="Ist" fill="#041422" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -762,7 +765,7 @@ export default function ExecutiveCockpit({
               Kassenschluss 15.11. &middot; Verfalls-Radar Pos. 0835
             </div>
             <div className="font-mono text-2xl font-bold text-zs-blau-schwarz tabular-nums mt-2">
-              {formatEuro(unspentAlert2026.rest0835, 2)}
+              <AnimatedEuro value={unspentAlert2026.rest0835} digits={2} />
             </div>
             <p className="text-xs text-zinc-500 mt-1">
               Offenes Restbudget in Vergaben/Fremdleistungen ({unspentAlert2026.ratioOpen.toFixed(1)} % unverausgabt). Bei Nichtabruf bis 15.11. rechtzeitig Übertragungsantrag (Referat 424) stellen.
@@ -892,7 +895,7 @@ export default function ExecutiveCockpit({
               </div>
               <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden">
                 <div
-                  className="bg-[#10B981] h-full transition-all duration-300"
+                  className="bg-[#10B981] h-full transition-[width] duration-300"
                   style={{ width: `${bossEvent.progressPct}%` }}
                 />
               </div>

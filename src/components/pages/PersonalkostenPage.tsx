@@ -20,6 +20,9 @@ import {
   EyeOff,
   Users,
 } from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
+import { ModalForm, OverlayBackdrop } from '../ui/Overlay';
+import { AnimatedEuro } from '../ui/AnimatedEuro';
 
 export const TVOED_VKA_TABLE: Record<string, number[]> = {
   'E 9b': [3509.76, 3765.81, 3934.04, 4399.83, 4778.18, 5055.34],
@@ -388,31 +391,31 @@ export default function PersonalkostenPage({
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
           <div className="text-xs font-mono text-zinc-500 uppercase">Pos. 0812 (Angestellte)</div>
           <div className="text-xl font-mono font-bold text-zs-blau-schwarz tabular-nums mt-1">
-            {formatEuro(profiSplit.pos0812, 2)}
+            <AnimatedEuro value={profiSplit.pos0812} digits={2} />
           </div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
           <div className="text-xs font-mono text-zinc-500 uppercase">Pos. 0817 (Aushilfen/SHK)</div>
           <div className="text-xl font-mono font-bold text-zs-blau-schwarz tabular-nums mt-1">
-            {formatEuro(profiSplit.pos0817, 2)}
+            <AnimatedEuro value={profiSplit.pos0817} digits={2} />
           </div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
           <div className="text-xs font-mono text-zinc-500 uppercase">Pos. 0820 (Sozialabgaben)</div>
           <div className="text-xl font-mono font-bold text-[#58B49D] tabular-nums mt-1">
-            {formatEuro(profiSplit.pos0820, 2)}
+            <AnimatedEuro value={profiSplit.pos0820} digits={2} />
           </div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
           <div className="text-xs font-mono text-zinc-500 uppercase">Pos. 0843 (10 % Pauschale)</div>
           <div className="text-xl font-mono font-bold text-[#BA8B68] tabular-nums mt-1">
-            {formatEuro(profiSplit.pos0843Overhead, 2)}
+            <AnimatedEuro value={profiSplit.pos0843Overhead} digits={2} />
           </div>
         </div>
         <div className="bg-white p-4 rounded-xl border border-zinc-200">
           <div className="text-xs font-mono text-zinc-500 uppercase">Gesamt (90 % / 10 %) vs Plan</div>
           <div className="text-xl font-mono font-bold text-zs-blau-schwarz tabular-nums mt-1">
-            {formatEuro(totalFoerderfaehig, 2)}
+            <AnimatedEuro value={totalFoerderfaehig} digits={2} />
           </div>
           <div className="text-xs font-mono text-zinc-500 mt-0.5 tabular-nums">
             Bund: {formatEuro(totalBund, 2)} | Plan: {formatEuro(azaPlanPersonalSum, 0)}
@@ -546,12 +549,13 @@ export default function PersonalkostenPage({
       </div>
 
       {/* Modal: Lohnbeleg erfassen / bearbeiten inkl. DATEV-Splits */}
+      <AnimatePresence>
       {showAddModal && (
-        <div
+        <OverlayBackdrop
           className="fixed inset-0 bg-[#041422]/60 backdrop-blur-xs flex items-center justify-center z-50 p-4"
           onClick={() => setShowAddModal(false)}
         >
-          <form
+          <ModalForm
             onSubmit={handleSubmitEintrag}
             onClick={(e) => e.stopPropagation()}
             className="bg-white rounded-2xl border border-zinc-200 max-w-lg w-full p-6 space-y-4 shadow-2xl"
@@ -687,9 +691,10 @@ export default function PersonalkostenPage({
                 Speichern
               </button>
             </div>
-          </form>
-        </div>
+          </ModalForm>
+        </OverlayBackdrop>
       )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -24,6 +24,8 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
+import { useChartAnimation } from '../../motion';
+import { AnimatedEuro } from '../ui/AnimatedEuro';
 
 interface LiquiditaetsPageProps {
   personal: PersonalEintrag[];
@@ -43,6 +45,7 @@ export default function LiquiditaetsPage({
   activeYear,
   activeYearLabel,
 }: LiquiditaetsPageProps) {
+  const chartAnimation = useChartAnimation();
   const scopeMatches = (foerderjahr: number) => {
     if (!activeYear) return true;
     if (activeYear === 'gesamt25') return foerderjahr === 2025;
@@ -137,7 +140,7 @@ export default function LiquiditaetsPage({
         <div className="bg-white p-5 rounded-xl border border-zinc-200">
           <div className="text-xs font-mono text-zinc-500 uppercase">Förderfähige Kassenabflüsse</div>
           <div className="text-2xl font-mono font-bold text-zs-blau-schwarz tabular-nums mt-1">
-            {formatEuro(totalAbfluesse, 2)}
+            <AnimatedEuro value={totalAbfluesse} digits={2} />
           </div>
           <div className="text-xs text-zinc-500 mt-1">
             90 % Erstattungsanspruch: {formatEuro(bundAnspruch, 2)}
@@ -146,7 +149,7 @@ export default function LiquiditaetsPage({
         <div className="bg-white p-5 rounded-xl border border-zinc-200">
           <div className="text-xs font-mono text-zinc-500 uppercase">Eingegangene Bundesmittel</div>
           <div className="text-2xl font-mono font-bold text-[#58B49D] tabular-nums mt-1">
-            {formatEuro(totalZufluesse, 2)}
+            <AnimatedEuro value={totalZufluesse} digits={2} />
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-zinc-200">
@@ -176,7 +179,7 @@ export default function LiquiditaetsPage({
                 width={45}
               />
               <Tooltip formatter={(val: any) => formatEuro(Number(val), 2)} />
-              <Area
+              <Area {...chartAnimation}
                 type="monotone"
                 dataKey="AbflussKumuliert"
                 name="Ausgaben kumuliert (100 %)"
@@ -184,7 +187,7 @@ export default function LiquiditaetsPage({
                 fill="#041422"
                 fillOpacity={0.12}
               />
-              <Area
+              <Area {...chartAnimation}
                 type="monotone"
                 dataKey="ZuflussKumuliert"
                 name="BAFA Zuflüsse kumuliert"

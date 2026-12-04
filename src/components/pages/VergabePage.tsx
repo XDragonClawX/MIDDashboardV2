@@ -24,6 +24,8 @@ import {
   Download,
   Flame,
 } from 'lucide-react';
+import { ModalPanel, OverlayBackdrop } from '../ui/Overlay';
+import { AnimatedEuro } from '../ui/AnimatedEuro';
 
 function DeadlineRing({
   terminDatum,
@@ -589,7 +591,7 @@ export default function VergabePage({
             <div className="bg-white p-4 rounded-xl border border-zinc-200">
               <div className="text-xs font-mono text-zinc-500 uppercase">Auftragswert Gesamt</div>
               <div className="text-2xl font-mono font-bold text-[#58B49D] tabular-nums mt-1">
-                {formatEuro(totalVolume, 2)}
+                <AnimatedEuro value={totalVolume} digits={2} />
               </div>
             </div>
             <div className="bg-white p-4 rounded-xl border border-zinc-200">
@@ -887,13 +889,13 @@ export default function VergabePage({
             <div className="bg-white p-4 rounded-xl border border-zinc-200">
               <div className="text-xs font-mono text-zinc-500 uppercase">Zugesagtes Volumen (0835)</div>
               <div className="text-2xl font-mono font-bold text-zs-blau-schwarz tabular-nums mt-1">
-                {formatEuro(oekoMetrics.totalCommitted, 2)}
+                <AnimatedEuro value={oekoMetrics.totalCommitted} digits={2} />
               </div>
             </div>
             <div className="bg-white p-4 rounded-xl border border-zinc-200">
               <div className="text-xs font-mono text-zinc-500 uppercase">Freigegebene Abschläge</div>
               <div className="text-2xl font-mono font-bold text-[#58B49D] tabular-nums mt-1">
-                {formatEuro(oekoMetrics.totalReleased, 2)}
+                <AnimatedEuro value={oekoMetrics.totalReleased} digits={2} />
               </div>
             </div>
             <div className="bg-white p-4 rounded-xl border border-zinc-200">
@@ -1277,9 +1279,10 @@ export default function VergabePage({
       )}
 
       {/* MODAL: SAVE / EDIT VERGABE */}
+      <AnimatePresence>
       {showFormModal && (
-        <div className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl border border-zinc-200 shadow-2xl max-w-xl w-full overflow-hidden">
+        <OverlayBackdrop className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+          <ModalPanel className="bg-white rounded-xl border border-zinc-200 shadow-2xl max-w-xl w-full overflow-hidden">
             <div className="p-5 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/70">
               <h3 className="font-display font-bold text-lg text-zs-blau-schwarz">
                 {editingId ? 'Vergabebeleg bearbeiten' : 'Vergabeauftrag erfassen'}
@@ -1480,14 +1483,16 @@ export default function VergabePage({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+          </ModalPanel>
+        </OverlayBackdrop>
       )}
+      </AnimatePresence>
 
       {/* MODAL: ADD / EDIT ÖKOPROFIT-CHECKUP */}
+      <AnimatePresence>
       {showOekoModal && (
-        <div className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl border border-zinc-200 shadow-2xl max-w-lg w-full overflow-hidden">
+        <OverlayBackdrop className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+          <ModalPanel className="bg-white rounded-xl border border-zinc-200 shadow-2xl max-w-lg w-full overflow-hidden">
             <div className="p-5 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/70">
               <h3 className="font-display font-bold text-lg text-zs-blau-schwarz">
                 {editingOekoId ? 'Ökoprofit-Checkup bearbeiten' : 'Neuer Ökoprofit-Checkup (Pos. 0835)'}
@@ -1627,17 +1632,19 @@ export default function VergabePage({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+          </ModalPanel>
+        </OverlayBackdrop>
       )}
+      </AnimatePresence>
 
       {/* MODAL: LV MARKDOWN TEMPLATE PREVIEW */}
+      <AnimatePresence>
       {templateModal && (
-        <div
+        <OverlayBackdrop
           className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-50 p-4"
           onClick={() => setTemplateModal(null)}
         >
-          <div
+          <ModalPanel
             onClick={(e) => e.stopPropagation()}
             className="bg-white rounded-xl border border-zinc-200 shadow-2xl max-w-2xl w-full overflow-hidden"
           >
@@ -1678,9 +1685,10 @@ export default function VergabePage({
                 <span>.md herunterladen</span>
               </button>
             </div>
-          </div>
-        </div>
+          </ModalPanel>
+        </OverlayBackdrop>
       )}
+      </AnimatePresence>
     </div>
   );
 }

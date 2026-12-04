@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import * as XLSX from 'xlsx';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Partner, PartnerMatch, OekoprofitCheckup, UseCase } from '../../types';
 import PartnerFogOfWar from '../PartnerFogOfWar';
 import { Rocket, ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
+import { ModalPanel, OverlayBackdrop } from '../ui/Overlay';
 
 interface PartnerPageProps {
   partners: Partner[];
@@ -272,7 +273,7 @@ export default function PartnerPage({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-          <label className="px-5 py-2 text-xs font-bold rounded-full bg-white text-zinc-700 hover:bg-zinc-50 border border-zinc-200 cursor-pointer flex items-center justify-center gap-1.5 transition-all">
+          <label className="px-5 py-2 text-xs font-bold rounded-full bg-white text-zinc-700 hover:bg-zinc-50 border border-zinc-200 cursor-pointer flex items-center justify-center gap-1.5 transition">
             <span>Excel / CSV importieren</span>
             <input type="file" accept=".xlsx,.xls,.csv" onChange={handleExcelUpload} className="hidden" />
           </label>
@@ -291,7 +292,7 @@ export default function PartnerPage({
               setFormError(null);
               setShowFormModal(true);
             }}
-            className="px-5 py-2 text-xs font-bold rounded-full bg-zs-signal-gelb text-zs-blau-schwarz hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition-all shadow-xs cursor-pointer self-start sm:self-auto"
+            className="px-5 py-2 text-xs font-bold rounded-full bg-zs-signal-gelb text-zs-blau-schwarz hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition shadow-xs cursor-pointer self-start sm:self-auto"
           >
             + Neuer Partner eintragen
           </button>
@@ -318,7 +319,7 @@ export default function PartnerPage({
         <div className="flex gap-1">
           <button
             onClick={() => setActiveView('card')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${
               activeView === 'card' ? 'bg-zs-blau-schwarz text-white' : 'hover:bg-zinc-50 text-zinc-600'
             }`}
           >
@@ -326,7 +327,7 @@ export default function PartnerPage({
           </button>
           <button
             onClick={() => setActiveView('table')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${
               activeView === 'table' ? 'bg-zs-blau-schwarz text-white' : 'hover:bg-zinc-50 text-zinc-600'
             }`}
           >
@@ -334,7 +335,7 @@ export default function PartnerPage({
           </button>
           <button
             onClick={() => setActiveView('matrix')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${
               activeView === 'matrix' ? 'bg-zs-blau-schwarz text-white' : 'hover:bg-zinc-50 text-zinc-600'
             }`}
           >
@@ -342,7 +343,7 @@ export default function PartnerPage({
           </button>
           <button
             onClick={() => setActiveView('fog')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${
               activeView === 'fog' ? 'bg-[#0A2B32] text-white' : 'hover:bg-zinc-50 text-zinc-600'
             }`}
           >
@@ -450,13 +451,13 @@ export default function PartnerPage({
                             onDeletePartner(p.id);
                             setDeleteConfirmId(null);
                           }}
-                          className="px-3 py-1 bg-red-600 text-white rounded-lg hover:bg-red-700 font-bold transition-all cursor-pointer flex-1"
+                          className="px-3 py-1 bg-red-600 text-white rounded-lg hover:bg-red-700 font-bold transition cursor-pointer flex-1"
                         >
                           Wirklich löschen?
                         </button>
                         <button
                           onClick={() => setDeleteConfirmId(null)}
-                          className="px-3 py-1 border border-zinc-200 text-zinc-600 rounded-lg hover:bg-zinc-50 transition-all cursor-pointer"
+                          className="px-3 py-1 border border-zinc-200 text-zinc-600 rounded-lg hover:bg-zinc-50 transition cursor-pointer"
                         >
                           Abbrechen
                         </button>
@@ -465,13 +466,13 @@ export default function PartnerPage({
                       <>
                         <button
                           onClick={() => handleEditClick(p)}
-                          className="px-3 py-1 border border-zinc-200 rounded-lg hover:bg-zs-blau-schwarz hover:text-white hover:border-zs-blau-schwarz transition-all cursor-pointer flex-1"
+                          className="px-3 py-1 border border-zinc-200 rounded-lg hover:bg-zs-blau-schwarz hover:text-white hover:border-zs-blau-schwarz transition cursor-pointer flex-1"
                         >
                           Bearbeiten
                         </button>
                         <button
                           onClick={() => setDeleteConfirmId(p.id)}
-                          className="px-2 py-1 text-red-500 rounded hover:bg-red-50 transition-all cursor-pointer"
+                          className="px-2 py-1 text-red-500 rounded hover:bg-red-50 transition cursor-pointer"
                         >
                           Löschen
                         </button>
@@ -541,13 +542,13 @@ export default function PartnerPage({
                                 onDeletePartner(p.id);
                                 setDeleteConfirmId(null);
                               }}
-                              className="px-2 py-1 rounded bg-red-600 text-white hover:bg-red-700 transition-all text-xs font-semibold cursor-pointer"
+                              className="px-2 py-1 rounded bg-red-600 text-white hover:bg-red-700 transition text-xs font-semibold cursor-pointer"
                             >
                               Bestätigen
                             </button>
                             <button
                               onClick={() => setDeleteConfirmId(null)}
-                              className="px-2 py-1 rounded bg-zinc-100 text-zinc-600 hover:bg-zinc-200 transition-all text-xs font-semibold cursor-pointer"
+                              className="px-2 py-1 rounded bg-zinc-100 text-zinc-600 hover:bg-zinc-200 transition text-xs font-semibold cursor-pointer"
                             >
                               Abbruch
                             </button>
@@ -556,13 +557,13 @@ export default function PartnerPage({
                           <>
                             <button
                               onClick={() => handleEditClick(p)}
-                              className="px-2 py-1 rounded bg-zinc-100 hover:bg-zs-blau-schwarz hover:text-white transition-all text-xs font-semibold text-zinc-800 cursor-pointer"
+                              className="px-2 py-1 rounded bg-zinc-100 hover:bg-zs-blau-schwarz hover:text-white transition text-xs font-semibold text-zinc-800 cursor-pointer"
                             >
                               Bearbeiten
                             </button>
                             <button
                               onClick={() => setDeleteConfirmId(p.id)}
-                              className="px-2 py-1 rounded text-red-500 hover:bg-red-50 transition-all text-xs font-semibold cursor-pointer"
+                              className="px-2 py-1 rounded text-red-500 hover:bg-red-50 transition text-xs font-semibold cursor-pointer"
                             >
                               Löschen
                             </button>
@@ -648,7 +649,7 @@ export default function PartnerPage({
                                   );
                                 }
                               }}
-                              className={`p-4 border-r border-zinc-200 text-center transition-all cursor-pointer group hover:bg-[#F9FF00]/10 ${
+                              className={`p-4 border-r border-zinc-200 text-center transition cursor-pointer group hover:bg-[#F9FF00]/10 ${
                                 mType === 'ACTIVE_PILOT'
                                   ? 'bg-[#58B49D]/20 hover:bg-[#58B49D]/30'
                                   : mType === 'LINKED'
@@ -793,16 +794,17 @@ export default function PartnerPage({
       )}
 
       {/* MODAL: CREATE / EDIT PARTNER */}
+      <AnimatePresence>
       {showFormModal && (
-        <div className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-lg w-full overflow-hidden">
+        <OverlayBackdrop className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+          <ModalPanel className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-lg w-full overflow-hidden">
             <div className="p-5 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/30">
               <h3 className="font-display font-bold text-lg text-zs-blau-schwarz">
                 {editingId ? 'Partner bearbeiten' : 'Ökosystem-Partner anlegen'}
               </h3>
               <button
                 onClick={() => setShowFormModal(false)}
-                className="text-zinc-500 hover:text-zs-blau-schwarz transition-all text-xl font-bold cursor-pointer"
+                className="text-zinc-500 hover:text-zs-blau-schwarz transition text-xl font-bold cursor-pointer"
               >
                 ✕
               </button>
@@ -952,22 +954,23 @@ export default function PartnerPage({
                       setFormError(null);
                       setShowFormModal(false);
                     }}
-                    className="px-4 py-2 rounded-full border border-zinc-200 text-xs font-semibold text-zinc-500 hover:bg-zinc-100 transition-all cursor-pointer"
+                    className="px-4 py-2 rounded-full border border-zinc-200 text-xs font-semibold text-zinc-500 hover:bg-zinc-100 transition cursor-pointer"
                   >
                     Abbrechen
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 rounded-full bg-zs-signal-gelb text-zs-blau-schwarz font-bold text-xs hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition-all cursor-pointer"
+                    className="px-5 py-2 rounded-full bg-zs-signal-gelb text-zs-blau-schwarz font-bold text-xs hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb transition cursor-pointer"
                   >
                     {editingId ? 'Änderungen speichern' : 'Partner anlegen'}
                   </button>
                 </div>
               </div>
             </form>
-          </div>
-        </div>
+          </ModalPanel>
+        </OverlayBackdrop>
       )}
+      </AnimatePresence>
     </div>
   );
 }

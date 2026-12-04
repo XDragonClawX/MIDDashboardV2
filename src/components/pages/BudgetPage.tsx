@@ -51,6 +51,9 @@ import {
   CartesianGrid,
   Tooltip,
 } from 'recharts';
+import { AnimatePresence } from 'motion/react';
+import { ModalPanel, OverlayBackdrop } from '../ui/Overlay';
+import { AnimatedEuro } from '../ui/AnimatedEuro';
 
 export type BudgetTab = 'kategorie' | 'jahre' | 'personal' | 'vergaben' | 'buchungen' | 'dekrete';
 export type BudgetFocus = 'all' | 'bundesmittel' | 'eigenanteil';
@@ -594,19 +597,19 @@ export default function BudgetPage({
               <div className="p-3.5 rounded-lg bg-zinc-50 border border-zinc-200">
                 <div className="text-xs font-mono text-zinc-500 uppercase">Restbudget Pos. 0835</div>
                 <div className="text-xl font-mono font-bold text-zs-blau-schwarz tabular-nums mt-1">
-                  {formatEuro(transferProjection.rest0835, 2)}
+                  <AnimatedEuro value={transferProjection.rest0835} digits={2} />
                 </div>
               </div>
               <div className="p-3.5 rounded-lg bg-zinc-50 border border-zinc-200">
                 <div className="text-xs font-mono text-zinc-500 uppercase">Restbudget Pos. 0843</div>
                 <div className="text-xl font-mono font-bold text-zs-blau-schwarz tabular-nums mt-1">
-                  {formatEuro(transferProjection.rest0843, 2)}
+                  <AnimatedEuro value={transferProjection.rest0843} digits={2} />
                 </div>
               </div>
               <div className="p-3.5 rounded-lg bg-amber-50 border border-amber-200">
                 <div className="text-xs font-mono text-amber-800 uppercase">Übertrags-Empfehlung (Vor 15.11.)</div>
                 <div className="text-xl font-mono font-bold text-amber-900 tabular-nums mt-1">
-                  {formatEuro(transferProjection.estimatedAtRisk, 2)}
+                  <AnimatedEuro value={transferProjection.estimatedAtRisk} digits={2} />
                 </div>
               </div>
             </div>
@@ -922,12 +925,13 @@ export default function BudgetPage({
       )}
 
       {/* Modal: Manuelle Buchung */}
+      <AnimatePresence>
       {showAddBookingModal && (
-        <div
+        <OverlayBackdrop
           className="fixed inset-0 bg-[#041422]/60 backdrop-blur-xs flex items-center justify-center z-50 p-4"
           onClick={() => setShowAddBookingModal(false)}
         >
-          <div
+          <ModalPanel
             className="bg-white rounded-2xl border border-zinc-200 max-w-lg w-full overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
@@ -1057,9 +1061,10 @@ export default function BudgetPage({
                 </div>
               </div>
             </form>
-          </div>
-        </div>
+          </ModalPanel>
+        </OverlayBackdrop>
       )}
+      </AnimatePresence>
     </div>
   );
 }

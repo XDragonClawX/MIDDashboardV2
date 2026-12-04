@@ -189,7 +189,7 @@ export default function PolicyDecreeDeck({
             return (
               <div
                 key={card.id}
-                className={`rounded-xl border p-4 transition-all flex flex-col justify-between gap-3 ${
+                className={`rounded-xl border p-4 transition flex flex-col justify-between gap-3 ${
                   active
                     ? 'border-[#0A2B32] bg-[#0A2B32]/[0.03]'
                     : 'border-zinc-200 bg-white hover:border-zinc-300'

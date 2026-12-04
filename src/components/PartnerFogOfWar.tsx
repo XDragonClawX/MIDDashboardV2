@@ -180,7 +180,7 @@ export default function PartnerFogOfWar({
           return (
             <div
               key={p.id}
-              className={`rounded-xl border p-4 flex flex-col justify-between gap-3 transition-all ${
+              className={`rounded-xl border p-4 flex flex-col justify-between gap-3 transition ${
                 isMapped
                   ? 'border-[#10B981]/60 bg-emerald-50/35'
                   : isScouted
