@@ -49,6 +49,8 @@ import {
 } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { ModalForm, OverlayBackdrop } from '../ui/Overlay';
+import AufgabenKasten from '../ui/AufgabenKasten';
+import type { Task } from '../../types';
 
 export type MittelabrufeSubTab = 'za-rechner' | 'abrufe';
 export type AbrufStatusFilter = 'all' | 'open' | 'paid';
@@ -75,6 +77,10 @@ interface MittelabrufePageProps {
   onBackToCockpit?: () => void;
   onQuickBackupSnapshot?: () => void;
   onNavigateToRechnungen?: () => void;
+  tasks?: Task[];
+  onAddTask?: (t: Omit<Task, 'id' | 'createdAt'>) => void;
+  onUpdateTask?: (id: number, patch: Partial<Task>) => void;
+  onOpenAufgaben?: () => void;
 }
 
 export default function MittelabrufePage({
@@ -97,6 +103,10 @@ export default function MittelabrufePage({
   onBackToCockpit,
   onQuickBackupSnapshot,
   onNavigateToRechnungen,
+  tasks = [],
+  onAddTask,
+  onUpdateTask,
+  onOpenAufgaben,
 }: MittelabrufePageProps) {
   const [subTab, setSubTab] = useState<MittelabrufeSubTab>(initialSubTab);
   const [statusFilter, setStatusFilter] = useState<AbrufStatusFilter>(initialStatusFilter);
@@ -939,6 +949,18 @@ export default function MittelabrufePage({
                   </div>
                 </div>
               </div>
+
+              {activeZa && onAddTask && onUpdateTask && (
+                <AufgabenKasten
+                  titel={`Aufgaben zu ${activeZa.bezeichnung}`}
+                  bezug={{ typ: 'za', id: activeZa.id }}
+                  tasks={tasks}
+                  onAddTask={onAddTask}
+                  onUpdateTask={onUpdateTask}
+                  onOpenAlle={onOpenAufgaben}
+                  heuteISO={new Date().toISOString().slice(0, 10)}
+                />
+              )}
 
               {/* Notizen & Aktionen */}
               <div>
