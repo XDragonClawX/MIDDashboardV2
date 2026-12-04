@@ -252,7 +252,7 @@ export default function HexTransformationMap({
       {/* Header strip with Regional Transformation Index */}
       <div className="px-5 py-4 border-b border-zinc-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
-          <h2 className="font-display font-bold text-base text-zs-blau-schwarz">
+          <h2 className="font-display font-semibold text-base text-zs-blau-schwarz">
             Dürener Transformations-Karte (Rur-Korridor)
           </h2>
           <p className="text-xs text-zinc-500 mt-0.5">
@@ -293,7 +293,7 @@ export default function HexTransformationMap({
               <button
                 type="button"
                 onClick={() => setStageFilter('all')}
-                className={`px-2.5 py-1 rounded font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                className={`px-2.5 py-1 rounded-md font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                   stageFilter === 'all'
                     ? 'bg-zs-blau-schwarz text-white'
                     : 'text-zinc-600 hover:text-zs-blau-schwarz'
@@ -304,37 +304,37 @@ export default function HexTransformationMap({
               <button
                 type="button"
                 onClick={() => setStageFilter('vorbereitung')}
-                className={`px-2.5 py-1 rounded font-semibold cursor-pointer transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+                className={`px-2.5 py-1 rounded-md font-semibold cursor-pointer transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                   stageFilter === 'vorbereitung'
                     ? 'bg-slate-600 text-white'
                     : 'text-zinc-600 hover:text-zs-blau-schwarz'
                 }`}
               >
-                <span className="w-2 h-2 rounded-xs bg-[#475569] inline-block" />
+                <span className="w-2 h-2 rounded-md bg-[#475569] inline-block" />
                 in Vorbereitung ({counts.vorbereitung})
               </button>
               <button
                 type="button"
                 onClick={() => setStageFilter('pilotbetrieb')}
-                className={`px-2.5 py-1 rounded font-semibold cursor-pointer transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+                className={`px-2.5 py-1 rounded-md font-semibold cursor-pointer transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                   stageFilter === 'pilotbetrieb'
                     ? 'bg-[#00B4D8] text-[#041422]'
                     : 'text-zinc-600 hover:text-zs-blau-schwarz'
                 }`}
               >
-                <span className="w-2 h-2 rounded-xs bg-[#00B4D8] inline-block" />
+                <span className="w-2 h-2 rounded-md bg-[#00B4D8] inline-block" />
                 Pilotbetrieb ({counts.pilotbetrieb})
               </button>
               <button
                 type="button"
                 onClick={() => setStageFilter('abgeschlossen')}
-                className={`px-2.5 py-1 rounded font-semibold cursor-pointer transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+                className={`px-2.5 py-1 rounded-md font-semibold cursor-pointer transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                   stageFilter === 'abgeschlossen'
                     ? 'bg-[#10B981] text-[#041422]'
                     : 'text-zinc-600 hover:text-zs-blau-schwarz'
                 }`}
               >
-                <span className="w-2 h-2 rounded-xs bg-[#10B981] inline-block" />
+                <span className="w-2 h-2 rounded-md bg-[#10B981] inline-block" />
                 abgeschlossen ({counts.abgeschlossen})
               </button>
             </div>
@@ -598,7 +598,7 @@ export default function HexTransformationMap({
                 <div className="text-xs text-zinc-400 truncate mt-0.5">
                   {activePreview.uc.unternehmen} &times; {activePreview.uc.startupPartner || activePreview.uc.loesung}
                 </div>
-                <div className="text-xs font-mono text-zs-signal-gelb mt-1.5">
+                <div className="text-xs text-zs-signal-gelb mt-1.5">
                   Klicken für Detail-Drilldown &rarr;
                 </div>
               </div>
@@ -609,15 +609,15 @@ export default function HexTransformationMap({
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-zinc-600">
             <div className="flex flex-wrap items-center gap-4">
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-xs bg-[#475569] border border-dashed border-slate-400 inline-block" />
+                <span className="w-2.5 h-2.5 rounded-md bg-[#475569] border border-dashed border-slate-400 inline-block" />
                 Grau: in Vorbereitung ({counts.vorbereitung})
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-xs bg-[#00B4D8] inline-block" />
+                <span className="w-2.5 h-2.5 rounded-md bg-[#00B4D8] inline-block" />
                 Cyan: Pilotbetrieb ({counts.pilotbetrieb})
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-xs bg-[#10B981] inline-block" />
+                <span className="w-2.5 h-2.5 rounded-md bg-[#10B981] inline-block" />
                 Mint: abgeschlossen ({counts.abgeschlossen})
               </span>
             </div>
@@ -632,7 +632,7 @@ export default function HexTransformationMap({
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2 text-xs font-mono text-zinc-500">
                   <span className="inline-flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-[#58B49D]" />
+                    <MapPin className="w-3.5 h-3.5 text-zs-textil-gruen-text" />
                     {activePreview.coord.ort}
                   </span>
                   <span>
@@ -641,7 +641,7 @@ export default function HexTransformationMap({
                 </div>
 
                 <div>
-                  <h3 className="font-display font-bold text-base text-zs-blau-schwarz leading-snug">
+                  <h3 className="font-display font-semibold text-base text-zs-blau-schwarz leading-snug">
                     {activePreview.uc.titel}
                   </h3>
                   <div className="text-xs text-zinc-600 mt-1 font-medium">
@@ -656,7 +656,7 @@ export default function HexTransformationMap({
                 {/* Status / Reifegrad Selector */}
                 <div className="p-3 rounded-lg bg-zinc-50 border border-zinc-200 space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-mono text-xs text-zinc-500 uppercase font-bold">
+                    <span className="text-xs text-zinc-500 font-medium">
                       Reifegrad / Status
                     </span>
                     <span className={`font-mono font-bold text-xs ${STAGE_STYLE[activePreview.stage].badgeText}`}>
@@ -669,7 +669,7 @@ export default function HexTransformationMap({
                       <button
                         type="button"
                         onClick={() => handleStageUpdate(activePreview.uc, 'vorbereitung')}
-                        className={`py-1.5 px-2 rounded font-bold border transition-colors cursor-pointer ${
+                        className={`py-1.5 px-2 rounded-md font-bold border transition-colors cursor-pointer ${
                           activePreview.stage === 'vorbereitung'
                             ? 'bg-[#475569] text-white border-[#475569]'
                             : 'bg-white text-zinc-600 border-zinc-200 hover:border-slate-400'
@@ -680,7 +680,7 @@ export default function HexTransformationMap({
                       <button
                         type="button"
                         onClick={() => handleStageUpdate(activePreview.uc, 'pilotbetrieb')}
-                        className={`py-1.5 px-2 rounded font-bold border transition-colors cursor-pointer ${
+                        className={`py-1.5 px-2 rounded-md font-bold border transition-colors cursor-pointer ${
                           activePreview.stage === 'pilotbetrieb'
                             ? 'bg-[#00B4D8] text-[#041422] border-[#00B4D8]'
                             : 'bg-white text-zinc-600 border-zinc-200 hover:border-[#00B4D8]'
@@ -691,7 +691,7 @@ export default function HexTransformationMap({
                       <button
                         type="button"
                         onClick={() => handleStageUpdate(activePreview.uc, 'abgeschlossen')}
-                        className={`py-1.5 px-2 rounded font-bold border transition-colors cursor-pointer ${
+                        className={`py-1.5 px-2 rounded-md font-bold border transition-colors cursor-pointer ${
                           activePreview.stage === 'abgeschlossen'
                             ? 'bg-[#10B981] text-[#041422] border-[#10B981]'
                             : 'bg-white text-zinc-600 border-zinc-200 hover:border-[#10B981]'
@@ -721,7 +721,7 @@ export default function HexTransformationMap({
                 <div className="space-y-2 text-xs text-zinc-600 leading-relaxed">
                   {activePreview.uc.problemstellung && (
                     <div>
-                      <span className="font-mono text-xs uppercase font-bold text-zinc-500 block">
+                      <span className="text-xs font-medium text-zinc-500 block">
                         Problemstellung
                       </span>
                       <p className="line-clamp-2">{activePreview.uc.problemstellung}</p>
@@ -729,7 +729,7 @@ export default function HexTransformationMap({
                   )}
                   {activePreview.uc.standortMehrwert && (
                     <div>
-                      <span className="font-mono text-xs uppercase font-bold text-zinc-500 block">
+                      <span className="text-xs font-medium text-zinc-500 block">
                         Standort-Mehrwert Düren
                       </span>
                       <p className="line-clamp-2">{activePreview.uc.standortMehrwert}</p>
@@ -740,8 +740,8 @@ export default function HexTransformationMap({
                 {/* Linked Vergabe & Todos */}
                 <div className="grid grid-cols-2 gap-2.5 pt-1 text-xs">
                   <div className="p-2.5 rounded-lg border border-zinc-200 bg-white">
-                    <div className="text-xs font-mono text-zinc-500 uppercase">Booster-Vergabe (0835)</div>
-                    <div className="font-mono font-bold text-zs-blau-schwarz mt-0.5 tabular-nums">
+                    <div className="text-xs text-zinc-500">Booster-Vergabe (0835)</div>
+                    <div className="font-bold text-zs-blau-schwarz mt-0.5 tabular-nums">
                       {activePreview.linkedVergabe
                         ? `${formatEuro(activePreview.linkedVergabe.auftragswert, 0)} (${
                             activePreview.linkedVergabe.bafaFreigabe ? 'Freigabe ✓' : 'Offen'
@@ -750,9 +750,9 @@ export default function HexTransformationMap({
                     </div>
                   </div>
                   <div className="p-2.5 rounded-lg border border-zinc-200 bg-white">
-                    <div className="text-xs font-mono text-zinc-500 uppercase">Meilensteine</div>
+                    <div className="text-xs text-zinc-500">Meilensteine</div>
                     <div className="font-mono font-bold text-zs-blau-schwarz mt-0.5 tabular-nums flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#58B49D]" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-zs-textil-gruen-text" />
                       {(activePreview.uc.todos || []).filter((t) => t.completed).length} /{' '}
                       {(activePreview.uc.todos || []).length} erledigt
                     </div>
@@ -767,7 +767,7 @@ export default function HexTransformationMap({
                 <button
                   type="button"
                   onClick={() => handleTileClick(activePreview.uc)}
-                  className="px-3.5 py-2 rounded-lg bg-zs-blau-schwarz text-white text-xs font-bold hover:bg-[#08243d] transition-colors inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                  className="px-3.5 py-2 rounded-lg bg-petrol text-white text-xs font-bold transition-colors inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 hover:bg-petrol-dark"
                 >
                   <span>Use-Case Details öffnen</span>
                   <ArrowRight className="w-3.5 h-3.5 text-zs-signal-gelb" />
@@ -775,7 +775,7 @@ export default function HexTransformationMap({
               </div>
             </>
           ) : (
-            <div className="text-xs text-zinc-500 font-mono text-center py-12">
+            <div className="text-xs text-zinc-500 text-center py-12">
               Keine Use-Cases vorhanden.
             </div>
           )}

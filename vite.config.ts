@@ -6,6 +6,11 @@ import {defineConfig} from 'vite';
 export default defineConfig(() => {
   return {
     plugins: [react(), tailwindcss()],
+    build: {
+      // Schriften immer als data:-URL ins CSS einbetten: Die Offline-HTML bindet nur CSS und JS ein,
+      // getrennte .woff2-Dateien würden dort fehlen.
+      assetsInlineLimit: (filePath: string) => (filePath.endsWith('.woff2') ? true : undefined),
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

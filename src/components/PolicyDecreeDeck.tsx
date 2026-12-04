@@ -168,7 +168,7 @@ export default function PolicyDecreeDeck({
     <section className="bg-white rounded-xl border border-zinc-200 cardstock overflow-hidden">
       <div className="px-5 py-4 border-b border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h2 className="font-display font-bold text-base text-zs-deep-teal flex items-center gap-2">
+          <h2 className="font-display font-semibold text-base text-zs-deep-teal flex items-center gap-2">
             <SlidersHorizontal className="w-4 h-4 text-[#00B4D8]" />
             <span>Strategische Verwaltungs-Dekrete &amp; Sandbox-Simulator (Dry-Run)</span>
           </h2>
@@ -176,7 +176,7 @@ export default function PolicyDecreeDeck({
             Aktivieren Sie Politik-Karten auf dem Haushalts-Spielfeld, prüfen Sie Eigenanteil &amp; Burn-Rate live und fertigen Sie den BAFA-Änderungsantrag aus.
           </p>
         </div>
-        <div className="text-xs font-mono text-zinc-500 tabular-nums">
+        <div className="text-xs text-zinc-500 tabular-nums">
           Aktiv im Dry-Run: <strong className="text-zs-blau-schwarz">{sandboxSim.selected.length} / {decrees.length}</strong>
         </div>
       </div>
@@ -197,13 +197,13 @@ export default function PolicyDecreeDeck({
               >
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-display font-bold text-sm text-zs-blau-schwarz leading-snug">
+                    <h3 className="font-bold text-sm text-zs-blau-schwarz leading-snug">
                       {card.title}
                     </h3>
                     <button
                       type="button"
                       onClick={() => toggleDecree(card.id)}
-                      className={`px-2.5 py-1 rounded text-xs font-mono font-bold cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                      className={`px-2.5 py-1 rounded-md text-xs  font-bold cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                         active
                           ? 'bg-[#10B981] text-[#041422]'
                           : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
@@ -213,7 +213,7 @@ export default function PolicyDecreeDeck({
                     </button>
                   </div>
 
-                  <p className="text-xs font-mono text-[#0284c7] leading-relaxed">
+                  <p className="text-xs text-[#0284c7] leading-relaxed">
                     BAFA/STARK-Aktion: {card.bafaAction}
                   </p>
                   <p className="text-xs text-zinc-600 leading-relaxed">{card.effectSummary}</p>
@@ -264,22 +264,22 @@ export default function PolicyDecreeDeck({
         <div className="rounded-xl bg-[#0A2B32] text-white p-4 cardstock-teal space-y-4">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
             <div className="bg-white/5 border border-white/10 rounded-lg p-3">
-              <div className="text-xs font-mono text-zinc-300 uppercase">2026er Entlastung</div>
+              <div className="text-xs text-zinc-300">2026er Entlastung</div>
               <div className="font-mono text-lg font-bold text-[#00B4D8] tabular-nums mt-0.5">
                 {formatEuro(Math.abs(sandboxSim.delta2026), 0)}
               </div>
               <div className="text-xs text-zinc-400">Vor Kassenschluss 15.11.</div>
             </div>
             <div className="bg-white/5 border border-white/10 rounded-lg p-3">
-              <div className="text-xs font-mono text-zinc-300 uppercase">Rest 0835 nach Dekret</div>
+              <div className="text-xs text-zinc-300">Rest 0835 nach Dekret</div>
               <div className="font-mono text-lg font-bold text-white tabular-nums mt-0.5">
                 {formatEuro(sandboxSim.netRest0835After, 0)}
               </div>
               <div className="text-xs text-zinc-400">Aus Ausgangsbasis {formatEuro(rest0835, 0)}</div>
             </div>
             <div className="bg-white/5 border border-white/10 rounded-lg p-3">
-              <div className="text-xs font-mono text-zinc-300 uppercase">2027er Booster-Kapazität</div>
-              <div className="font-mono text-lg font-bold text-[#10B981] tabular-nums mt-0.5">
+              <div className="text-xs text-zinc-300">2027er Booster-Kapazität</div>
+              <div className="text-lg font-bold text-[#10B981] tabular-nums mt-0.5">
                 +{sandboxSim.boosterPlus} Booster
               </div>
               <div className="text-xs text-zinc-400">
@@ -287,7 +287,7 @@ export default function PolicyDecreeDeck({
               </div>
             </div>
             <div className="bg-white/5 border border-white/10 rounded-lg p-3">
-              <div className="text-xs font-mono text-zinc-300 uppercase">Eigenanteil &amp; Gate</div>
+              <div className="text-xs text-zinc-300">Eigenanteil &amp; Gate</div>
               <div className="font-mono text-lg font-bold text-zs-signal-gelb tabular-nums mt-0.5">
                 90 / 10 %
               </div>

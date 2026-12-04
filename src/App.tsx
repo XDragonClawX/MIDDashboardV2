@@ -91,6 +91,8 @@ import {
   Gamepad2,
   CheckCircle2,
   ArrowUpRight,
+  SlidersHorizontal,
+  ChevronDown,
 } from 'lucide-react';
 
 // Subpages import
@@ -386,6 +388,20 @@ export default function App() {
   const [aufgabenStatusFilter, setAufgabenStatusFilter] = useState<string>('all');
   const [selectedUseCaseId, setSelectedUseCaseId] = useState<number | null>(null);
   const [complianceOpen, setComplianceOpen] = useState(false);
+  const [viewMenuOpen, setViewMenuOpen] = useState(false);
+
+  // Header-Menüs mit Escape schließen
+  useEffect(() => {
+    if (!complianceOpen && !viewMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setComplianceOpen(false);
+        setViewMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [complianceOpen, viewMenuOpen]);
 
   const auditVerify = useMemo(() => verifyAuditChain(logs), [logs]);
   const gamificationEnabled = settings.gamificationMode !== false;
@@ -1832,7 +1848,7 @@ export default function App() {
       : `Förderjahr ${activeYear}`;
 
   return (
-    <div className="min-h-screen bg-zinc-50 flex font-sans text-zinc-800 antialiased selection:bg-zs-signal-gelb/40 selection:text-zs-blau-schwarz">
+    <div className="min-h-screen bg-canvas flex font-sans text-zinc-800 antialiased selection:bg-zs-signal-gelb/40 selection:text-zs-blau-schwarz">
       {/* Sidebar background backdrop overlay for mobile/tablet */}
       <AnimatePresence>
       {sidebarOpen && !settings.boardroomMode && (
@@ -1846,7 +1862,7 @@ export default function App() {
       {/* ── SIDEBAR NAVIGATION (hidden cleanly in Boardroom mode or Print) ── */}
       {!settings.boardroomMode && (
         <aside
-          className={`fixed inset-y-0 left-0 z-30 w-64 bg-[#041422] text-zinc-300 border-r border-[#1b2f42] flex flex-col justify-between transform transition-transform duration-300 xl:translate-x-0 xl:static xl:h-screen print:hidden ${
+          className={`fixed inset-y-0 left-0 z-30 w-64 shrink-0 bg-[#041422] text-zinc-300 border-r border-[#1b2f42] flex flex-col justify-between transform transition-transform duration-300 xl:translate-x-0 xl:static xl:h-screen print:hidden ${
             sidebarOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
@@ -1863,18 +1879,18 @@ export default function App() {
             <div className="px-4 mb-4">
               <button
                 onClick={() => setSearchOpen(true)}
-                className="w-full relative bg-white/10 hover:bg-white/15 transition text-left rounded border border-white/20 p-2.5 flex items-center justify-between cursor-pointer"
+                className="w-full relative bg-white/[0.06] hover:bg-white/10 transition text-left rounded-lg border border-white/10 px-3 py-2 flex items-center justify-between cursor-pointer"
               >
                 <div className="text-xs text-white/70 flex items-center gap-2">
                   <Search className="w-3.5 h-3.5 text-white/70" />
                   Suche (Strg+K)
                 </div>
-                <div className="text-xs bg-white/20 text-white/75 px-1 rounded font-mono">⌘K</div>
+                <kbd className="text-[11px] bg-white/10 text-white/60 px-1.5 rounded-md font-sans">⌘K</kbd>
               </button>
             </div>
 
             <div className="py-2 px-1 flex-1">
-              <span className="px-5 py-2 block text-xs font-mono tracking-widest text-[#58B49D] font-bold uppercase">
+              <span className="px-5 pt-2 pb-1.5 block text-xs font-medium text-white/45">
                 Prozess-Module
               </span>
               <nav className="space-y-0.5">
@@ -1892,9 +1908,10 @@ export default function App() {
                     <button
                       key={item.key}
                       onClick={() => navigateDirectFromMenu(item.key)}
-                      className={`w-full flex items-center gap-3 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition cursor-pointer ${
+                      aria-current={isSelected ? 'page' : undefined}
+                      className={`w-full flex items-center gap-3 px-5 py-2 rounded-lg text-[13px] font-medium transition cursor-pointer ${
                         isSelected
-                          ? 'bg-zs-signal-gelb text-zs-blau-schwarz font-extrabold shadow-sm'
+                          ? 'bg-white/10 text-white shadow-[inset_3px_0_0_var(--color-zs-signal-gelb)]'
                           : 'text-zinc-400 hover:text-white hover:bg-white/5'
                       }`}
                     >
@@ -1905,7 +1922,7 @@ export default function App() {
                 })}
               </nav>
 
-              <span className="px-5 py-2 mt-4 block text-xs font-mono tracking-widest text-[#BA8B68] font-bold uppercase">
+              <span className="px-5 pt-2 pb-1.5 mt-4 block text-xs font-medium text-white/45">
                 Ecosystem &amp; Netzwerk
               </span>
               <nav className="space-y-0.5">
@@ -1921,9 +1938,10 @@ export default function App() {
                     <button
                       key={item.key}
                       onClick={() => navigateDirectFromMenu(item.key)}
-                      className={`w-full flex items-center gap-3 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition cursor-pointer ${
+                      aria-current={isSelected ? 'page' : undefined}
+                      className={`w-full flex items-center gap-3 px-5 py-2 rounded-lg text-[13px] font-medium transition cursor-pointer ${
                         isSelected
-                          ? 'bg-zs-signal-gelb text-zs-blau-schwarz font-extrabold shadow-sm'
+                          ? 'bg-white/10 text-white shadow-[inset_3px_0_0_var(--color-zs-signal-gelb)]'
                           : 'text-zinc-400 hover:text-white hover:bg-white/5'
                       }`}
                     >
@@ -1934,7 +1952,7 @@ export default function App() {
                 })}
               </nav>
 
-              <span className="px-5 py-2 mt-4 block text-xs font-mono tracking-widest text-zinc-500 font-bold uppercase">
+              <span className="px-5 pt-2 pb-1.5 mt-4 block text-xs font-medium text-white/45">
                 Werkzeuge &amp; Audit
               </span>
               <nav className="space-y-0.5">
@@ -1951,9 +1969,10 @@ export default function App() {
                     <button
                       key={item.key}
                       onClick={() => navigateDirectFromMenu(item.key)}
-                      className={`w-full flex items-center gap-3 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition cursor-pointer ${
+                      aria-current={isSelected ? 'page' : undefined}
+                      className={`w-full flex items-center gap-3 px-5 py-2 rounded-lg text-[13px] font-medium transition cursor-pointer ${
                         isSelected
-                          ? 'bg-zs-signal-gelb text-zs-blau-schwarz font-extrabold shadow-sm'
+                          ? 'bg-white/10 text-white shadow-[inset_3px_0_0_var(--color-zs-signal-gelb)]'
                           : 'text-zinc-400 hover:text-white hover:bg-white/5'
                       }`}
                     >
@@ -1967,8 +1986,8 @@ export default function App() {
 
             {/* DYNAMIC FORDERJAHR BUTTON GRID */}
             <div className="p-4 border-t border-white/10 bg-[#020d18]/40">
-              <div className="text-xs uppercase font-bold text-white/70 mb-2 px-1 tracking-wider">Förderjahr</div>
-              <div className="grid grid-cols-3 gap-1 font-mono text-xs">
+              <div className="text-xs font-medium text-white/45 mb-2 px-1">Förderjahr</div>
+              <div className="grid grid-cols-3 gap-1 text-xs tabular-nums">
                 {[
                   { val: 'gesamt25', label: '2025' },
                   { val: '2026', label: '2026' },
@@ -1982,10 +2001,11 @@ export default function App() {
                     <button
                       key={yr.label}
                       onClick={() => setActiveYear(yr.val)}
-                      className={`py-1 rounded text-center cursor-pointer transition font-bold ${
+                      aria-pressed={isSelected}
+                      className={`py-1 rounded-md text-center cursor-pointer transition font-semibold ${
                         isSelected
-                          ? 'bg-zs-signal-gelb text-zs-blau-schwarz'
-                          : 'bg-white/10 hover:bg-white/20 text-white/80'
+                          ? 'bg-white text-zs-blau-schwarz'
+                          : 'bg-white/[0.06] hover:bg-white/15 text-white/70'
                       }`}
                     >
                       {yr.label}
@@ -1997,9 +2017,9 @@ export default function App() {
           </div>
 
           {/* Sidebar Footer */}
-          <div className="p-4 border-t border-[#112435] bg-[#020d18]/45 text-xs font-mono text-zinc-400 leading-snug">
+          <div className="p-4 border-t border-[#112435] bg-[#020d18]/45 text-xs text-zinc-400 leading-snug">
             <div>{AZA_VERSION_META[settings.azaVersion].shortLabel}</div>
-            <div className="text-xs text-[#58B49D] font-bold mt-1">WIN.DN GmbH &middot; Düren</div>
+            <div className="text-xs text-[#58B49D] font-semibold mt-1">WIN.DN GmbH &middot; Düren</div>
           </div>
         </aside>
       )}
@@ -2021,21 +2041,21 @@ export default function App() {
 
             {settings.boardroomMode && (
               <div className="flex items-center gap-2 pr-2 border-r border-zinc-200">
-                <span className="font-display font-extrabold text-sm text-zs-blau-schwarz tracking-tight">
+                <span className="font-extrabold text-sm text-zs-blau-schwarz tracking-tight">
                   ZUKUNFTSSTOFF
                 </span>
-                <span className="text-xs font-mono font-bold text-[#58B49D] hidden sm:inline">
+                <span className="text-xs font-bold text-zs-textil-gruen-text hidden sm:inline">
                   Boardroom
                 </span>
               </div>
             )}
 
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs font-mono text-zinc-500 font-bold uppercase hidden sm:inline">Scope:</span>
+            <label className="flex items-center gap-2">
+              <span className="sr-only">Förderjahr-Filter</span>
               <select
                 value={activeYear || ''}
                 onChange={(e) => setActiveYear(e.target.value === '' ? null : e.target.value)}
-                className="text-xs bg-zinc-50 border border-zinc-300 rounded-full px-3 py-1.5 cursor-pointer font-bold text-zs-blau-schwarz outline-none hover:border-zinc-400 transition font-mono"
+                className="text-sm bg-white border border-zinc-200 rounded-lg pl-3 py-1.5 font-medium text-zs-blau-schwarz outline-none hover:border-zinc-300 transition"
               >
                 <option value="">Alle Förderjahre (2025–2029)</option>
                 <option value="gesamt25">2025 (Apr–Dez)</option>
@@ -2044,88 +2064,54 @@ export default function App() {
                 <option value="2028">Förderjahr 2028</option>
                 <option value="mrz29">2029 (Jan–Mär)</option>
               </select>
-            </div>
+            </label>
           </div>
 
           <div className="flex items-center gap-2">
             <button
               onClick={() => setSearchOpen(true)}
-              className="px-3 py-1.5 text-xs border border-zinc-200 rounded-lg bg-zinc-50 text-zinc-500 select-none cursor-pointer flex items-center gap-2 hover:border-zinc-300 transition font-mono"
+              className="h-8 px-3 text-sm border border-zinc-200 rounded-lg bg-white text-zinc-500 select-none cursor-pointer flex items-center gap-2 hover:border-zinc-300 transition"
+              aria-label="Suche öffnen (Strg+K)"
             >
-              <Search className="w-3.5 h-3.5 text-zinc-500" />
-              <span className="hidden md:inline">Strg+K</span>
+              <Search className="w-4 h-4" />
+              <span className="hidden lg:inline">Suchen</span>
+              <kbd className="hidden lg:inline text-[11px] bg-zinc-100 text-zinc-500 px-1.5 rounded-md">⌘K</kbd>
             </button>
 
-            <button
-              onClick={() => handleUpdateSettings({ gamificationMode: !gamificationEnabled })}
-              className={`px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors flex items-center gap-1.5 cursor-pointer ${
-                gamificationEnabled
-                  ? 'bg-[#041422]/5 text-zs-blau-schwarz border-zinc-300 hover:bg-zinc-100'
-                  : 'bg-zinc-100 text-zinc-700 border-zinc-300 hover:bg-zinc-200'
-              }`}
-              title="Umschalten zwischen Projekt-Steuerung (mit Karte & Trophäen) und neutraler Prüfungs- & Gremien-Ansicht"
-              aria-label={gamificationEnabled ? 'Projekt-Steuerung aktiv, zur Prüfungs-Ansicht wechseln' : 'Prüfungs-Ansicht aktiv, zur Projekt-Steuerung wechseln'}
-            >
-              {gamificationEnabled ? (
-                <Gamepad2 className="w-3.5 h-3.5 text-[#58B49D]" />
-              ) : (
-                <ShieldCheck className="w-3.5 h-3.5 text-zinc-600" />
-              )}
-              <span className="hidden 2xl:inline">
-                {gamificationEnabled ? 'Projekt-Steuerung' : 'Prüfungs-Ansicht'}
-              </span>
-            </button>
-
-            <button
-              onClick={() => handleUpdateSettings({ privacyMode: !settings.privacyMode })}
-              className={`px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors flex items-center gap-1.5 cursor-pointer ${
-                settings.privacyMode
-                  ? 'bg-zs-blau-schwarz text-zs-signal-gelb border-zs-blau-schwarz'
-                  : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'
-              }`}
-              title="Individualgehälter und Personennamen im Cockpit & Reporting ausblenden"
-              aria-label={settings.privacyMode ? 'Gehälter maskiert, wieder einblenden' : 'Gehälter ausblenden'}
-              aria-pressed={settings.privacyMode}
-            >
-              {settings.privacyMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-              <span className="hidden 2xl:inline">{settings.privacyMode ? 'Gehälter maskiert' : 'Gehälter ausblenden'}</span>
-            </button>
-
-            <button
-              onClick={() => handleUpdateSettings({ boardroomMode: !settings.boardroomMode })}
-              className={`px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors flex items-center gap-1.5 cursor-pointer ${
-                settings.boardroomMode
-                  ? 'bg-zs-signal-gelb text-zs-blau-schwarz border-zs-signal-gelb font-bold'
-                  : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50'
-              }`}
-              title="Seitenleiste für Aufsichtsrats- oder BAFA-Präsentationen ausblenden"
-              aria-label={settings.boardroomMode ? 'Präsentation beenden' : 'Präsentationsmodus starten'}
-              aria-pressed={settings.boardroomMode}
-            >
-              <Presentation className="w-3.5 h-3.5" />
-              <span className="hidden 2xl:inline">{settings.boardroomMode ? 'Präsentation beenden' : 'Präsentationsmodus'}</span>
-            </button>
-
-            {/* Compliance-Shield + 1-Click-Quests */}
+            {/* Prüfstatus: Compliance-Score und GoBD in einem Badge, Details im Popover */}
             <div className="relative">
               <button
-                onClick={() => setComplianceOpen((v) => !v)}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-mono font-bold cursor-pointer tabular-nums transition-colors ${
-                  complianceShield.status === 'optimal'
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100'
-                    : complianceShield.status === 'warning'
-                    ? 'bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100'
-                    : 'bg-red-50 border-red-300 text-red-800 hover:bg-red-100'
-                }`}
-                title="BAFA & ANBest-P Compliance-Status mit direkten Maßnahmen"
+                onClick={() => {
+                  setComplianceOpen((v) => !v);
+                  setViewMenuOpen(false);
+                }}
+                aria-expanded={complianceOpen}
+                className="h-8 flex items-center gap-2 pl-2.5 pr-2 rounded-lg border border-zinc-200 bg-white text-sm font-medium text-zinc-700 cursor-pointer tabular-nums hover:border-zinc-300 transition-colors"
+                title="BAFA & ANBest-P Compliance-Status und GoBD-Integrität"
               >
-                <Shield className="w-3.5 h-3.5 shrink-0" />
-                <span className="hidden sm:inline">
-                  {gamificationEnabled
-                    ? `Schutzschild: ${complianceShield.score} %`
-                    : `ANBest-P: ${complianceShield.score} %`}
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    complianceShield.status === 'optimal' && auditVerify.valid
+                      ? 'bg-emerald-500'
+                      : complianceShield.status === 'critical' || !auditVerify.valid
+                      ? 'bg-red-500'
+                      : 'bg-amber-500'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span className="hidden sm:inline text-zinc-500">
+                  {gamificationEnabled ? 'Schutzschild' : 'ANBest-P'}
                 </span>
-                <span className="sm:hidden">{complianceShield.score}%</span>
+                <span className="font-semibold text-zs-blau-schwarz">{complianceShield.score} %</span>
+                <span className="hidden md:flex items-center gap-1 pl-2 ml-0.5 border-l border-zinc-200 text-zinc-500">
+                  {auditVerify.valid ? (
+                    <ShieldCheck className="w-3.5 h-3.5 text-zs-textil-gruen-text" />
+                  ) : (
+                    <ShieldAlert className="w-3.5 h-3.5 text-red-600" />
+                  )}
+                  GoBD
+                </span>
+                <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
               </button>
 
               {complianceOpen && (
@@ -2137,7 +2123,7 @@ export default function App() {
                   <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-xl border border-zinc-200 shadow-xl z-40 p-4 space-y-3 text-xs">
                     <div className="flex items-center justify-between border-b border-zinc-100 pb-2.5">
                       <div>
-                        <div className="font-display font-bold text-zs-blau-schwarz">
+                        <div className="font-display font-semibold text-zs-blau-schwarz">
                           {gamificationEnabled
                             ? `BAFA Compliance-Schutzschild (${complianceShield.score} %)`
                             : `Prüfstatus ANBest-P: ${complianceShield.score} % konform`}
@@ -2149,7 +2135,7 @@ export default function App() {
                         </div>
                       </div>
                       <span
-                        className={`px-2 py-0.5 rounded font-mono text-xs font-bold ${
+                        className={`px-2 py-0.5 rounded-md font-mono text-xs font-bold ${
                           complianceShield.status === 'optimal'
                             ? 'bg-emerald-100 text-emerald-800'
                             : complianceShield.status === 'warning'
@@ -2198,54 +2184,140 @@ export default function App() {
                         ))}
                       </div>
                     )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setComplianceOpen(false);
+                        navigateDirectFromMenu('audit');
+                      }}
+                      className={`w-full flex items-center justify-between gap-2 p-2.5 rounded-lg border transition-colors cursor-pointer ${
+                        auditVerify.valid
+                          ? 'border-zinc-200 hover:bg-zinc-50 text-zinc-700'
+                          : 'border-red-200 bg-red-50 text-red-800'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        {auditVerify.valid ? (
+                          <ShieldCheck className="w-4 h-4 text-zs-textil-gruen-text" />
+                        ) : (
+                          <ShieldAlert className="w-4 h-4 text-red-700" />
+                        )}
+                        <span className="font-semibold">
+                          GoBD-Hash-Kette {auditVerify.valid ? 'intakt' : 'unterbrochen'}
+                        </span>
+                      </span>
+                      <span className="text-zinc-500 flex items-center gap-1">
+                        Revisionslog <ArrowUpRight className="w-3 h-3" />
+                      </span>
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Ansicht: Projekt-Steuerung, Gehälter, Präsentation */}
+            <div className="relative">
+              <button
+                onClick={() => {
+                  setViewMenuOpen((v) => !v);
+                  setComplianceOpen(false);
+                }}
+                aria-expanded={viewMenuOpen}
+                aria-haspopup="true"
+                className={`h-8 px-2.5 text-sm font-medium rounded-lg border transition-colors flex items-center gap-1.5 cursor-pointer ${
+                  settings.privacyMode || settings.boardroomMode
+                    ? 'bg-petrol/5 border-petrol/30 text-petrol'
+                    : 'bg-white border-zinc-200 text-zinc-700 hover:border-zinc-300'
+                }`}
+              >
+                <SlidersHorizontal className="w-4 h-4" />
+                <span className="hidden lg:inline">Ansicht</span>
+              </button>
+              {viewMenuOpen && (
+                <>
+                  <div className="fixed inset-0 z-30" onClick={() => setViewMenuOpen(false)} />
+                  <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl border border-zinc-200 shadow-xl z-40 p-1.5 text-sm" role="menu">
+                    {[
+                      {
+                        on: gamificationEnabled,
+                        icon: gamificationEnabled ? Gamepad2 : ShieldCheck,
+                        label: 'Projekt-Steuerung',
+                        hint: gamificationEnabled ? 'Karte, Berater & Trophäen' : 'Aus: neutrale Prüfungs-Ansicht',
+                        toggle: () => handleUpdateSettings({ gamificationMode: !gamificationEnabled }),
+                      },
+                      {
+                        on: settings.privacyMode,
+                        icon: settings.privacyMode ? EyeOff : Eye,
+                        label: 'Gehälter maskieren',
+                        hint: 'Individualgehälter und Namen ausblenden',
+                        toggle: () => handleUpdateSettings({ privacyMode: !settings.privacyMode }),
+                      },
+                      {
+                        on: settings.boardroomMode,
+                        icon: Presentation,
+                        label: 'Präsentationsmodus',
+                        hint: 'Seitenleiste für Gremien ausblenden',
+                        toggle: () => handleUpdateSettings({ boardroomMode: !settings.boardroomMode }),
+                      },
+                    ].map((opt) => {
+                      const Icon = opt.icon;
+                      return (
+                        <button
+                          key={opt.label}
+                          type="button"
+                          role="menuitemcheckbox"
+                          aria-checked={opt.on}
+                          onClick={opt.toggle}
+                          className="w-full flex items-center gap-3 px-2.5 py-2 rounded-lg hover:bg-zinc-50 text-left cursor-pointer"
+                        >
+                          <Icon className="w-4 h-4 text-zinc-500 shrink-0" />
+                          <span className="flex-1 min-w-0">
+                            <span className="block font-medium text-zs-blau-schwarz">{opt.label}</span>
+                            <span className="block text-xs text-zinc-500">{opt.hint}</span>
+                          </span>
+                          <span
+                            className={`relative w-8 h-[18px] rounded-full transition-colors shrink-0 ${opt.on ? 'bg-petrol' : 'bg-zinc-300'}`}
+                            aria-hidden="true"
+                          >
+                            <span
+                              className={`absolute top-0.5 w-3.5 h-3.5 rounded-full bg-white shadow-sm transition-transform ${opt.on ? 'translate-x-4' : 'translate-x-0.5'}`}
+                            />
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </>
               )}
             </div>
 
             <button
-              onClick={() => navigateDirectFromMenu('audit')}
-              className={`hidden md:flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-mono font-semibold cursor-pointer ${
-                auditVerify.valid
-                  ? 'bg-emerald-50/70 border-emerald-200 text-emerald-800'
-                  : 'bg-red-50 border-red-200 text-red-700'
-              }`}
-              title="GoBD SHA-256 Hash-Ketten-Integrität im Revisionslog prüfen"
-            >
-              {auditVerify.valid ? (
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-              ) : (
-                <ShieldAlert className="w-3.5 h-3.5 text-red-700" />
-              )}
-              <span>GoBD</span>
-            </button>
-
-            <button
               onClick={() => navigateDirectFromMenu('mittelabrufe')}
-              className="px-3 py-1.5 text-xs font-semibold bg-zs-blau-schwarz text-white rounded-lg hover:bg-[#08243d] transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="h-8 px-3 text-sm font-semibold bg-petrol text-white rounded-lg hover:bg-petrol-dark transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               title="Zum profi-online ZA-Rechner wechseln"
             >
-              <Plus className="w-3.5 h-3.5 text-zs-signal-gelb" />
+              <Plus className="w-4 h-4" />
               <span>Neue ZA</span>
             </button>
 
-            <div className="hidden xl:flex items-center gap-1.5 text-xs font-mono text-zinc-600 pl-2 border-l border-zinc-200">
-              <span className="font-bold text-zs-blau-schwarz">FKZ {PROFI_STARK_FKZ}</span>
+            <div className="hidden xl:flex items-center gap-1.5 text-xs text-zinc-500 pl-3 ml-1 border-l border-zinc-200">
+              <span className="font-mono font-medium text-zinc-700">FKZ {PROFI_STARK_FKZ}</span>
               <span className="text-zinc-300">&middot;</span>
-              <span>90/10</span>
+              <span className="tabular-nums">90/10</span>
             </div>
           </div>
         </header>
 
         {/* ── CORE VIEW PAGES INJECTOR ── */}
-        <main ref={mainRef} className="flex-grow p-6 overflow-y-auto scrollbar-thin bg-zinc-50/50 print:p-0 print:bg-white">
+        <main ref={mainRef} className="flex-grow p-6 overflow-y-auto scrollbar-thin bg-canvas print:p-0 print:bg-white">
           {/* DIN-A4 WIN.DN Print Letterhead */}
           <div className="print-letterhead hidden print:flex items-end justify-between mb-6 pb-3 border-b-2 border-[#041422]">
             <div>
               <div className="text-lg font-extrabold tracking-tight text-[#041422]">
                 ZUKUNFTSSTOFF – Made in Düren (MiD-PTC)
               </div>
-              <div className="text-xs font-mono text-zinc-600">
+              <div className="text-xs text-zinc-600">
                 WIN.DN Wirtschaftsförderung Düren GmbH &middot; STARK-Förderkennzeichen {PROFI_STARK_FKZ}
               </div>
             </div>
@@ -2266,7 +2338,7 @@ export default function App() {
             transition={transitionBase}
             className={`${
               activePage === 'cockpit' || settings.boardroomMode ? 'max-w-full px-2 lg:px-6' : 'max-w-7xl'
-            } mx-auto pb-12 print:pb-0 print:max-w-full print:px-0`}
+            } mx-auto pb-12 print:pb-0 print:max-w-full print:px-0 page-stagger`}
           >
             {activePage === 'cockpit' && (
               <ExecutiveCockpit
@@ -2510,7 +2582,7 @@ export default function App() {
           onClick={() => setSearchOpen(false)}
         >
           <ModalPanel
-            className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-lg w-full overflow-hidden"
+            className="bg-white rounded-xl border border-zinc-200 shadow-2xl max-w-lg w-full overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-4 border-b border-zinc-200 flex items-center gap-3">
@@ -2523,18 +2595,18 @@ export default function App() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full text-xs font-sans outline-none text-zinc-800"
               />
-              <kbd className="px-2 py-0.5 rounded border border-zinc-200 bg-zinc-50 font-mono text-xs text-[#041422] font-semibold">
+              <kbd className="px-2 py-0.5 rounded-md border border-zinc-200 bg-zinc-50 font-mono text-xs text-[#041422] font-semibold">
                 ESC
               </kbd>
             </div>
 
             <div className="p-2 max-h-72 overflow-y-auto pr-1">
               {searchQuery.trim() === '' ? (
-                <div className="py-8 text-center text-xs text-zinc-500 font-mono">
+                <div className="py-8 text-center text-xs text-zinc-500">
                   Geben Sie ein Suchwort ein, um ERP-Sammlungen nachzuschlagen.
                 </div>
               ) : results.length === 0 ? (
-                <div className="py-8 text-center text-xs text-zinc-500 font-mono">
+                <div className="py-8 text-center text-xs text-zinc-500">
                   Keine Übereinstimmungen gefunden.
                 </div>
               ) : (
@@ -2550,7 +2622,7 @@ export default function App() {
                       className="flex justify-between items-center p-2.5 rounded-lg hover:bg-zs-signal-gelb/25 cursor-pointer text-xs transition border border-transparent hover:border-zinc-200"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="text-xs font-mono font-bold bg-[#041422]/10 px-2 py-0.5 rounded text-zs-blau-schwarz text-left">
+                        <span className="text-xs font-mono font-bold bg-[#041422]/10 px-2 py-0.5 rounded-md text-zs-blau-schwarz text-left">
                           {res.category}
                         </span>
                         <span className="text-zinc-700 font-medium truncate max-w-[280px]">{res.text}</span>

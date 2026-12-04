@@ -206,14 +206,14 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
     <div className="space-y-6">
       
       {/* ── HEADER BANNERS ── */}
-      <div className="bg-gradient-to-r from-[#041422] to-[#122e47] text-white p-6 rounded-2xl border border-zinc-200/50 shadow-md">
+      <div className="bg-gradient-to-r from-[#041422] to-[#122e47] text-white p-6 rounded-xl border border-zinc-200/50 shadow-md">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="p-1 px-2.5 bg-zs-signal-gelb text-zs-blau-schwarz rounded text-xs font-bold tracking-wider uppercase font-mono shadow-sm">
+              <span className="p-1 px-2.5 bg-zs-signal-gelb text-zs-blau-schwarz rounded-md text-xs font-medium shadow-sm">
                 DYNAMIC ENGINE
               </span>
-              <span className="text-xs uppercase font-bold text-zinc-500 font-mono tracking-widest">• Tarife 2025 - 2028</span>
+              <span className="text-xs font-medium text-zinc-500">• Tarife 2025 - 2028</span>
             </div>
             <h1 className="text-xl md:text-2xl font-extrabold tracking-tight font-sans text-white">
               TVöD-VKA Arbeitgeber-Kalkulator
@@ -227,7 +227,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
               <Calculator className="w-5 h-5 text-zs-blau-schwarz" />
             </div>
             <div className="text-right">
-              <span className="block text-xs uppercase font-bold text-zinc-500 font-mono leading-none">Vollzeit-Basiswert</span>
+              <span className="block text-xs font-medium text-zinc-500 leading-none">Vollzeit-Basiswert</span>
               <span className="text-md font-extrabold text-zs-signal-gelb font-mono transition">
                 {formatEuro(fulltimeBaseValue, 2)}
               </span>
@@ -242,20 +242,20 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
         {/* LEFT COLUMN: CONTROLS & SETTINGS (Lg: 5 columns) */}
         <div className="lg:col-span-5 space-y-6">
           
-          <div className="bg-white rounded-2xl border border-zinc-200 p-5 shadow-xs space-y-5">
+          <div className="bg-white rounded-xl border border-zinc-200 p-5 space-y-5">
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div className="flex items-center gap-2">
                 <Sliders className="w-4 h-4 text-zs-blau-schwarz" />
                 <h3 className="font-bold text-[#041422] text-sm">Berechnungsparameter</h3>
               </div>
-              <span className="text-xs font-mono bg-zinc-100 text-zinc-650 px-2.5 py-0.5 rounded font-bold uppercase">
+              <span className="text-xs bg-zinc-100 text-zinc-650 px-2.5 py-0.5 rounded-md font-medium">
                 {selectedGroup === 'SHK' ? 'Hilfskraft' : 'VKA Tarif'}
               </span>
             </div>
 
             {/* QUICK PRESETS */}
             <div className="space-y-1.5">
-              <span className="text-xs uppercase tracking-wider text-zinc-500 font-bold font-mono">WIN.DN Projekt-Schlüssel</span>
+              <span className="text-xs text-zinc-500 font-medium">WIN.DN Projekt-Schlüssel</span>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={() => applyPreset('E 12', 2, 100, 'Innovations-Manager/in 100%')}
@@ -302,14 +302,14 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                   }`}
                 >
                   <span className="font-semibold truncate">Stud. Hilfskraft</span>
-                  <span className="text-xs font-mono text-zinc-500 font-bold mt-0.5">SHK Presets • 15h @ 15€</span>
+                  <span className="text-xs text-zinc-500 font-bold mt-0.5">SHK Presets • 15h @ 15€</span>
                 </button>
               </div>
             </div>
 
             {/* SELECT ENTGETGRUPPE */}
             <div className="space-y-1">
-              <label className="text-xs uppercase font-bold text-zinc-500 font-mono flex items-center justify-between">
+              <label className="text-xs font-medium text-zinc-500 flex items-center justify-between">
                 <span>Entgeltgruppe &amp; Stufe</span>
                 <span className="text-zinc-500 normal-case font-sans">VKA Tabelle</span>
               </label>
@@ -351,11 +351,11 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                 {/* Mode Select Buttons */}
                 <div className="space-y-1">
                   <div className="flex justify-between items-center">
-                    <span className="text-xs uppercase font-bold text-zinc-500 font-mono">Arbeitszeit-Modus</span>
+                    <span className="text-xs font-medium text-zinc-500">Arbeitszeit-Modus</span>
                     <div className="bg-zinc-100 p-0.5 rounded-lg border border-zinc-200 flex">
                       <button
                         onClick={() => setInputMode('percent')}
-                        className={`px-2 py-0.5 rounded text-xs font-bold font-mono ${
+                        className={`px-2 py-0.5 rounded-md text-xs font-bold  ${
                           inputMode === 'percent'
                             ? 'bg-white shadow-xs text-zs-blau-schwarz'
                             : 'text-zinc-500 hover:text-zinc-800'
@@ -365,7 +365,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                       </button>
                       <button
                         onClick={() => setInputMode('hours')}
-                        className={`px-2 py-0.5 rounded text-xs font-bold font-mono ${
+                        className={`px-2 py-0.5 rounded-md text-xs font-bold  ${
                           inputMode === 'hours'
                             ? 'bg-white shadow-xs text-zs-blau-schwarz'
                             : 'text-zinc-500 hover:text-zinc-800'
@@ -409,7 +409,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                             const val = parseFloat(e.target.value);
                             setWeeklyHours(isNaN(val) ? 0 : Math.min(39, Math.max(0, val)));
                           }}
-                          className="w-full bg-zinc-50 border border-zinc-300 text-xs rounded-lg p-2 pr-12 font-bold font-mono text-zs-blau-schwarz"
+                          className="w-full bg-zinc-50 border border-zinc-300 text-xs rounded-lg p-2 pr-12 font-bold tabular-nums text-zs-blau-schwarz"
                         />
                         <div className="absolute right-3 top-2.5 text-xs font-bold font-mono text-zinc-500 pointer-events-none">
                           STD / 39
@@ -430,7 +430,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
             ) : (
               // SHK CUSTOM INPUTS
               <div className="space-y-3 pt-1 border-t border-zinc-200">
-                <span className="text-xs uppercase tracking-wider text-zinc-500 font-bold font-mono block">
+                <span className="text-xs text-zinc-500 font-medium block">
                   SHK Parameter-Optimierung
                 </span>
                 
@@ -443,7 +443,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                       max="40"
                       value={shkHours}
                       onChange={(e) => setShkHours(parseInt(e.target.value) || 0)}
-                      className="w-full bg-zinc-50 border border-zinc-300 text-xs rounded-lg p-2 font-bold font-mono text-zs-blau-schwarz"
+                      className="w-full bg-zinc-50 border border-zinc-300 text-xs rounded-lg p-2 font-bold tabular-nums text-zs-blau-schwarz"
                     />
                   </div>
 
@@ -457,7 +457,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                         step="0.5"
                         value={shkHourlyRate}
                         onChange={(e) => setShkHourlyRate(parseFloat(e.target.value) || 0)}
-                        className="w-full bg-zinc-50 border border-zinc-300 text-xs rounded-lg p-2 pr-6 font-bold font-mono text-zs-blau-schwarz"
+                        className="w-full bg-zinc-50 border border-zinc-300 text-xs rounded-lg p-2 pr-6 font-bold tabular-nums text-zs-blau-schwarz"
                       />
                       <span className="absolute right-2 top-2 text-xs font-bold text-zinc-500">€</span>
                     </div>
@@ -467,7 +467,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-zinc-600 flex justify-between">
                     <span>Wochen pro Monat (Schnitt)</span>
-                    <span className="font-mono text-xs text-[#58B49D] font-bold">4.25 Standard</span>
+                    <span className="text-xs text-zs-textil-gruen-text font-bold">4.25 Standard</span>
                   </label>
                   <input
                     type="number"
@@ -476,7 +476,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                     max="4.5"
                     value={shkWeeksPerMonth}
                     onChange={(e) => setShkWeeksPerMonth(parseFloat(e.target.value) || 4.25)}
-                    className="w-full bg-zinc-50 border border-zinc-300 text-xs rounded-lg p-2 font-bold font-mono text-zs-blau-schwarz"
+                    className="w-full bg-zinc-50 border border-zinc-300 text-xs rounded-lg p-2 font-bold tabular-nums text-zs-blau-schwarz"
                   />
                 </div>
               </div>
@@ -486,13 +486,13 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
             <div className="pt-2 border-t border-zinc-200">
               <button
                 onClick={() => setIsCustomMode(!isCustomMode)}
-                className="w-full flex items-center justify-between text-xs text-zinc-600 hover:text-zs-blau-schwarz font-semibold font-mono"
+                className="w-full flex items-center justify-between text-xs text-zinc-600 hover:text-zs-blau-schwarz font-semibold"
               >
                 <div className="flex items-center gap-1.5">
                   <Layers className="w-3.5 h-3.5" />
                   {isCustomMode ? 'Sonderregelungen ausblenden' : 'Sonderregelungen & Raten anpassen'}
                 </div>
-                <span className="text-xs text-[#58B49D] font-bold px-1.5 py-0.2 bg-[#58B49D]/10 rounded">
+                <span className="text-xs text-zs-textil-gruen-text font-bold px-1.5 py-0.2 bg-[#58B49D]/10 rounded-md">
                   {isCustomMode ? 'Geöffnet' : 'Anpassen'}
                 </span>
               </button>
@@ -565,7 +565,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                     </div>
                   </div>
 
-                  <div className="bg-white p-2 text-xs font-mono leading-relaxed text-zinc-500 rounded border border-zinc-200">
+                  <div className="bg-white p-2 text-xs leading-relaxed text-zinc-500 rounded-md border border-zinc-200">
                     Sonderregelung: Der Standard-Arbeitgeberanteil zur Sozialversicherung liegt bei <strong>22,00%</strong> für TVöD-Vollkräfte und <strong>9,50%</strong> für studentische Hilfskräfte. Die Jahressonderzahlung (Weihnachtsgeld) beträgt laut Förderprojekt-Vorgaben pauschal <strong>50,00%</strong> des mittleren Monatsgehalts.
                   </div>
                 </div>
@@ -575,9 +575,9 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
           </div>
 
           {/* ADD TO SAVED COMPARISONS FORM CARD */}
-          <div className="bg-white rounded-2xl border border-zinc-200 p-5 shadow-xs space-y-3.5">
+          <div className="bg-white rounded-xl border border-zinc-200 p-5 space-y-3.5">
             <h4 className="font-bold text-sm text-[#041422] flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#58B49D]" />
+              <Layers className="w-4 h-4 text-zs-textil-gruen-text" />
               Szenario im Vergleich festhalten
             </h4>
             <p className="text-zinc-500 text-xs">
@@ -593,7 +593,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
               />
               <button
                 onClick={handleAddScenario}
-                className="bg-zs-blau-schwarz hover:bg-zinc-800 text-white px-4 py-2 text-xs rounded-lg font-bold flex items-center gap-1.5 transition shrink-0 shadow-sm"
+                className="bg-petrol text-white px-4 py-2 text-xs rounded-lg font-bold flex items-center gap-1.5 transition shrink-0 shadow-sm hover:bg-petrol-dark"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Sichern
@@ -619,12 +619,12 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
         <div className="lg:col-span-7 space-y-6">
           
           {/* PRIMARY DETAILED CALCULATOR OUTPUTS CARDS */}
-          <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden flex flex-col justify-between">
+          <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden flex flex-col justify-between">
             
             {/* Header portion */}
             <div className="p-5 border-b border-zinc-200 bg-zinc-50/70 flex justify-between items-center">
               <div>
-                <span className="text-xs uppercase tracking-widest font-extrabold font-mono text-[#58B49D]">
+                <span className="text-xs font-semibold text-zs-textil-gruen-text">
                   ERGEBNIS-SYNTHESE (Monatlich)
                 </span>
                 <h3 className="font-extrabold text-[#041422] text-sm leading-tight mt-0.5">
@@ -647,7 +647,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                 <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 flex flex-col justify-between transition hover:bg-zinc-50/50">
                   <div className="flex items-start justify-between">
                     <div>
-                      <span className="text-xs uppercase font-bold text-zinc-500 font-mono tracking-wider">
+                      <span className="text-xs font-medium text-zinc-500">
                         Bruttogehalt (AN)
                       </span>
                       <h4 className="text-xs font-sans text-zinc-500 leading-tight">
@@ -674,7 +674,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                 <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 flex flex-col justify-between transition hover:bg-zinc-50/50">
                   <div className="flex items-start justify-between">
                     <div>
-                      <span className="text-xs uppercase font-bold text-zinc-500 font-mono tracking-wider">
+                      <span className="text-xs font-medium text-zinc-500">
                         AG-Anteil SV ({customSVRate.toFixed(1)}%)
                       </span>
                       <h4 className="text-xs font-sans text-zinc-500 leading-tight">
@@ -686,10 +686,10 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                     </span>
                   </div>
                   <div className="mt-4">
-                    <span className="text-[22px] font-extrabold text-[#BA8B68] font-mono select-all">
+                    <span className="text-[22px] font-extrabold text-zs-papier-braun-text font-mono select-all">
                       + {formatEuro(employerSV, 2)}
                     </span>
-                    <span className="block text-xs text-zinc-500 mt-1 font-mono">
+                    <span className="block text-xs text-zinc-500 mt-1">
                       berechnet: Bruttogehalt * {customSVRate.toFixed(1)}%
                     </span>
                   </div>
@@ -699,22 +699,22 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                 <div className="p-4 rounded-xl bg-zinc-100/60 border border-zinc-200 flex flex-col justify-between transition hover:bg-zinc-100/40 md:col-span-2">
                   <div className="flex items-start justify-between">
                     <div>
-                      <span className="text-xs uppercase font-bold text-zinc-500 font-mono tracking-wider">
+                      <span className="text-xs font-medium text-zinc-500">
                         AG-Brutto ohne JSZ
                       </span>
                       <h4 className="text-xs font-sans text-zinc-500 leading-tight">
                         Arbeitgeberbrutto mtl. exkl. Sonderzahlung
                       </h4>
                     </div>
-                    <span className="p-1 px-2.5 bg-zinc-200 text-zinc-800 rounded font-bold text-xs font-mono">
+                    <span className="p-1 px-2.5 bg-zinc-200 text-zinc-800 rounded-md font-bold text-xs">
                       Subtotal
                     </span>
                   </div>
                   <div className="mt-4 flex items-baseline justify-between">
-                    <span className="text-xl font-extrabold text-zs-blau-schwarz font-mono">
+                    <span className="text-2xl font-medium text-zs-blau-schwarz font-mono tracking-tight">
                       <AnimatedEuro value={monthlyWithoutJSZ} digits={2} />
                     </span>
-                    <span className="text-xs font-mono text-zinc-500">
+                    <span className="text-xs text-zinc-500">
                       Bruttogehalt + SV-Anteil
                     </span>
                   </div>
@@ -724,7 +724,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                 <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 flex flex-col justify-between transition hover:bg-zinc-50/50 md:col-span-2">
                   <div className="flex items-start justify-between">
                     <div>
-                      <span className="text-xs uppercase font-bold text-zinc-500 font-mono tracking-wider">
+                      <span className="text-xs font-medium text-zinc-500">
                         1/12 Jahressonderzahlung ({customJSZRate.toFixed(1)}%)
                       </span>
                       <h4 className="text-xs font-sans text-zinc-500 leading-tight">
@@ -748,13 +748,13 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
               </div>
 
               {/* OVERALL SUMMARY STATS HERO DIV */}
-              <div className="mt-5 p-5 bg-[#041422] rounded-2xl border border-zinc-800 text-white relative overflow-hidden">
+              <div className="mt-5 p-5 bg-[#041422] rounded-xl border border-zinc-800 text-white relative overflow-hidden">
                 <div className="absolute right-0 top-0 translate-x-3 -translate-y-3 opacity-15">
                   <Sparkles className="w-32 h-32 text-zs-signal-gelb" />
                 </div>
                 <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <span className="text-xs uppercase font-bold text-zs-signal-gelb font-mono tracking-wider">
+                    <span className="text-xs font-medium text-zs-signal-gelb">
                       Arbeitgeber-Gesamtkosten (Real)
                     </span>
                     <h4 className="text-[28px] font-extrabold font-mono text-white leading-none">
@@ -762,7 +762,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                       <span className="text-xs text-zinc-400 font-sans font-normal ml-1">/ Monat</span>
                     </h4>
                     {overheadPercent > 0 && (
-                      <span className="text-xs font-mono text-red-500 block leading-tight">
+                      <span className="text-xs text-red-500 block leading-tight">
                         *Inkl. {overheadPercent}% Overhead-Gemeinkostenteuerung (+{formatEuro(totalMonthly - (monthlyWithoutJSZ + jszContribution), 2)})
                       </span>
                     )}
@@ -771,14 +771,14 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                   <div className="h-px md:h-12 w-full md:w-px bg-zinc-700/80 my-1 md:my-0" />
 
                   <div className="space-y-1 text-left md:text-right">
-                    <span className="text-xs uppercase font-bold text-zinc-400 font-mono tracking-wider">
+                    <span className="text-xs font-medium text-zinc-400">
                       Jahresbudget Gesamt
                     </span>
                     <h4 className="text-2xl font-extrabold font-mono text-[#58B49D] leading-none">
                       <AnimatedEuro value={totalYearly} digits={2} />
                       <span className="text-xs text-zinc-400 font-sans font-normal ml-1">/ Jahr</span>
                     </h4>
-                    <span className="text-xs font-mono text-zinc-500 uppercase block">12 berechnete Betriebsmonate</span>
+                    <span className="text-xs text-zinc-500 block">12 berechnete Betriebsmonate</span>
                   </div>
                 </div>
               </div>
@@ -796,7 +796,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
               </p>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1 font-mono text-xs text-zinc-700">
-                <div className="p-3 bg-white rounded border border-zinc-200 space-y-1">
+                <div className="p-3 bg-white rounded-md border border-zinc-200 space-y-1">
                   <span className="text-xs font-bold text-zinc-500 uppercase leading-none block">Formel Standardkraft:</span>
                   <div className="font-semibold text-zs-blau-schwarz leading-relaxed">
                     AG-Kosten = (T × W) × (1 + SV) × (1 + JSZ/12)
@@ -806,7 +806,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                   </div>
                 </div>
 
-                <div className="p-3 bg-white rounded border border-zinc-200 space-y-1">
+                <div className="p-3 bg-white rounded-md border border-zinc-200 space-y-1">
                   <span className="text-xs font-bold text-zinc-500 uppercase leading-none block">Formel Hilfskraft (SHK):</span>
                   <div className="font-semibold text-zs-blau-schwarz leading-relaxed">
                     AG-Kosten = (H × L × WM) × (1 + SV) × (1 + JSZ/12)
@@ -826,7 +826,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
       </div>
 
       {/* ── BOTTOM AREA: DETAILED SCENARIOS COMPARISON TABLE ── */}
-      <div className="bg-white rounded-2xl border border-zinc-200 p-6 shadow-xs space-y-4">
+      <div className="bg-white rounded-xl border border-zinc-200 p-6 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-100 pb-3.5">
           <div className="space-y-0.5">
             <h3 className="font-extrabold text-[#041422] text-sm flex items-center gap-2">
@@ -935,7 +935,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
           <div className="overflow-x-auto pr-1">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-zinc-200 text-zinc-500 font-mono uppercase text-xs">
+                <tr className="border-b border-zinc-200 text-zinc-500 text-xs">
                   <th className="py-2.5 font-bold">Bezeichnung</th>
                   <th className="py-2.5 font-bold">EG / Stufe</th>
                   <th className="py-2.5 font-bold text-center">Arbeitszeit</th>
@@ -955,7 +955,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                       <td className="py-3 font-semibold text-[#041422]">
                         {sc.name}
                       </td>
-                      <td className="py-3 font-mono text-xs">
+                      <td className="py-3 text-xs">
                         {isSHK ? 'SHK Hilfskraft' : `${sc.group} (St. ${sc.step})`}
                       </td>
                       <td className="py-3 text-center font-mono text-xs">
@@ -967,7 +967,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                       <td className="py-3 text-right font-mono text-xs text-zinc-500">
                         {formatEuro(sc.employerSV, 2)} <span className="text-xs text-zinc-500">({sc.svRate}%)</span>
                       </td>
-                      <td className="py-3 text-right font-mono text-xs text-[#BA8B68]">
+                      <td className="py-3 text-right font-mono text-xs text-zs-papier-braun-text">
                         {formatEuro(sc.jszContribution, 2)} <span className="text-xs text-zinc-500">({sc.jszRate}%)</span>
                       </td>
                       <td className="py-3 text-right font-mono text-xs font-extrabold bg-zinc-50 text-zs-blau-schwarz select-all group-hover:bg-[#041422]/5">
@@ -999,7 +999,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                   <td className="py-3 text-right font-mono text-xs text-zinc-500">
                     {formatEuro(scenarios.reduce((sum, sc) => sum + sc.employerSV, 0), 2)}
                   </td>
-                  <td className="py-3 text-right font-mono text-xs text-[#BA8B68]">
+                  <td className="py-3 text-right font-mono text-xs text-zs-papier-braun-text">
                     {formatEuro(scenarios.reduce((sum, sc) => sum + sc.jszContribution, 0), 2)}
                   </td>
                   <td className="py-3 text-right font-mono text-xs text-zs-blau-schwarz bg-zinc-100">
@@ -1031,7 +1031,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
             <div className="mt-4 p-4 rounded-xl border border-zinc-200 bg-zinc-50 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <Scale className="w-4 h-4 text-[#58B49D]" />
+                  <Scale className="w-4 h-4 text-zs-textil-gruen-text" />
                   <div>
                     <div className="text-xs font-bold text-[#041422]">
                       BAFA-Budgetneutralitäts-Waage ({azaMeta.shortLabel})
@@ -1047,7 +1047,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                       key={yr}
                       type="button"
                       onClick={() => setCompareYear(yr)}
-                      className={`px-2.5 py-1 rounded font-bold cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-md font-bold cursor-pointer ${
                         compareYear === yr ? 'bg-zs-blau-schwarz text-white' : 'text-zinc-600 hover:text-zs-blau-schwarz'
                       }`}
                     >
@@ -1059,13 +1059,13 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
                 <div className="p-3 rounded-lg bg-white border border-zinc-200">
-                  <div className="text-xs font-mono uppercase text-zinc-500">AZA-Personalsoll ({compareYear})</div>
+                  <div className="text-xs text-zinc-500">AZA-Personalsoll ({compareYear})</div>
                   <div className="text-base font-mono font-extrabold text-zs-blau-schwarz tabular-nums mt-0.5">
                     {formatEuro(azaYearlyPersonnelBudget, 2)}
                   </div>
                 </div>
                 <div className="p-3 rounded-lg bg-white border border-zinc-200">
-                  <div className="text-xs font-mono uppercase text-zinc-500">Szenarien-Jahressumme</div>
+                  <div className="text-xs text-zinc-500">Szenarien-Jahressumme</div>
                   <div className="text-base font-mono font-extrabold text-zs-blau-schwarz tabular-nums mt-0.5">
                     {formatEuro(scenariosTotalYearly, 2)}
                   </div>
@@ -1081,7 +1081,7 @@ export default function TVoDRechnerPage({ settings = DEFAULT_SETTINGS }: TVoDRec
                       : 'bg-red-50 border-red-300 text-red-900'
                   }`}
                 >
-                  <div className="text-xs font-mono uppercase font-bold">
+                  <div className="text-xs font-medium">
                     {scenarios.length === 0
                       ? 'Abweichung'
                       : isExactNeutral

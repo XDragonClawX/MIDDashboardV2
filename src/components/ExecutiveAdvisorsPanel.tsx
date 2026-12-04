@@ -70,7 +70,7 @@ export default function ExecutiveAdvisorsPanel({
     <section aria-label="Berater-Stab" className="space-y-2.5">
       <div className="flex items-center justify-between px-0.5">
         <div>
-          <h2 className="font-display font-bold text-sm text-zs-deep-teal">
+          <h2 className="font-bold text-sm text-zs-deep-teal">
             Berater-Stab &amp; Lageeinschätzung
           </h2>
           <p className="text-xs text-zinc-500">
@@ -85,8 +85,8 @@ export default function ExecutiveAdvisorsPanel({
             adv.status === 'alert'
               ? 'text-red-700'
               : adv.status === 'attention'
-              ? 'text-[#0284c7]'
-              : 'text-[#10B981]';
+              ? 'text-sky-700'
+              : 'text-emerald-700';
           const statusLabel =
             adv.status === 'alert'
               ? 'Handlungsbedarf'
@@ -97,23 +97,21 @@ export default function ExecutiveAdvisorsPanel({
           return (
             <div
               key={adv.id}
-              className="bg-white rounded-xl border border-zinc-200 cardstock p-4 flex flex-col justify-between gap-3"
+              className="bg-white rounded-xl border border-zinc-200 p-4 flex flex-col justify-between gap-3"
             >
               <div className="space-y-2.5">
                 <div className="flex items-start gap-3">
                   <AdvisorPapercutAvatar id={adv.id} status={adv.status} />
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className={`text-xs font-mono font-bold uppercase ${statusColor}`}>
-                        {statusLabel}
-                      </span>
-                      <span className="text-xs font-mono text-zinc-500 truncate">
-                        {adv.role}
-                      </span>
-                    </div>
-                    <h3 className="font-display font-bold text-sm text-zs-blau-schwarz leading-tight mt-0.5">
+                    <span className={`text-xs font-semibold whitespace-nowrap ${statusColor}`}>
+                      {statusLabel}
+                    </span>
+                    <h3 className="font-semibold text-sm text-zs-blau-schwarz leading-tight mt-0.5">
                       {adv.name}
                     </h3>
+                    <p className="text-xs text-zinc-500 mt-0.5 line-clamp-1" title={adv.role}>
+                      {adv.role}
+                    </p>
                   </div>
                 </div>
 
@@ -123,16 +121,16 @@ export default function ExecutiveAdvisorsPanel({
               </div>
 
               <div className="pt-2.5 border-t border-zinc-100 flex items-center justify-between gap-2">
-                <span className="text-xs font-mono text-zinc-500 tabular-nums truncate">
+                <span className="text-xs text-zinc-500 tabular-nums min-w-0 leading-snug">
                   {adv.metricLabel}
                 </span>
                 <button
                   type="button"
                   onClick={() => onNavigate(adv.targetPage, adv.filters)}
-                  className="px-3 py-1.5 rounded-lg bg-[#0A2B32] text-white text-xs font-bold hover:bg-[#041422] transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+                  className="px-2.5 py-1.5 -mr-1 rounded-lg text-petrol text-xs font-semibold hover:bg-petrol/5 transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <span>{adv.actionLabel}</span>
-                  <ArrowRight className="w-3 h-3 text-zs-signal-gelb" />
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>

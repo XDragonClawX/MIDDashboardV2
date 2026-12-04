@@ -265,10 +265,10 @@ export default function PartnerPage({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-extrabold text-zs-blau-schwarz tracking-tight">
-            Partner<span className="bg-zs-signal-gelb px-1 py-0.5 rounded text-zs-blau-schwarz">datenbank</span>
+          <h1 className="font-display text-3xl font-semibold text-zs-blau-schwarz tracking-tight">
+            Partner<span className="bg-zs-signal-gelb px-1 py-0.5 rounded-md text-zs-blau-schwarz">datenbank</span>
           </h1>
-          <p className="text-xs font-mono text-zinc-500 mt-1">
+          <p className="text-xs text-zinc-500 mt-1">
             Recherchen und Matchmaking des Dürener Industrie-Netzwerks (WIN.DN)
           </p>
         </div>
@@ -391,7 +391,7 @@ export default function PartnerPage({
       {activeView === 'card' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredPartners.length === 0 ? (
-            <div className="col-span-full py-12 text-center text-xs text-zinc-500 font-mono">
+            <div className="col-span-full py-12 text-center text-xs text-zinc-500">
               Keine Partner für diese Filterkombination gefunden.
             </div>
           ) : (
@@ -401,28 +401,28 @@ export default function PartnerPage({
               return (
                 <div
                   key={p.id}
-                  className="bg-white p-5 rounded-2xl border border-zinc-200/80 shadow-xs flex flex-col justify-between"
+                  className="bg-white p-5 rounded-xl border border-zinc-200/80 flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex justify-between items-start">
                       <span
-                        className={`px-2 py-0.5 rounded text-xs font-mono font-bold uppercase tracking-wider ${
+                        className={`px-2 py-0.5 rounded-md text-xs font-medium ${
                           isKMU
                             ? 'bg-[#041422]/10 text-zs-blau-schwarz'
                             : isStartup
                             ? 'bg-[#58B49D]/10 text-[#2a7060]'
-                            : 'bg-[#BA8B68]/10 text-zs-papier-braun'
+                            : 'bg-[#BA8B68]/10 text-zs-papier-braun-text'
                         }`}
                       >
                         {p.typ}
                       </span>
-                      <span className="px-1.5 py-0.5 text-xs font-mono rounded font-bold uppercase bg-zinc-100 text-zinc-600">
+                      <span className="px-1.5 py-0.5 text-xs rounded-md font-medium bg-zinc-100 text-zinc-600">
                         {p.status}
                       </span>
                     </div>
 
-                    <h3 className="font-display font-bold text-base text-zs-blau-schwarz mt-3">{p.name}</h3>
-                    <p className="text-xs font-mono text-zinc-500 mt-0.5">
+                    <h3 className="font-display font-semibold text-base text-zs-blau-schwarz mt-3">{p.name}</h3>
+                    <p className="text-xs text-zinc-500 mt-0.5">
                       Sektor: {p.branche} &middot; {p.ort}
                     </p>
 
@@ -443,7 +443,7 @@ export default function PartnerPage({
                     )}
                   </div>
 
-                  <div className="flex gap-2 mt-4 pt-4 border-t border-zinc-100 text-xs font-mono w-full">
+                  <div className="flex gap-2 mt-4 pt-4 border-t border-zinc-100 text-xs w-full">
                     {deleteConfirmId === p.id ? (
                       <>
                         <button
@@ -472,7 +472,7 @@ export default function PartnerPage({
                         </button>
                         <button
                           onClick={() => setDeleteConfirmId(p.id)}
-                          className="px-2 py-1 text-red-500 rounded hover:bg-red-50 transition cursor-pointer"
+                          className="px-2 py-1 text-red-500 rounded-md hover:bg-red-50 transition cursor-pointer"
                         >
                           Löschen
                         </button>
@@ -488,7 +488,7 @@ export default function PartnerPage({
 
       {/* VIEW 2: TABLE */}
       {activeView === 'table' && (
-        <div className="bg-white rounded-2xl border border-zinc-200 shadow-xs overflow-hidden">
+        <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
@@ -505,7 +505,7 @@ export default function PartnerPage({
               <tbody>
                 {filteredPartners.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="p-8 text-center text-xs text-zinc-500 font-mono">
+                    <td colSpan={7} className="p-8 text-center text-xs text-zinc-500">
                       Keine Partner registriert.
                     </td>
                   </tr>
@@ -521,7 +521,7 @@ export default function PartnerPage({
                         )}
                       </td>
                       <td className="p-3">
-                        <span className="px-2 py-0.5 rounded text-xs font-mono bg-zinc-100 text-zinc-600 font-bold">
+                        <span className="px-2 py-0.5 rounded-md text-xs font-mono bg-zinc-100 text-zinc-600 font-bold">
                           {p.typ}
                         </span>
                       </td>
@@ -531,7 +531,7 @@ export default function PartnerPage({
                         {p.email && <div className="text-xs font-mono text-zinc-500">{p.email}</div>}
                       </td>
                       <td className="p-3 text-xs text-zinc-500">{p.ort || 'Düren'}</td>
-                      <td className="p-3 uppercase text-xs font-mono font-bold text-emerald-600">
+                      <td className="p-3 text-xs font-medium text-emerald-600">
                         {p.status}
                       </td>
                       <td className="p-3 text-right space-x-1.5 whitespace-nowrap pl-4">
@@ -542,13 +542,13 @@ export default function PartnerPage({
                                 onDeletePartner(p.id);
                                 setDeleteConfirmId(null);
                               }}
-                              className="px-2 py-1 rounded bg-red-600 text-white hover:bg-red-700 transition text-xs font-semibold cursor-pointer"
+                              className="px-2 py-1 rounded-md bg-red-600 text-white hover:bg-red-700 transition text-xs font-semibold cursor-pointer"
                             >
                               Bestätigen
                             </button>
                             <button
                               onClick={() => setDeleteConfirmId(null)}
-                              className="px-2 py-1 rounded bg-zinc-100 text-zinc-600 hover:bg-zinc-200 transition text-xs font-semibold cursor-pointer"
+                              className="px-2 py-1 rounded-md bg-zinc-100 text-zinc-600 hover:bg-zinc-200 transition text-xs font-semibold cursor-pointer"
                             >
                               Abbruch
                             </button>
@@ -557,13 +557,13 @@ export default function PartnerPage({
                           <>
                             <button
                               onClick={() => handleEditClick(p)}
-                              className="px-2 py-1 rounded bg-zinc-100 hover:bg-zs-blau-schwarz hover:text-white transition text-xs font-semibold text-zinc-800 cursor-pointer"
+                              className="px-2 py-1 rounded-md bg-zinc-100 hover:bg-zs-blau-schwarz hover:text-white transition text-xs font-semibold text-zinc-800 cursor-pointer"
                             >
                               Bearbeiten
                             </button>
                             <button
                               onClick={() => setDeleteConfirmId(p.id)}
-                              className="px-2 py-1 rounded text-red-500 hover:bg-red-50 transition text-xs font-semibold cursor-pointer"
+                              className="px-2 py-1 rounded-md text-red-500 hover:bg-red-50 transition text-xs font-semibold cursor-pointer"
                             >
                               Löschen
                             </button>
@@ -582,9 +582,9 @@ export default function PartnerPage({
       {/* VIEW 3: MATCHING MATRIX + BOOSTER-PIPELINE */}
       {activeView === 'matrix' && (
         <div className="space-y-6">
-          <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs space-y-4">
+          <div className="bg-white p-6 rounded-xl border border-zinc-200 space-y-4">
             <div>
-              <h3 className="font-display font-bold text-base text-zs-blau-schwarz">Ecosystem Matchmaking Matrix</h3>
+              <h3 className="font-display font-semibold text-base text-zs-blau-schwarz">Ecosystem Matchmaking Matrix</h3>
               <p className="text-xs text-zinc-500 font-sans mt-0.5">
                 Kreuzen Sie die lokalen Industrie-KMUs der Papier/Chemie/Textil-Branchen mit Forschungs-Instituten und Start-up-Lösungsanbietern.
               </p>
@@ -594,7 +594,7 @@ export default function PartnerPage({
               <table className="w-full text-left border-collapse text-xs select-none">
                 <thead>
                   <tr className="bg-zinc-50">
-                    <th className="p-3 font-mono text-xs text-zinc-500 uppercase tracking-wider border-b border-r border-zinc-200 w-44">
+                    <th className="p-3 text-xs text-zinc-500 border-b border-r border-zinc-200 w-44">
                       Industriepartner ⇄
                     </th>
                     {providers.map((pr) => (
@@ -603,7 +603,7 @@ export default function PartnerPage({
                         className="p-3 text-center border-b border-r border-zinc-200 font-bold text-zs-blau-schwarz min-w-[120px]"
                       >
                         {pr.name}
-                        <div className="text-xs font-mono font-normal text-zinc-500 uppercase mt-0.5">
+                        <div className="text-xs font-normal text-zinc-500 mt-0.5">
                           {pr.typ}
                         </div>
                       </th>
@@ -613,7 +613,7 @@ export default function PartnerPage({
                 <tbody>
                   {industries.length === 0 ? (
                     <tr>
-                      <td colSpan={providers.length + 1} className="p-8 text-center text-xs text-zinc-500 font-mono">
+                      <td colSpan={providers.length + 1} className="p-8 text-center text-xs text-zinc-500">
                         Keine Industriepartner eingetragen.
                       </td>
                     </tr>
@@ -664,7 +664,7 @@ export default function PartnerPage({
                                 initial={isJustBoosted ? { scale: 1.22 } : false}
                                 animate={{ scale: 1 }}
                                 transition={{ type: 'spring', stiffness: 420, damping: 18 }}
-                                className={`inline-block text-xs font-mono font-bold uppercase tracking-wider ${
+                                className={`inline-block text-xs font-medium ${
                                   mType === 'ACTIVE_PILOT'
                                     ? 'text-[#1c5548]'
                                     : mType === 'LINKED'
@@ -706,11 +706,11 @@ export default function PartnerPage({
           </div>
 
           {/* End-to-End Booster-Pipeline Panel */}
-          <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs space-y-4">
+          <div className="bg-white p-6 rounded-xl border border-zinc-200 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="font-display font-bold text-base text-zs-blau-schwarz flex items-center gap-2">
-                  <Rocket className="w-4 h-4 text-[#58B49D]" />
+                <h3 className="font-display font-semibold text-base text-zs-blau-schwarz flex items-center gap-2">
+                  <Rocket className="w-4 h-4 text-zs-textil-gruen-text" />
                   <span>Booster-Pipeline: Aktive Pilot-Matches (37.000 € / Pos. 0835)</span>
                 </h3>
                 <p className="text-xs text-zinc-500 mt-0.5">
@@ -758,7 +758,7 @@ export default function PartnerPage({
             )}
 
             {activePilotMatches.length === 0 ? (
-              <div className="p-6 rounded-xl bg-zinc-50 border border-dashed border-zinc-200 text-center text-xs text-zinc-500 font-mono">
+              <div className="p-6 rounded-xl bg-zinc-50 border border-dashed border-zinc-200 text-center text-xs text-zinc-500">
                 Klicken Sie in der Matrix auf ein Feld bis Status „★ PILOT“, um die Booster-Pipeline hier 1-Klick-fähig anzuzeigen.
               </div>
             ) : (
@@ -779,7 +779,7 @@ export default function PartnerPage({
                     {onCreateBoosterPipeline && (
                       <button
                         onClick={() => handleTriggerBooster(ind, prov)}
-                        className="px-3.5 py-2 rounded-lg bg-zs-blau-schwarz text-white text-xs font-bold hover:bg-[#08243d] flex items-center gap-1.5 cursor-pointer shrink-0"
+                        className="px-3.5 py-2 rounded-lg bg-petrol text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0 hover:bg-petrol-dark"
                       >
                         <Rocket className="w-3.5 h-3.5 text-zs-signal-gelb" />
                         <span>Als Use-Case &amp; 37.000-€-Vergabe initialisieren</span>
@@ -797,9 +797,9 @@ export default function PartnerPage({
       <AnimatePresence>
       {showFormModal && (
         <OverlayBackdrop className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <ModalPanel className="bg-white rounded-2xl border border-zinc-200 shadow-2xl max-w-lg w-full overflow-hidden">
+          <ModalPanel className="bg-white rounded-xl border border-zinc-200 shadow-2xl max-w-lg w-full overflow-hidden">
             <div className="p-5 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/30">
-              <h3 className="font-display font-bold text-lg text-zs-blau-schwarz">
+              <h3 className="font-display font-semibold text-lg text-zs-blau-schwarz">
                 {editingId ? 'Partner bearbeiten' : 'Ökosystem-Partner anlegen'}
               </h3>
               <button
@@ -812,7 +812,7 @@ export default function PartnerPage({
             <form onSubmit={handleFormSubmit}>
               <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                  <label className="text-xs font-medium text-zinc-500">
                     Partner-/Firmenname <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -827,7 +827,7 @@ export default function PartnerPage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                    <label className="text-xs font-medium text-zinc-500">
                       Klassifikation
                     </label>
                     <select
@@ -842,7 +842,7 @@ export default function PartnerPage({
                     </select>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                    <label className="text-xs font-medium text-zinc-500">
                       Fokusbranche / Sektor
                     </label>
                     <input
@@ -857,7 +857,7 @@ export default function PartnerPage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                    <label className="text-xs font-medium text-zinc-500">
                       Ansprechpartner
                     </label>
                     <input
@@ -869,7 +869,7 @@ export default function PartnerPage({
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                    <label className="text-xs font-medium text-zinc-500">
                       Standort (Stadt)
                     </label>
                     <input
@@ -884,7 +884,7 @@ export default function PartnerPage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                    <label className="text-xs font-medium text-zinc-500">
                       E-Mail
                     </label>
                     <input
@@ -896,7 +896,7 @@ export default function PartnerPage({
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                    <label className="text-xs font-medium text-zinc-500">
                       Telefon
                     </label>
                     <input
@@ -911,7 +911,7 @@ export default function PartnerPage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                    <label className="text-xs font-medium text-zinc-500">
                       Mitgliedschaftsstatus
                     </label>
                     <select
@@ -929,7 +929,7 @@ export default function PartnerPage({
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase tracking-wider">
+                  <label className="text-xs font-medium text-zinc-500">
                     Interne Notizen / Kompetenzen
                   </label>
                   <textarea

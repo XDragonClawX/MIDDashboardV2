@@ -314,15 +314,15 @@ export default function SettingsPage({
   return (
     <div className="space-y-8 max-w-full">
       {/* 1. Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between bg-[#041422] text-white p-6 md:p-8 rounded-3xl relative overflow-hidden shadow-lg border border-white/5">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between bg-[#041422] text-white p-6 md:p-8 rounded-xl relative overflow-hidden shadow-lg border border-white/5">
         <div className="absolute top-0 right-0 p-12 opacity-[0.03] text-white pointer-events-none">
           <Database className="w-96 h-96" />
         </div>
         <div className="relative z-10 space-y-2">
-          <div className="inline-flex items-center gap-2 bg-[#5d9487] text-[#041422] text-xs font-mono font-bold tracking-widest uppercase px-2.5 py-1 rounded-full">
+          <div className="inline-flex items-center gap-2 bg-[#5d9487] text-[#041422] text-xs font-medium px-2.5 py-1 rounded-full">
             <ShieldCheck className="w-3.5 h-3.5" /> HYBRIDE PERSISTENZ &bull; STEUER- &amp; AZA-STEUERUNG
           </div>
-          <h1 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight">
+          <h1 className="font-display text-2xl md:text-3xl font-semibold tracking-tight">
             System-, Steuer- &amp; <span className="text-[#58B49D]">Snapshot-Manager</span>
           </h1>
           <p className="text-zinc-400 text-xs font-sans max-w-2xl leading-relaxed">
@@ -335,11 +335,11 @@ export default function SettingsPage({
       {/* 2. System-, Steuer- & Server-Konfiguration */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Steuerrecht & AZA-Plan-Versionierung */}
-        <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs space-y-5">
+        <div className="bg-white p-6 rounded-xl border border-zinc-200 space-y-5">
           <div className="flex items-start justify-between gap-3 border-b border-zinc-100 pb-3">
             <div>
-              <h3 className="font-display font-black text-sm text-[#041422] flex items-center gap-2">
-                <Scale className="w-4 h-4 text-[#58B49D]" /> Förderrecht (§ 15 UStG) &amp; AZA-Planstand
+              <h3 className="font-black text-sm text-[#041422] flex items-center gap-2">
+                <Scale className="w-4 h-4 text-zs-textil-gruen-text" /> Förderrecht (§ 15 UStG) &amp; AZA-Planstand
               </h3>
               <p className="text-xs text-zinc-500 font-sans mt-0.5">
                 Steuert die förderfähige Bemessungsgrundlage aller Sachbelege (0831–0843) sowie die Soll-Basis.
@@ -369,7 +369,7 @@ export default function SettingsPage({
               className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer border ${
                 settings.vorsteuerabzugsberechtigt
                   ? 'bg-amber-100 text-amber-900 border-amber-300 hover:bg-amber-200'
-                  : 'bg-[#041422] text-[#58B49D] border-[#041422] hover:opacity-90'
+                  : 'bg-[#041422] text-zs-textil-gruen-text border-[#041422] hover:opacity-90'
               }`}
             >
               {settings.vorsteuerabzugsberechtigt ? 'Vorsteuer: JA (Netto)' : 'Vorsteuer: NEIN (Brutto)'}
@@ -379,7 +379,7 @@ export default function SettingsPage({
           {/* AZA Plan Version Selector */}
           <div className="space-y-2">
             <label className="text-xs font-bold text-[#041422] flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-[#58B49D]" /> Aktive AZA-Finanzplan-Version
+              <Layers className="w-3.5 h-3.5 text-zs-textil-gruen-text" /> Aktive AZA-Finanzplan-Version
             </label>
             <div className="space-y-2">
               {(Object.keys(AZA_VERSION_META) as AzaPlanVersion[]).map((versionKey) => {
@@ -399,7 +399,7 @@ export default function SettingsPage({
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-[#041422]">{meta.label}</span>
                       {active && (
-                        <span className="text-xs font-mono font-bold uppercase px-2 py-0.5 rounded bg-[#58B49D] text-[#041422]">
+                        <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-[#58B49D] text-[#041422]">
                           Aktiv
                         </span>
                       )}
@@ -413,18 +413,18 @@ export default function SettingsPage({
         </div>
 
         {/* Hybride Server-Persistenz & Ansichtsmodi */}
-        <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs space-y-5">
+        <div className="bg-white p-6 rounded-xl border border-zinc-200 space-y-5">
           <div className="flex items-start justify-between gap-3 border-b border-zinc-100 pb-3">
             <div>
-              <h3 className="font-display font-black text-sm text-[#041422] flex items-center gap-2">
-                <Server className="w-4 h-4 text-[#58B49D]" /> Server-Persistenz (data/midpct_db.json)
+              <h3 className="font-black text-sm text-[#041422] flex items-center gap-2">
+                <Server className="w-4 h-4 text-zs-textil-gruen-text" /> Server-Persistenz (data/midpct_db.json)
               </h3>
               <p className="text-xs text-zinc-500 font-sans mt-0.5">
                 Automatischer Hintergrund-Abgleich mit dem Node.js-Backend sowie manuelle Push/Pull-Synchronisation.
               </p>
             </div>
             <span
-              className={`text-xs font-mono font-bold uppercase px-2.5 py-1 rounded-full border ${
+              className={`text-xs font-medium px-2.5 py-1 rounded-full border ${
                 serverSyncStatus === 'synced'
                   ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                   : serverSyncStatus === 'saving'
@@ -443,7 +443,7 @@ export default function SettingsPage({
           <div className="p-4 rounded-xl border border-zinc-200 bg-zinc-50/60 space-y-3">
             <div className="flex items-center justify-between text-xs">
               <span className="text-zinc-600 font-medium">Letzter Server-Abgleich:</span>
-              <span className="font-mono font-bold text-[#041422]">
+              <span className="font-bold text-[#041422]">
                 {lastServerSync
                   ? `${new Date(lastServerSync).toLocaleDateString('de-DE')} ${new Date(
                       lastServerSync
@@ -535,7 +535,7 @@ export default function SettingsPage({
                 onClick={() => onUpdateSettings({ boardroomMode: !settings.boardroomMode })}
                 className={`px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer transition whitespace-nowrap ${
                   settings.boardroomMode
-                    ? 'bg-[#041422] text-[#58B49D]'
+                    ? 'bg-[#041422] text-zs-textil-gruen-text'
                     : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
                 }`}
               >
@@ -552,7 +552,7 @@ export default function SettingsPage({
         <div className="lg:col-span-2 space-y-6">
           {/* Active File Preview Banner */}
           {previewSnapshot && (
-            <div className="bg-[#f0fdf4] border-2 border-emerald-500 rounded-2xl p-6 shadow-md relative overflow-hidden animate-fade-in">
+            <div className="bg-[#f0fdf4] border-2 border-emerald-500 rounded-xl p-6 shadow-md relative overflow-hidden animate-fade-in">
               <div className="absolute top-0 right-0 -mr-6 -mt-6 p-12 opacity-[0.05] text-emerald-800 pointer-events-none">
                 <FileCheck className="w-32 h-32" />
               </div>
@@ -564,7 +564,7 @@ export default function SettingsPage({
                   </span>
                   <div>
                     <h3 className="text-emerald-950 font-bold text-sm">Bereit für Restauration</h3>
-                    <p className="text-[#134e4a] text-xs font-mono">
+                    <p className="text-[#134e4a] text-xs">
                       {previewSnapshot.fileName} ({previewSnapshot.fileSize})
                     </p>
                   </div>
@@ -584,31 +584,31 @@ export default function SettingsPage({
                   return (
                     <>
                       <div className="bg-white/80 p-2 rounded-lg border border-emerald-100 flex flex-col justify-between">
-                        <span className="font-mono text-xs uppercase font-bold text-zinc-500">Personal</span>
+                        <span className="text-xs font-medium text-zinc-500">Personal</span>
                         <span className="text-md font-bold text-emerald-950">{counts.personal} Einträge</span>
                       </div>
                       <div className="bg-white/80 p-2 rounded-lg border border-emerald-100 flex flex-col justify-between">
-                        <span className="font-mono text-xs uppercase font-bold text-zinc-500">Rechnungen</span>
+                        <span className="text-xs font-medium text-zinc-500">Rechnungen</span>
                         <span className="text-md font-bold text-emerald-950">{counts.rechnungen} Belege</span>
                       </div>
                       <div className="bg-white/80 p-2 rounded-lg border border-emerald-100 flex flex-col justify-between">
-                        <span className="font-mono text-xs uppercase font-bold text-zinc-500">Abrufe &amp; ZAs</span>
+                        <span className="text-xs font-medium text-zinc-500">Abrufe &amp; ZAs</span>
                         <span className="text-md font-bold text-emerald-950">
                           {counts.mittelabrufe} Abrufe · {counts.zas} ZAs
                         </span>
                       </div>
                       <div className="bg-white/80 p-2 rounded-lg border border-emerald-100 flex flex-col justify-between">
-                        <span className="font-mono text-xs uppercase font-bold text-zinc-500">Ausschreibungen</span>
+                        <span className="text-xs font-medium text-zinc-500">Ausschreibungen</span>
                         <span className="text-md font-bold text-emerald-950">{counts.vergaben} Vorgänge</span>
                       </div>
                       <div className="bg-white/80 p-2 rounded-lg border border-emerald-100 flex flex-col justify-between">
-                        <span className="font-mono text-xs uppercase font-bold text-zinc-500">
+                        <span className="text-xs font-medium text-zinc-500">
                           Transformationspiloten
                         </span>
                         <span className="text-md font-bold text-emerald-950">{counts.usecases} Use Cases</span>
                       </div>
                       <div className="bg-[#cbd5e1]/20 p-2 rounded-lg border border-emerald-100 flex flex-col justify-between">
-                        <span className="font-mono text-xs uppercase font-bold text-zinc-500">Partner &amp; Match</span>
+                        <span className="text-xs font-medium text-zinc-500">Partner &amp; Match</span>
                         <span className="text-md font-bold text-emerald-950">{counts.partners} Einträge</span>
                       </div>
                     </>
@@ -634,9 +634,9 @@ export default function SettingsPage({
           )}
 
           {/* Backup Importer Zone */}
-          <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs relative overflow-hidden transition">
-            <h3 className="font-display font-black text-sm text-[#041422] flex items-center gap-2">
-              <UploadCloud className="w-4 h-4 text-[#58B49D]" /> Offline-Snapshot laden (.json)
+          <div className="bg-white p-6 rounded-xl border border-zinc-200 relative overflow-hidden transition">
+            <h3 className="font-black text-sm text-[#041422] flex items-center gap-2">
+              <UploadCloud className="w-4 h-4 text-zs-textil-gruen-text" /> Offline-Snapshot laden (.json)
             </h3>
             <p className="text-xs text-zinc-500 font-sans leading-relaxed mt-2">
               Haben Sie zuvor einen Snapshot aus diesem Dashboard exportiert? Ziehen Sie die JSON-Datei einfach in
@@ -662,7 +662,7 @@ export default function SettingsPage({
                 </p>
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-4 py-1.5 text-xs font-bold rounded-full bg-[#041422] text-white hover:opacity-90 transition cursor-pointer mt-1"
+                  className="px-4 py-1.5 text-xs font-bold rounded-full bg-petrol text-white hover:opacity-90 transition cursor-pointer mt-1 hover:bg-petrol-dark"
                 >
                   Datei auswählen
                 </button>
@@ -700,17 +700,17 @@ export default function SettingsPage({
           </div>
 
           {/* Local Snapshot Slots (virtual history engine in localstorage) */}
-          <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs space-y-4">
+          <div className="bg-white p-6 rounded-xl border border-zinc-200 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-zinc-100 pb-3">
               <div>
-                <h3 className="font-display font-black text-sm text-[#041422] flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-[#58B49D]" /> Virtuelle Snapshot-Historie
+                <h3 className="font-black text-sm text-[#041422] flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-zs-textil-gruen-text" /> Virtuelle Snapshot-Historie
                 </h3>
                 <p className="text-zinc-500 text-xs font-sans mt-0.5">
                   Erstellen Sie sekundenschnelle Wiederherstellungspunkte lokal in Ihrem Webbrowser-Speicher.
                 </p>
               </div>
-              <span className="text-xs font-mono font-bold bg-[#cbd5e1]/30 text-[#041422] border border-[#cbd5e1] self-start px-2 py-0.5 rounded">
+              <span className="text-xs font-bold bg-[#cbd5e1]/30 text-[#041422] border border-[#cbd5e1] self-start px-2 py-0.5 rounded-md">
                 Slots: {localSlots.length} benutzt
               </span>
             </div>
@@ -755,7 +755,7 @@ export default function SettingsPage({
                     <div className="space-y-1">
                       <div className="flex items-center gap-1.5">
                         <span className="font-bold text-zinc-800 text-sm leading-tight">{slot.name}</span>
-                        <span className="text-xs font-mono bg-zinc-100 text-zinc-500 rounded border border-zinc-200 p-0.5 px-1 inline-flex items-center gap-0.5 whitespace-nowrap">
+                        <span className="text-xs font-mono bg-zinc-100 text-zinc-500 rounded-md border border-zinc-200 p-0.5 px-1 inline-flex items-center gap-0.5 whitespace-nowrap">
                           <Calendar className="w-2.5 h-2.5" />
                           {new Date(slot.timestamp).toLocaleDateString('de-DE')}{' '}
                           {new Date(slot.timestamp).toLocaleTimeString('de-DE', {
@@ -765,7 +765,7 @@ export default function SettingsPage({
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap gap-x-2.5 gap-y-1 text-xs font-mono text-zinc-500 font-bold uppercase tabular-nums">
+                      <div className="flex flex-wrap gap-x-2.5 gap-y-1 text-xs text-zinc-500 font-medium tabular-nums">
                         <span>
                           Personal: <strong className="text-zinc-700">{slot.recordCounts.personal}</strong>
                         </span>
@@ -832,8 +832,8 @@ export default function SettingsPage({
         {/* Right Column: Direct Exporter & Initialization Tools */}
         <div className="space-y-6">
           {/* OFFLINE HTML DASHBOARD DOWNLOAD CARD */}
-          <div className="bg-[#f0f9ff] p-5 rounded-2xl border border-sky-200 shadow-xs space-y-4">
-            <h3 className="font-display font-black text-sm text-sky-950 flex items-center gap-2">
+          <div className="bg-[#f0f9ff] p-5 rounded-xl border border-sky-200 space-y-4">
+            <h3 className="font-black text-sm text-sky-950 flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-sky-600" /> Offline-Dashboard herunterladen
             </h3>
             <p className="text-xs text-sky-900 font-sans leading-relaxed">
@@ -860,13 +860,13 @@ export default function SettingsPage({
           </div>
 
           {/* Static Backup Exporter card */}
-          <div className="bg-white p-5 rounded-2xl border border-zinc-200 shadow-xs space-y-4">
+          <div className="bg-white p-5 rounded-xl border border-zinc-200 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-display font-black text-sm text-[#041422] flex items-center gap-2">
-                <DownloadCloud className="w-4 h-4 text-[#58B49D]" /> Snapshot exportieren
+              <h3 className="font-black text-sm text-[#041422] flex items-center gap-2">
+                <DownloadCloud className="w-4 h-4 text-zs-textil-gruen-text" /> Snapshot exportieren
               </h3>
               <span
-                className={`text-xs font-mono font-bold px-2 py-0.5 rounded ${
+                className={`text-xs font-mono font-bold px-2 py-0.5 rounded-md ${
                   hasBackupInCurrentMonth()
                     ? 'bg-emerald-50 text-emerald-700'
                     : 'bg-amber-50 text-amber-800'
@@ -879,7 +879,7 @@ export default function SettingsPage({
               Sichern Sie offline ein portables, vollständiges Abbild Ihrer gesamten Fördermittelverwaltung inkl.
               GoBD-Hashkette, Use-Cases, Partnerschaften, Mitarbeiterstamm und Belegen.
               {getLastBackupTimestamp() && (
-                <span className="block text-xs font-mono text-zinc-500 mt-1">
+                <span className="block text-xs text-zinc-500 mt-1">
                   Letzter Export: {new Date(getLastBackupTimestamp()!).toLocaleDateString('de-DE')}
                 </span>
               )}
@@ -893,9 +893,9 @@ export default function SettingsPage({
           </div>
 
           {/* Dangerous Database Initialization Area */}
-          <div className="bg-white p-5 rounded-2xl border border-zinc-200 shadow-xs space-y-4">
+          <div className="bg-white p-5 rounded-xl border border-zinc-200 space-y-4">
             <div>
-              <h3 className="font-display font-black text-sm text-red-700 flex items-center gap-1.5">
+              <h3 className="font-black text-sm text-red-700 flex items-center gap-1.5">
                 <AlertTriangle className="w-4 h-4 text-red-500" /> Datenbank zurücksetzen
               </h3>
               <p className="text-xs text-zinc-500 font-sans leading-relaxed mt-2">
@@ -928,8 +928,8 @@ export default function SettingsPage({
           </div>
 
           {/* Quick-Stats box */}
-          <div className="bg-zinc-50 p-5 rounded-2xl border border-zinc-200 space-y-3">
-            <h4 className="font-mono text-xs uppercase tracking-wider font-extrabold text-zinc-500">
+          <div className="bg-zinc-50 p-5 rounded-xl border border-zinc-200 space-y-3">
+            <h4 className="text-xs font-semibold text-zinc-500">
               Aktuelle Speicher-Architektur
             </h4>
             <div className="space-y-1.5 text-xs">
@@ -939,11 +939,11 @@ export default function SettingsPage({
               </div>
               <div className="flex justify-between font-sans">
                 <span className="text-zinc-600">Persistenz-Layer:</span>
-                <span className="font-bold text-zinc-800 font-mono">Hybrid (File-DB + LocalStorage)</span>
+                <span className="font-bold text-zinc-800">Hybrid (File-DB + LocalStorage)</span>
               </div>
               <div className="flex justify-between font-sans pt-1 border-t border-zinc-200">
                 <span className="text-zinc-600 font-bold">Laufender Speicherzustand:</span>
-                <span className="text-[#58B49D] font-mono font-black uppercase">Aktiv &bull; GoBD-Chained</span>
+                <span className="text-zs-textil-gruen-text font-semibold">Aktiv &bull; GoBD-Chained</span>
               </div>
             </div>
           </div>
@@ -951,9 +951,9 @@ export default function SettingsPage({
       </div>
 
       {/* 4. Regulatory Constants Bottom panel */}
-      <div className="bg-white rounded-2xl border border-zinc-200 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden">
         <div className="p-4 border-b border-zinc-100 bg-zinc-50/70">
-          <span className="font-mono text-xs font-extrabold text-zinc-500 uppercase tracking-wider">
+          <span className="text-xs font-semibold text-zinc-500">
             Regulatorische Konstanten (BAFA STARK · FKZ 46SK0267X)
           </span>
         </div>
@@ -964,7 +964,7 @@ export default function SettingsPage({
               className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 p-4 text-xs font-sans hover:bg-zinc-50/30 transition"
             >
               <span className="font-semibold text-zinc-700">{c.key}</span>
-              <span className="font-mono text-[#041422] font-semibold bg-zinc-100 px-3 py-1 rounded border border-zinc-200">
+              <span className="font-mono text-[#041422] font-semibold bg-zinc-100 px-3 py-1 rounded-md border border-zinc-200">
                 {c.val}
               </span>
             </div>

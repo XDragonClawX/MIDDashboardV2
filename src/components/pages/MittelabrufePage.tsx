@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { statusTone, WORKFLOW_STATUS_LABEL } from '../ui/statusTone';
 import {
   Mittelabruf,
   PersonalEintrag,
@@ -421,16 +422,16 @@ export default function MittelabrufePage({
           {onBackToCockpit && (
             <button
               onClick={onBackToCockpit}
-              className="text-xs font-mono text-zinc-500 hover:text-zs-blau-schwarz flex items-center gap-1 mb-1 cursor-pointer"
+              className="text-xs text-zinc-500 hover:text-zs-blau-schwarz flex items-center gap-1 mb-1 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Zurück zum Cockpit</span>
             </button>
           )}
-          <h1 className="font-display text-3xl font-extrabold text-zs-blau-schwarz tracking-tight">
+          <h1 className="font-display text-3xl font-semibold text-zs-blau-schwarz tracking-tight">
             profi-online ZA &amp; Mittelabrufe
           </h1>
-          <p className="text-xs font-mono text-zinc-500 mt-1">
+          <p className="text-xs text-zinc-500 mt-1">
             FKZ {PROFI_STARK_FKZ} &middot; 90 % Bund / 10 % Eigenanteil &middot; {activeYearLabel}
           </p>
         </div>
@@ -481,7 +482,7 @@ export default function MittelabrufePage({
               <div>
                 <div className="flex items-center gap-2">
                   {gamificationEnabled && <Trophy className="w-4 h-4 text-zs-signal-gelb shrink-0" />}
-                  <h2 className="font-display font-bold text-sm tracking-tight">
+                  <h2 className="font-bold text-sm tracking-tight">
                     {gamificationEnabled
                       ? `Operation Kassenschluss ${bossEvent.targetYear} (Stichtag 15. November)`
                       : `Jahresabschluss-Prüfung ${bossEvent.targetYear} (Frist 15. November)`}
@@ -577,12 +578,12 @@ export default function MittelabrufePage({
           <div className="xl:col-span-4 space-y-4">
             <div className="bg-white rounded-xl border border-zinc-200 p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="font-display font-bold text-sm text-zs-blau-schwarz">
+                <h2 className="font-bold text-sm text-zs-blau-schwarz">
                   ZA-Historie &amp; Kette
                 </h2>
                 <button
                   onClick={handleStartNewZa}
-                  className="px-3 py-1.5 text-xs font-bold rounded-lg bg-zs-blau-schwarz text-white hover:bg-[#08243d] flex items-center gap-1 cursor-pointer"
+                  className="px-3 py-1.5 text-xs font-bold rounded-lg bg-petrol text-white flex items-center gap-1 cursor-pointer hover:bg-petrol-dark"
                 >
                   <Plus className="w-3.5 h-3.5 text-zs-signal-gelb" />
                   <span>Neue ZA</span>
@@ -620,7 +621,7 @@ export default function MittelabrufePage({
 
                       <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs font-mono">
                         <span
-                          className={`px-1.5 py-0.5 rounded font-semibold ${
+                          className={`px-1.5 py-0.5 rounded-md font-semibold ${
                             z.status === 'Abgerechnet'
                               ? 'bg-emerald-50 text-emerald-700'
                               : z.status === 'Eingereicht'
@@ -631,13 +632,13 @@ export default function MittelabrufePage({
                           {z.status}
                         </span>
                         {val && !val.isChainValid && (
-                          <span className="px-1.5 py-0.5 rounded bg-red-50 text-red-700 font-semibold flex items-center gap-1">
+                          <span className="px-1.5 py-0.5 rounded-md bg-red-50 text-red-700 font-semibold flex items-center gap-1">
                             <ShieldAlert className="w-3 h-3" />
                             Kette Δ {formatEuro(val.deltaSpalte2, 2)}
                           </span>
                         )}
                         {val?.hasPositiveKassenbestand && (
-                          <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 font-semibold flex items-center gap-1">
+                          <span className="px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-800 font-semibold flex items-center gap-1">
                             <Clock className="w-3 h-3" />
                             Kassenbestand +{formatEuro(val.zeile16Kassenbestand, 2)}
                           </span>
@@ -675,7 +676,7 @@ export default function MittelabrufePage({
                   <div className="font-bold">
                     ZA-Ketten-Konsistenzwarnung: Spalte 2 weicht von Vorgänger-ZA ab!
                   </div>
-                  <div className="font-mono text-xs mt-1 tabular-nums">
+                  <div className="text-xs mt-1 tabular-nums">
                     Erwartet (Vor-ZA Sp. 3 + Sp. 5): <strong>{formatEuro(expectedSpalte2ForCurrent, 2)}</strong> |
                     Eingetragen in Spalte 2: <strong>{formatEuro(spalte2BisherGeplant, 2)}</strong> (Δ{' '}
                     {formatEuro(deltaSpalte2Live, 2)})
@@ -683,7 +684,7 @@ export default function MittelabrufePage({
                   <button
                     type="button"
                     onClick={() => setSpalte2BisherGeplant(expectedSpalte2ForCurrent)}
-                    className="mt-2 px-2.5 py-1 rounded bg-red-700 text-white text-xs font-bold hover:bg-red-800 cursor-pointer"
+                    className="mt-2 px-2.5 py-1 rounded-md bg-red-700 text-white text-xs font-bold hover:bg-red-800 cursor-pointer"
                   >
                     Spalte 2 auf {formatEuro(expectedSpalte2ForCurrent, 2)} korrigieren
                   </button>
@@ -695,11 +696,11 @@ export default function MittelabrufePage({
               {/* Kopfdaten */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 pb-4">
                 <div>
-                  <h2 className="font-display font-bold text-lg text-zs-blau-schwarz flex items-center gap-2">
-                    <Calculator className="w-4 h-4 text-[#58B49D]" />
+                  <h2 className="font-display font-semibold text-lg text-zs-blau-schwarz flex items-center gap-2">
+                    <Calculator className="w-4 h-4 text-zs-textil-gruen-text" />
                     <span>{selectedZaId === 'new' ? 'Neue profi-online Zahlungsanforderung' : bezeichnung}</span>
                   </h2>
-                  <p className="text-xs font-mono text-zinc-500 mt-0.5">
+                  <p className="text-xs text-zinc-500 mt-0.5">
                     Exakte Spaltenlogik (Sp. 2–5) &amp; Zeilen 14–19 nach BAFA / profi-online
                   </p>
                 </div>
@@ -716,7 +717,7 @@ export default function MittelabrufePage({
                     onClick={handleCopyProfiSummary}
                     className="px-3 py-1.5 rounded-lg border border-zinc-200 text-xs font-semibold hover:bg-zinc-50 flex items-center gap-1.5 cursor-pointer"
                   >
-                    {copiedId === 'za' ? <Check className="w-3.5 h-3.5 text-[#58B49D]" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedId === 'za' ? <Check className="w-3.5 h-3.5 text-zs-textil-gruen-text" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedId === 'za' ? 'Kopiert' : 'profi-online Werte kopieren'}</span>
                   </button>
                 </div>
@@ -725,7 +726,7 @@ export default function MittelabrufePage({
               {/* Stammdaten Felder */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                 <div className="sm:col-span-2">
-                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Bezeichnung</label>
+                  <label className="text-xs font-medium text-zinc-500">Bezeichnung</label>
                   <input
                     type="text"
                     value={bezeichnung}
@@ -734,17 +735,17 @@ export default function MittelabrufePage({
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">profi-online Kennung</label>
+                  <label className="text-xs font-medium text-zinc-500">profi-online Kennung</label>
                   <input
                     type="text"
                     placeholder="z. B. 3141261-7"
                     value={kennung}
                     onChange={(e) => setKennung(e.target.value)}
-                    className="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg text-xs font-mono outline-none focus:border-zs-blau-schwarz"
+                    className="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg text-xs tabular-nums outline-none focus:border-zs-blau-schwarz"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Status</label>
+                  <label className="text-xs font-medium text-zinc-500">Status</label>
                   <select
                     value={zaStatus}
                     onChange={(e) => setZaStatus(e.target.value as Zahlungsanforderung['status'])}
@@ -757,39 +758,39 @@ export default function MittelabrufePage({
                 </div>
 
                 <div>
-                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">ZA-Datum</label>
+                  <label className="text-xs font-medium text-zinc-500">ZA-Datum</label>
                   <input
                     type="date"
                     value={datum}
                     onChange={(e) => setDatum(e.target.value)}
-                    className="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg text-xs font-mono outline-none focus:border-zs-blau-schwarz"
+                    className="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg text-xs tabular-nums outline-none focus:border-zs-blau-schwarz"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Ist-Stichtag</label>
+                  <label className="text-xs font-medium text-zinc-500">Ist-Stichtag</label>
                   <input
                     type="date"
                     value={stichtagIst}
                     onChange={(e) => setStichtagIst(e.target.value)}
-                    className="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg text-xs font-mono outline-none focus:border-zs-blau-schwarz"
+                    className="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg text-xs tabular-nums outline-none focus:border-zs-blau-schwarz"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Zeitraum Bis (Vorschau)</label>
+                  <label className="text-xs font-medium text-zinc-500">Zeitraum Bis (Vorschau)</label>
                   <input
                     type="date"
                     value={zeitraumBis}
                     onChange={(e) => setZeitraumBis(e.target.value)}
-                    className="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg text-xs font-mono outline-none focus:border-zs-blau-schwarz"
+                    className="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg text-xs tabular-nums outline-none focus:border-zs-blau-schwarz"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Wertstellung / Auszahlung</label>
+                  <label className="text-xs font-medium text-zinc-500">Wertstellung / Auszahlung</label>
                   <input
                     type="date"
                     value={auszahlungsDatum}
                     onChange={(e) => setAuszahlungsDatum(e.target.value)}
-                    className="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg text-xs font-mono outline-none focus:border-zs-blau-schwarz"
+                    className="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg text-xs tabular-nums outline-none focus:border-zs-blau-schwarz"
                   />
                 </div>
               </div>
@@ -797,7 +798,7 @@ export default function MittelabrufePage({
               {/* Spalte 2 & SV-Quote */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs">
                 <div>
-                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">
+                  <label className="text-xs font-medium text-zinc-500">
                     Spalte 2: Bisher im Haushaltsjahr abgerufen/geplant (€)
                   </label>
                   <input
@@ -805,14 +806,14 @@ export default function MittelabrufePage({
                     step="0.01"
                     value={spalte2BisherGeplant}
                     onChange={(e) => setSpalte2BisherGeplant(parseFloat(e.target.value) || 0)}
-                    className="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg text-xs font-mono font-bold bg-white outline-none focus:border-zs-blau-schwarz tabular-nums"
+                    className="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg text-xs tabular-nums font-bold bg-white outline-none focus:border-zs-blau-schwarz"
                   />
-                  <div className="text-xs font-mono text-zinc-500 mt-1 tabular-nums">
+                  <div className="text-xs text-zinc-500 mt-1 tabular-nums">
                     Erwartet aus Vor-ZA: {formatEuro(expectedSpalte2ForCurrent, 2)}
                   </div>
                 </div>
                 <div>
-                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">
+                  <label className="text-xs font-medium text-zinc-500">
                     Fallback-SV-Satz (ohne DATEV-Split) ({svSharePct} %)
                   </label>
                   <input
@@ -834,7 +835,7 @@ export default function MittelabrufePage({
               <div className="overflow-x-auto border border-zinc-200 rounded-xl">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="bg-zinc-50 border-b border-zinc-200 font-mono text-xs text-zinc-500 uppercase">
+                    <tr className="bg-zinc-50 border-b border-zinc-200 text-xs text-zinc-500">
                       <th className="py-2.5 px-4">Pos.</th>
                       <th className="py-2.5 px-3">profi-online Position</th>
                       <th className="py-2.5 px-3 text-right">Spalte 3: Ist kumuliert (€)</th>
@@ -859,7 +860,7 @@ export default function MittelabrufePage({
                                 [pos.code]: parseFloat(e.target.value) || 0,
                               }))
                             }
-                            className="w-36 px-2.5 py-1.5 text-right border border-zinc-300 rounded-lg font-mono text-xs tabular-nums outline-none focus:border-zs-blau-schwarz"
+                            className="w-36 px-2.5 py-1.5 text-right border border-zinc-300 rounded-lg tabular-nums text-xs outline-none focus:border-zs-blau-schwarz"
                           />
                         </td>
                         <td className="py-2 px-4 text-right">
@@ -873,7 +874,7 @@ export default function MittelabrufePage({
                                 [pos.code]: parseFloat(e.target.value) || 0,
                               }))
                             }
-                            className="w-36 px-2.5 py-1.5 text-right border border-zinc-300 rounded-lg font-mono text-xs tabular-nums outline-none focus:border-zs-blau-schwarz"
+                            className="w-36 px-2.5 py-1.5 text-right border border-zinc-300 rounded-lg tabular-nums text-xs outline-none focus:border-zs-blau-schwarz"
                           />
                         </td>
                       </tr>
@@ -923,7 +924,7 @@ export default function MittelabrufePage({
                       step="0.01"
                       value={zeile17Zusatz}
                       onChange={(e) => setZeile17Zusatz(parseFloat(e.target.value) || 0)}
-                      className="w-28 px-2 py-1 text-right bg-white/10 border border-white/20 rounded text-xs font-bold text-white tabular-nums outline-none"
+                      className="w-28 px-2 py-1 text-right bg-white/10 border border-white/20 rounded-md text-xs font-bold text-white tabular-nums outline-none"
                     />
                   </div>
                   <div className="flex justify-between items-center border-b border-white/10 pb-1.5">
@@ -941,7 +942,7 @@ export default function MittelabrufePage({
 
               {/* Notizen & Aktionen */}
               <div>
-                <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Notizen / Prüfhistorie</label>
+                <label className="text-xs font-medium text-zinc-500">Notizen / Prüfhistorie</label>
                 <input
                   type="text"
                   value={notizen}
@@ -955,7 +956,7 @@ export default function MittelabrufePage({
                 <div className="flex items-center gap-2">
                   {activeZa &&
                     (deleteConfirmId === activeZa.id ? (
-                      <div className="flex items-center gap-1.5 bg-red-50 px-2.5 py-1 rounded border border-red-200 text-xs">
+                      <div className="flex items-center gap-1.5 bg-red-50 px-2.5 py-1 rounded-md border border-red-200 text-xs">
                         <span className="text-red-700 font-bold">ZA löschen?</span>
                         <button
                           type="button"
@@ -964,14 +965,14 @@ export default function MittelabrufePage({
                             setDeleteConfirmId(null);
                             setSelectedZaId('new');
                           }}
-                          className="px-2 py-0.5 rounded bg-red-600 text-white text-xs font-bold cursor-pointer"
+                          className="px-2 py-0.5 rounded-md bg-red-600 text-white text-xs font-bold cursor-pointer"
                         >
                           Ja
                         </button>
                         <button
                           type="button"
                           onClick={() => setDeleteConfirmId(null)}
-                          className="px-2 py-0.5 rounded bg-zinc-200 text-zinc-700 text-xs font-bold cursor-pointer"
+                          className="px-2 py-0.5 rounded-md bg-zinc-200 text-zinc-700 text-xs font-bold cursor-pointer"
                         >
                           Nein
                         </button>
@@ -1061,7 +1062,7 @@ export default function MittelabrufePage({
               </button>
               <button
                 onClick={() => setShowNewAbrufModal(true)}
-                className="px-4 py-2 rounded-lg bg-zs-blau-schwarz text-white text-xs font-bold hover:bg-[#08243d] flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-petrol text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer hover:bg-petrol-dark"
               >
                 <Plus className="w-3.5 h-3.5 text-zs-signal-gelb" />
                 <span>Mittelabruf erfassen</span>
@@ -1073,7 +1074,7 @@ export default function MittelabrufePage({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 uppercase">
+                  <tr className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500">
                     <th className="p-3 pl-5">Abrufnummer</th>
                     <th className="p-3">Zeitraum</th>
                     <th className="p-3">Förderjahr / Q</th>
@@ -1096,7 +1097,7 @@ export default function MittelabrufePage({
                       <td className="p-3 text-right font-mono font-semibold tabular-nums">
                         {formatEuro(a.beantragt, 2)}
                       </td>
-                      <td className="p-3 text-right font-mono text-[#58B49D] font-semibold tabular-nums">
+                      <td className="p-3 text-right font-mono text-zs-textil-gruen-text font-semibold tabular-nums">
                         {formatEuro(a.eingegangen, 2)}
                       </td>
                       <td className="p-3 text-right font-mono font-bold text-red-700 tabular-nums">
@@ -1108,12 +1109,15 @@ export default function MittelabrufePage({
                           onChange={(e) =>
                             onUpdateMittelabrufStatus(a.id, e.target.value as Mittelabruf['status'])
                           }
-                          className="px-2 py-1 rounded border border-zinc-200 text-xs font-mono bg-white cursor-pointer"
+                          className="status-pill"
+                          data-tone={statusTone(a.status)}
+                          aria-label="Status ändern"
                         >
-                          <option value="ENTWURF">ENTWURF</option>
-                          <option value="IN_PRUEFUNG">IN_PRUEFUNG</option>
-                          <option value="EINGEREICHT">EINGEREICHT</option>
-                          <option value="ARCHIVIERT">ARCHIVIERT</option>
+                          {Object.entries(WORKFLOW_STATUS_LABEL).map(([v, l]) => (
+                            <option key={v} value={v}>
+                              {l}
+                            </option>
+                          ))}
                         </select>
                       </td>
                     </tr>
@@ -1135,72 +1139,72 @@ export default function MittelabrufePage({
           <ModalForm
             onSubmit={handleAbrufSubmit}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-2xl border border-zinc-200 max-w-md w-full p-6 space-y-4 shadow-2xl"
+            className="bg-white rounded-xl border border-zinc-200 max-w-md w-full p-6 space-y-4 shadow-2xl"
           >
-            <h3 className="font-display font-bold text-lg text-zs-blau-schwarz">Neuen BAFA-Mittelabruf anlegen</h3>
+            <h3 className="font-display font-semibold text-lg text-zs-blau-schwarz">Neuen BAFA-Mittelabruf anlegen</h3>
             <div className="space-y-3 text-xs">
               <div>
-                <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Abrufnummer</label>
+                <label className="text-xs font-medium text-zinc-500">Abrufnummer</label>
                 <input
                   type="text"
                   required
                   placeholder="BAFA-2026-Q3"
                   value={abrufNummer}
                   onChange={(e) => setAbrufNummer(e.target.value)}
-                  className="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg font-mono"
+                  className="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg tabular-nums"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Zeitraum Von</label>
+                  <label className="text-xs font-medium text-zinc-500">Zeitraum Von</label>
                   <input
                     type="date"
                     value={abrufVon}
                     onChange={(e) => setAbrufVon(e.target.value)}
-                    className="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg font-mono"
+                    className="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Zeitraum Bis</label>
+                  <label className="text-xs font-medium text-zinc-500">Zeitraum Bis</label>
                   <input
                     type="date"
                     value={abrufBis}
                     onChange={(e) => setAbrufBis(e.target.value)}
-                    className="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg font-mono"
+                    className="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg tabular-nums"
                   />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Förderjahr</label>
+                  <label className="text-xs font-medium text-zinc-500">Förderjahr</label>
                   <input
                     type="number"
                     value={abrufJahr}
                     onChange={(e) => setAbrufJahr(parseInt(e.target.value) || 2026)}
-                    className="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg font-mono"
+                    className="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Quartal</label>
+                  <label className="text-xs font-medium text-zinc-500">Quartal</label>
                   <input
                     type="number"
                     min={1}
                     max={4}
                     value={abrufQuartal}
                     onChange={(e) => setAbrufQuartal(parseInt(e.target.value) || 1)}
-                    className="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg font-mono"
+                    className="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg tabular-nums"
                   />
                 </div>
               </div>
               <div>
-                <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Beantragter Betrag (€)</label>
+                <label className="text-xs font-medium text-zinc-500">Beantragter Betrag (€)</label>
                 <input
                   type="number"
                   step="0.01"
                   required
                   value={abrufBeantragt}
                   onChange={(e) => setAbrufBeantragt(e.target.value)}
-                  className="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg font-mono font-bold"
+                  className="mt-1 w-full px-3 py-2 border border-zinc-300 rounded-lg tabular-nums font-bold"
                 />
               </div>
             </div>
@@ -1214,7 +1218,7 @@ export default function MittelabrufePage({
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-zs-blau-schwarz text-white text-xs font-bold cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-petrol text-white text-xs font-bold cursor-pointer hover:bg-petrol-dark"
               >
                 Speichern
               </button>

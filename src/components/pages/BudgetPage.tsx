@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { statusTone } from '../ui/statusTone';
 import {
   PersonalEintrag,
   Rechnungsbeleg,
@@ -326,24 +327,24 @@ export default function BudgetPage({
           {onBackToCockpit && (
             <button
               onClick={onBackToCockpit}
-              className="text-xs font-mono text-zinc-500 hover:text-zs-blau-schwarz flex items-center gap-1 mb-1 cursor-pointer"
+              className="text-xs text-zinc-500 hover:text-zs-blau-schwarz flex items-center gap-1 mb-1 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Zurück zum Cockpit</span>
             </button>
           )}
-          <h1 className="font-display text-3xl font-extrabold text-zs-blau-schwarz tracking-tight">
+          <h1 className="font-display text-3xl font-semibold text-zs-blau-schwarz tracking-tight">
             Budget &amp; AZA-Finanzierungsplan
           </h1>
-          <p className="text-xs font-mono text-zinc-500 mt-1">
+          <p className="text-xs text-zinc-500 mt-1">
             {azaMeta.label} &middot; {activeYearLabel}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-2 bg-white border border-zinc-200 rounded-lg px-3 py-1.5 text-xs">
-            <Layers className="w-3.5 h-3.5 text-[#58B49D]" />
-            <span className="font-mono text-xs font-bold text-zinc-500 uppercase">AZA-Planstand:</span>
+            <Layers className="w-3.5 h-3.5 text-zs-textil-gruen-text" />
+            <span className="text-xs font-medium text-zinc-500">AZA-Planstand:</span>
             <select
               value={settings.azaVersion}
               onChange={(e) =>
@@ -361,7 +362,7 @@ export default function BudgetPage({
           {tab === 'buchungen' && (
             <button
               onClick={() => setShowAddBookingModal(true)}
-              className="px-4 py-2 rounded-lg bg-zs-blau-schwarz text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-petrol text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer hover:bg-petrol-dark"
             >
               <Plus className="w-3.5 h-3.5 text-zs-signal-gelb" />
               <span>Manuelle Buchung</span>
@@ -432,7 +433,7 @@ export default function BudgetPage({
             <button
               key={f.id}
               onClick={() => setFocus(f.id)}
-              className={`px-2.5 py-1 rounded cursor-pointer font-semibold ${
+              className={`px-2.5 py-1 rounded-md cursor-pointer font-semibold ${
                 focus === f.id ? 'bg-zs-blau-schwarz text-white' : 'text-zinc-600'
               }`}
             >
@@ -449,7 +450,7 @@ export default function BudgetPage({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 uppercase">
+                  <tr className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500">
                     <th className="p-3 pl-5">Pos.</th>
                     <th className="p-3">profi-online Position</th>
                     <th className="p-3 text-right">
@@ -489,7 +490,7 @@ export default function BudgetPage({
                           <div className="font-semibold text-zinc-800 flex items-center gap-2">
                             <span>{pos.bezeichnung}</span>
                             {over20 && (
-                              <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-mono text-xs font-bold">
+                              <span className="px-1.5 py-0.5 rounded-md bg-red-100 text-red-700 text-xs font-bold">
                                 &gt;120 % Umschichtung prüfen
                               </span>
                             )}
@@ -502,7 +503,7 @@ export default function BudgetPage({
                         <td className="p-3 text-right font-mono font-bold tabular-nums text-zs-blau-schwarz">
                           {formatEuro(iVal, 2)}
                         </td>
-                        <td className={`p-3 text-right font-mono font-semibold tabular-nums ${rest < 0 ? 'text-red-700' : 'text-[#58B49D]'}`}>
+                        <td className={`p-3 text-right font-mono font-semibold tabular-nums ${rest < 0 ? 'text-red-700' : 'text-zs-textil-gruen-text'}`}>
                           {formatEuro(rest, 2)}
                         </td>
                         <td className="p-3 pr-5 text-right font-mono font-bold tabular-nums">
@@ -567,7 +568,7 @@ export default function BudgetPage({
           <div className="bg-white rounded-xl border border-zinc-200 p-5 space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-100 pb-3">
               <div>
-                <h2 className="font-display font-bold text-base text-zs-blau-schwarz flex items-center gap-2">
+                <h2 className="font-display font-semibold text-base text-zs-blau-schwarz flex items-center gap-2">
                   <Clock className="w-4 h-4 text-amber-600" />
                   <span>Verfalls-Radar &amp; Übertragungs-Assistent (Kassenschluss 15.11.)</span>
                 </h2>
@@ -577,7 +578,7 @@ export default function BudgetPage({
               </div>
               <button
                 onClick={handleCopyTransferDraft}
-                className="px-3.5 py-2 rounded-lg bg-zs-blau-schwarz text-white text-xs font-bold hover:bg-[#08243d] flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 rounded-lg bg-petrol text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer hover:bg-petrol-dark"
               >
                 {copiedTransferDraft ? (
                   <>
@@ -595,20 +596,20 @@ export default function BudgetPage({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
               <div className="p-3.5 rounded-lg bg-zinc-50 border border-zinc-200">
-                <div className="text-xs font-mono text-zinc-500 uppercase">Restbudget Pos. 0835</div>
-                <div className="text-xl font-mono font-bold text-zs-blau-schwarz tabular-nums mt-1">
+                <div className="text-xs text-zinc-500">Restbudget Pos. 0835</div>
+                <div className="text-2xl font-mono font-medium text-zs-blau-schwarz tabular-nums mt-1 tracking-tight">
                   <AnimatedEuro value={transferProjection.rest0835} digits={2} />
                 </div>
               </div>
               <div className="p-3.5 rounded-lg bg-zinc-50 border border-zinc-200">
-                <div className="text-xs font-mono text-zinc-500 uppercase">Restbudget Pos. 0843</div>
-                <div className="text-xl font-mono font-bold text-zs-blau-schwarz tabular-nums mt-1">
+                <div className="text-xs text-zinc-500">Restbudget Pos. 0843</div>
+                <div className="text-2xl font-mono font-medium text-zs-blau-schwarz tabular-nums mt-1 tracking-tight">
                   <AnimatedEuro value={transferProjection.rest0843} digits={2} />
                 </div>
               </div>
               <div className="p-3.5 rounded-lg bg-amber-50 border border-amber-200">
-                <div className="text-xs font-mono text-amber-800 uppercase">Übertrags-Empfehlung (Vor 15.11.)</div>
-                <div className="text-xl font-mono font-bold text-amber-900 tabular-nums mt-1">
+                <div className="text-xs text-amber-800">Übertrags-Empfehlung (Vor 15.11.)</div>
+                <div className="text-2xl font-mono font-medium text-amber-900 tabular-nums mt-1 tracking-tight">
                   <AnimatedEuro value={transferProjection.estimatedAtRisk} digits={2} />
                 </div>
               </div>
@@ -623,8 +624,8 @@ export default function BudgetPage({
           <div className="bg-white rounded-xl border border-zinc-200 p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 pb-3">
               <div>
-                <h2 className="font-display font-bold text-base text-zs-blau-schwarz flex items-center gap-2">
-                  <Activity className="w-4 h-4 text-[#58B49D]" />
+                <h2 className="font-display font-semibold text-base text-zs-blau-schwarz flex items-center gap-2">
+                  <Activity className="w-4 h-4 text-zs-textil-gruen-text" />
                   <span>
                     {gamificationEnabled
                       ? 'Die Ideallinie — AZA-Pacing & ±5-%-Effizienzkorridor (04/2025–03/2029)'
@@ -654,19 +655,19 @@ export default function BudgetPage({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
               <div className="p-3 rounded-lg bg-zinc-50 border border-zinc-200">
-                <div className="text-xs font-mono text-zinc-500 uppercase">AZA-Soll kumuliert (Stichtag)</div>
+                <div className="text-xs text-zinc-500">AZA-Soll kumuliert (Stichtag)</div>
                 <div className="text-lg font-mono font-bold text-zs-blau-schwarz tabular-nums mt-0.5">
                   {formatEuro(ideallinie.latestPlan, 2)}
                 </div>
               </div>
               <div className="p-3 rounded-lg bg-zinc-50 border border-zinc-200">
-                <div className="text-xs font-mono text-zinc-500 uppercase">Ist-Ausgaben kumuliert</div>
+                <div className="text-xs text-zinc-500">Ist-Ausgaben kumuliert</div>
                 <div className="text-lg font-mono font-bold text-zs-blau-schwarz tabular-nums mt-0.5">
                   {formatEuro(ideallinie.latestIst, 2)}
                 </div>
               </div>
               <div className="p-3 rounded-lg bg-zinc-50 border border-zinc-200">
-                <div className="text-xs font-mono text-zinc-500 uppercase">Abweichung zum Korridor</div>
+                <div className="text-xs text-zinc-500">Abweichung zum Korridor</div>
                 <div
                   className={`text-lg font-mono font-bold tabular-nums mt-0.5 ${
                     ideallinie.inCorridor ? 'text-emerald-700' : 'text-amber-800'
@@ -765,7 +766,7 @@ export default function BudgetPage({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 uppercase">
+                <tr className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500">
                   <th className="p-3 pl-5">Förderjahr</th>
                   <th className="p-3 text-right">AZA-Plan (100 %)</th>
                   <th className="p-3 text-right">Bund-Plan (90 %)</th>
@@ -785,10 +786,10 @@ export default function BudgetPage({
                   >
                     <td className="p-3 pl-5 font-bold text-zs-blau-schwarz">{y.label}</td>
                     <td className="p-3 text-right font-mono tabular-nums">{formatEuro(y.planTotal, 2)}</td>
-                    <td className="p-3 text-right font-mono tabular-nums text-[#58B49D]">
+                    <td className="p-3 text-right font-mono tabular-nums text-zs-textil-gruen-text">
                       {formatEuro(y.planBund, 2)}
                     </td>
-                    <td className="p-3 text-right font-mono tabular-nums text-[#BA8B68]">
+                    <td className="p-3 text-right font-mono tabular-nums text-zs-papier-braun-text">
                       {formatEuro(y.planEigen, 2)}
                     </td>
                     <td className="p-3 text-right font-mono font-bold tabular-nums text-zs-blau-schwarz">
@@ -810,7 +811,7 @@ export default function BudgetPage({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 uppercase">
+                <tr className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500">
                   <th className="p-3 pl-5">Stelle im AZA-Finanzierungsplan</th>
                   <th className="p-3">Kategorie</th>
                   <th className="p-3 text-right">2025</th>
@@ -843,7 +844,7 @@ export default function BudgetPage({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 uppercase">
+                <tr className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500">
                   <th className="p-3 pl-5">Position (AZA)</th>
                   <th className="p-3">profi</th>
                   <th className="p-3 text-right">2025</th>
@@ -876,7 +877,7 @@ export default function BudgetPage({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-zinc-200 bg-zinc-50 font-mono text-xs text-zinc-500 uppercase">
+                <tr className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500">
                   <th className="p-3 pl-5">Datum</th>
                   <th className="p-3">Beschreibung</th>
                   <th className="p-3">Kategorie / AP</th>
@@ -887,7 +888,7 @@ export default function BudgetPage({
               <tbody className="divide-y divide-zinc-100">
                 {buchungen.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="p-8 text-center text-xs text-zinc-500 font-mono">
+                    <td colSpan={5} className="p-8 text-center text-xs text-zinc-500">
                       Noch keine manuellen Budget-Buchungen vorhanden.
                     </td>
                   </tr>
@@ -906,7 +907,9 @@ export default function BudgetPage({
                         <select
                           value={b.status}
                           onChange={(e) => onUpdateBuchungStatus(b.id, e.target.value as Buchung['status'])}
-                          className="px-2 py-1 border border-zinc-200 rounded text-xs font-mono bg-white cursor-pointer"
+                          className="status-pill"
+                          data-tone={statusTone(b.status)}
+                          aria-label="Status ändern"
                         >
                           <option value="geplant">geplant</option>
                           <option value="reserviert">reserviert</option>
@@ -932,40 +935,40 @@ export default function BudgetPage({
           onClick={() => setShowAddBookingModal(false)}
         >
           <ModalPanel
-            className="bg-white rounded-2xl border border-zinc-200 max-w-lg w-full overflow-hidden shadow-2xl"
+            className="bg-white rounded-xl border border-zinc-200 max-w-lg w-full overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <form onSubmit={handleBookingSubmit}>
               <div className="p-5 border-b border-zinc-100">
-                <h3 className="font-display font-bold text-lg text-zs-blau-schwarz">Manuelle Mittelreservierung / Buchung</h3>
+                <h3 className="font-display font-semibold text-lg text-zs-blau-schwarz">Manuelle Mittelreservierung / Buchung</h3>
               </div>
               <div className="p-5 space-y-4 text-xs">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Datum</label>
+                    <label className="text-xs font-medium text-zinc-500">Datum</label>
                     <input
                       type="date"
                       value={bDatum}
                       onChange={(e) => setBDatum(e.target.value)}
-                      className="px-3 py-2 border border-zinc-300 rounded-lg font-mono outline-none focus:border-zs-blau-schwarz"
+                      className="px-3 py-2 border border-zinc-300 rounded-lg tabular-nums outline-none focus:border-zs-blau-schwarz"
                       required
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Betrag (€)</label>
+                    <label className="text-xs font-medium text-zinc-500">Betrag (€)</label>
                     <input
                       type="number"
                       step="0.01"
                       value={bBetrag}
                       onChange={(e) => setBBetrag(e.target.value)}
-                      className="px-3 py-2 border border-zinc-300 rounded-lg font-mono font-bold outline-none focus:border-zs-blau-schwarz"
+                      className="px-3 py-2 border border-zinc-300 rounded-lg tabular-nums font-bold outline-none focus:border-zs-blau-schwarz"
                       required
                     />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Kategorie</label>
+                    <label className="text-xs font-medium text-zinc-500">Kategorie</label>
                     <select
                       value={bKat}
                       onChange={(e) => setBKat(e.target.value)}
@@ -981,7 +984,7 @@ export default function BudgetPage({
                     </select>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Arbeitspaket</label>
+                    <label className="text-xs font-medium text-zinc-500">Arbeitspaket</label>
                     <select
                       value={bAp}
                       onChange={(e) => setBAp(e.target.value)}
@@ -996,7 +999,7 @@ export default function BudgetPage({
                   </div>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Beschreibung</label>
+                  <label className="text-xs font-medium text-zinc-500">Beschreibung</label>
                   <input
                     type="text"
                     value={bBeschr}
@@ -1008,7 +1011,7 @@ export default function BudgetPage({
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1">
-                    <label className="text-xs font-mono font-bold text-zinc-500 uppercase">Status</label>
+                    <label className="text-xs font-medium text-zinc-500">Status</label>
                     <select
                       value={bStatus}
                       onChange={(e) => setBStatus(e.target.value as Buchung['status'])}
