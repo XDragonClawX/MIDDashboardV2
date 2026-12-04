@@ -121,6 +121,7 @@ import VergabePage from './components/pages/VergabePage';
 import UseCasePage from './components/pages/UseCasePage';
 import PartnerPage from './components/pages/PartnerPage';
 import AufgabenPage from './components/pages/AufgabenPage';
+import { stempleAlle, spielstand, aufgabenAbzeichen } from './aufgabenSpiel';
 import { migriereUcTodos, todosAusTasks, todoDiff, normalisiereTask, mitBezuegen, bezuegeVon, istEingang } from './aufgaben';
 import ExcelImportPage from './components/pages/ExcelImportPage';
 import ReportingPage from './components/pages/ReportingPage';
@@ -307,6 +308,9 @@ export default function App() {
   const [tasks, setTasks] = useState<Task[]>(() =>
     sanitizeAndDeduplicate(injected?.tasks || loadFromStorage('midpct_tasks', INITIAL_TASKS), INITIAL_TASKS)
   );
+  /** Änderungen aus der Bedienung: setzt dabei die neutralen Zeitstempel erledigtAm / zugeordnetAm. */
+  const setTasksGestempelt = (fn: (prev: Task[]) => Task[]) =>
+    setTasks((prev) => stempleAlle(prev, fn(prev), heuteLokalISO()));
 
   const [mitarbeiterList, setMitarbeiterList] = useState<string[]>(() =>
     injected?.mitarbeiterList ||
@@ -506,9 +510,14 @@ export default function App() {
     [rechnungen, zas, backupTick]
   );
 
+  const aufgabenSpielstand = useMemo(
+    () => spielstand(tasks, heuteLokalISO(), pmDaten.aufgabenTagesziel),
+    [tasks, pmDaten.aufgabenTagesziel]
+  );
+
   const projectAchievements = useMemo(
-    () =>
-      evaluateProjectAchievements({
+    () => [
+      ...evaluateProjectAchievements({
         personal,
         rechnungen,
         zas,
@@ -519,8 +528,10 @@ export default function App() {
         streaks: complianceStreaks,
         auditChain: { valid: auditVerify.valid, checkedCount: auditVerify.checkedCount },
       }),
+      ...aufgabenAbzeichen(aufgabenSpielstand),
+    ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [personal, rechnungen, zas, vergaben, usecases, oekoprofitCheckups, settings, complianceStreaks, auditVerify, backupTick]
+    [personal, rechnungen, zas, vergaben, usecases, oekoprofitCheckups, settings, complianceStreaks, auditVerify, backupTick, aufgabenSpielstand]
   );
 
   const displayAchievements = useMemo(
@@ -1447,7 +1458,7 @@ export default function App() {
     if (Array.isArray(neueTodos)) {
       const d = todoDiff(todosAusTasks(tasks, id), neueTodos);
       const heute = new Date().toISOString().slice(0, 10);
-      setTasks((prev) => {
+      setTasksGestempelt((prev) => {
         // Entfernen im Use Case löst nur diesen Bezug; gelöscht wird nur, was sonst nirgends hängt.
         let next = prev
           .flatMap((t) => {
@@ -1574,7 +1585,7 @@ export default function App() {
 
   // Tasks Handlers
   const handleAddTask = (task: Omit<Task, 'id' | 'createdAt'>) => {
-    setTasks((prev) => {
+    setTasksGestempelt((prev) => {
       const nextId = prev.length > 0 ? Math.max(...prev.map((x) => x.id)) + 1 : 1;
       const item: Task = normalisiereTask({
         ...task,
@@ -1587,7 +1598,7 @@ export default function App() {
   };
 
   const handleUpdateTask = (id: number, updated: Partial<Task>) => {
-    setTasks((prev) =>
+    setTasksGestempelt((prev) =>
       prev.map((t) => {
         if (t.id === id) {
           // Wer Bezüge mitschickt, ersetzt sie; sonst gelten geänderte Einzelfelder als neuer erster Bezug.
@@ -1608,7 +1619,7 @@ export default function App() {
 
   /** Sammeländerung (Mehrfachauswahl, Kategorien umbenennen/entfernen) in einem Schritt. */
   const handleSetTasks = (fn: (prev: Task[]) => Task[], logText: string) => {
-    setTasks((prev) => fn(prev).map(normalisiereTask));
+    setTasksGestempelt((prev) => fn(prev).map(normalisiereTask));
     writeLog('TASKS', 'UPDATE', logText);
   };
 
@@ -2774,6 +2785,7 @@ export default function App() {
                 pmDaten={pmDaten}
                 onUpdatePm={updatePm}
                 onSetTasks={handleSetTasks}
+                spielstand={gamificationEnabled ? aufgabenSpielstand : null}
                 onNavigate={(page) => navigateDirectFromMenu(page)}
                 onAddTask={handleAddTask}
                 onUpdateTask={handleUpdateTask}

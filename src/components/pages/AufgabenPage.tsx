@@ -18,6 +18,9 @@ import {
   type Vorschlag,
 } from '../../aufgaben';
 import { formatDate } from '../../utils';
+import { punkteFuer, type Spielstand } from '../../aufgabenSpiel';
+import AufgabenSpielLeiste from '../ui/AufgabenSpielLeiste';
+import { AnimatePresence, motion } from 'motion/react';
 import { PageHeader, btnPrimaer, btnSekundaer, eingabe } from '../ui/PmUi';
 import {
   Inbox,
@@ -54,6 +57,8 @@ interface AufgabenPageProps {
   pmDaten: PmDaten;
   onUpdatePm: (patch: Partial<PmDaten>) => void;
   onSetTasks: (fn: (prev: Task[]) => Task[], logText: string) => void;
+  /** Spielstand; null in der neutralen Prüfungsansicht */
+  spielstand?: Spielstand | null;
   onNavigate: (page: string) => void;
   onAddTask: (task: Omit<Task, 'id' | 'createdAt'>) => void;
   onUpdateTask: (id: number, task: Partial<Task>) => void;
@@ -229,6 +234,7 @@ export default function AufgabenPage({
   pmDaten,
   onUpdatePm,
   onSetTasks,
+  spielstand = null,
   onNavigate,
   onAddTask,
   onUpdateTask,
@@ -264,6 +270,32 @@ export default function AufgabenPage({
   const [auswahl, setAuswahl] = useState<Set<number>>(new Set());
   const [loeschId, setLoeschId] = useState<number | null>(null);
   const [dropZiel, setDropZiel] = useState<string | null>(null);
+  // Punkte-Einblendung und Hinweis bei erreichtem Tagesziel
+  const [meldung, setMeldung] = useState<{ key: number; text: string; sub?: string; ziel?: boolean } | null>(null);
+  const meldungTimer = useRef<number | undefined>(undefined);
+  const zeige = (text: string, sub?: string, ziel?: boolean) => {
+    window.clearTimeout(meldungTimer.current);
+    setMeldung({ key: Date.now(), text, sub, ziel });
+    meldungTimer.current = window.setTimeout(() => setMeldung(null), ziel ? 4000 : 2400);
+  };
+  useEffect(() => () => window.clearTimeout(meldungTimer.current), []);
+  const warErreicht = useRef<boolean | null>(null);
+  useEffect(() => {
+    if (!spielstand) return;
+    if (warErreicht.current === false && spielstand.zielErreicht)
+      zeige('Tagesziel erreicht!', spielstand.serie.current > 1 ? `Serie: ${spielstand.serie.current} Werktage in Folge` : 'Der erste Tag einer neuen Serie', true);
+    warErreicht.current = spielstand.zielErreicht;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spielstand?.zielErreicht]);
+  /** Punkte melden, wenn Aufgaben erledigt werden (Vorschau mit heutigem Stempel). */
+  const meldePunkte = (liste: Task[]) => {
+    if (!spielstand) return;
+    const p = liste.filter((t) => t.status !== 'erledigt').map((t) => punkteFuer({ ...t, status: 'erledigt', erledigtAm: heute }));
+    const summe = p.reduce((s, x) => s + x.gesamt, 0);
+    if (!summe) return;
+    const gruende = [p.some((x) => x.fristBonus) && 'Frist eingehalten', p.some((x) => x.sortierBonus) && 'einsortiert'].filter(Boolean).join(' · ');
+    zeige(`+${summe} Punkte`, gruende || undefined);
+  };
   /** gerade bearbeitete Aufgaben bleiben in der Ansicht stehen, bis man sie wechselt */
   const [halten, setHalten] = useState<Set<number>>(new Set());
   const merke = (id: number) => setHalten((h) => (h.has(id) ? h : new Set(h).add(id)));
@@ -331,6 +363,7 @@ export default function AufgabenPage({
   const uebernehmeVorschlag = (t: Task, v: Vorschlag) => (v.bezug ? setBezuege(t, [...bezuegeVon(t), v.bezug]) : toggleKategorie(t, v.kategorie!));
   const toggleErledigt = (t: Task) => {
     merke(t.id);
+    if (t.status !== 'erledigt') meldePunkte([t]);
     onUpdateTask(t.id, { status: t.status === 'erledigt' ? 'offen' : 'erledigt' });
   };
 
@@ -412,7 +445,7 @@ export default function AufgabenPage({
   const ablegenKategorie = (k: string) => (ids: number[]) =>
     onSetTasks((prev) => prev.map((t) => (ids.includes(t.id) ? { ...t, kategorien: [...new Set([...(t.kategorien || []), k])] } : t)), `${ids.length} Aufgabe(n) in Kategorie "${k}" verschoben.`);
   const ablegenStatus = (s: Task['status']) => (ids: number[]) =>
-    onSetTasks((prev) => prev.map((t) => (ids.includes(t.id) ? { ...t, status: s, updatedAt: heute } : t)), `${ids.length} Aufgabe(n) auf "${STATUS_LABEL[s]}" gesetzt.`);
+    (s === 'erledigt' && meldePunkte(tasks.filter((t) => ids.includes(t.id))), onSetTasks((prev) => prev.map((t) => (ids.includes(t.id) ? { ...t, status: s, updatedAt: heute } : t)), `${ids.length} Aufgabe(n) auf "${STATUS_LABEL[s]}" gesetzt.`));
 
   // ── Darstellung einer Zeile ──
   const chips = (t: Task) => (
@@ -556,7 +589,10 @@ export default function AufgabenPage({
               </label>
               <label className="text-xs text-zinc-600 flex flex-col gap-1">
                 Status
-                <select className={eingabe} value={t.status} onChange={(e) => onUpdateTask(t.id, { status: e.target.value as Task['status'] })}>
+                <select className={eingabe} value={t.status} onChange={(e) => {
+                  if (e.target.value === 'erledigt') meldePunkte([t]);
+                  onUpdateTask(t.id, { status: e.target.value as Task['status'] });
+                }}>
                   {(['offen', 'in_bearbeitung', 'erledigt'] as const).map((s) => (
                     <option key={s} value={s}>
                       {STATUS_LABEL[s]}
@@ -678,6 +714,25 @@ export default function AufgabenPage({
         )}
       </form>
 
+      {spielstand && <AufgabenSpielLeiste s={spielstand} onZiel={(n) => onUpdatePm({ aufgabenTagesziel: n })} />}
+
+      <div aria-live="polite" aria-label="Punkte" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none">
+        <AnimatePresence>
+          {meldung && (
+            <motion.div
+              key={meldung.key}
+              initial={{ opacity: 0, y: 16, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8 }}
+              className={`px-4 py-2.5 rounded-xl shadow-lg text-center ${meldung.ziel ? 'bg-emerald-600 text-white' : 'bg-zs-blau-schwarz text-white'}`}
+            >
+              <div className="text-sm font-semibold tabular-nums">{meldung.text}</div>
+              {meldung.sub && <div className="text-xs text-white/85">{meldung.sub}</div>}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
       <div className="grid gap-6 lg:grid-cols-[15rem_1fr] items-start">
         {/* Seitenleiste */}
         <aside className="bg-white rounded-xl border border-zinc-200 p-2 space-y-4 lg:sticky lg:top-4">
@@ -786,6 +841,7 @@ export default function AufgabenPage({
                 value=""
                 onChange={(e) => {
                   const s = e.target.value as Task['status'];
+                  if (s === 'erledigt') meldePunkte(ausgewaehlt);
                   if (s) sammel((t) => ({ ...t, status: s, updatedAt: heute }), `Status "${STATUS_LABEL[s]}" gesetzt.`);
                 }}
                 aria-label="Status für Auswahl setzen"

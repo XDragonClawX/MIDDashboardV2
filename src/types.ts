@@ -210,6 +210,10 @@ export interface Task {
   kategorien?: string[];
   /** Herkunft bei automatisch übernommenen Aufgaben, z. B. uc-todo:3:t1 */
   quelle?: string;
+  /** Tag, an dem die Aufgabe erledigt wurde (YYYY-MM-DD); entfällt beim Wiederöffnen */
+  erledigtAm?: string;
+  /** Tag, an dem die Aufgabe aus dem Eingang zugeordnet wurde */
+  zugeordnetAm?: string;
   useCaseId?: number | null;
   vergabeId?: number | null;
   rechnungId?: number | null;
