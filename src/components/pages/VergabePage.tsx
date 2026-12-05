@@ -595,9 +595,9 @@ export default function VergabePage({
               </div>
             </div>
             <div className="bg-white p-4 rounded-xl border border-zinc-200">
-              <div className="text-xs text-zinc-500">Ausstehende Bewilligungen</div>
-              <div className="text-2xl font-bold text-red-700 tabular-nums mt-1">
-                {missingBafaCount} Anträge offen
+              <div className="text-xs text-zinc-500">Ausstehende BAFA-Freigaben</div>
+              <div className={`text-2xl font-bold tabular-nums mt-1 ${missingBafaCount ? 'text-red-700' : 'text-zs-blau-schwarz'}`}>
+                {missingBafaCount ? `${missingBafaCount} offen` : 'keine offen'}
               </div>
             </div>
           </div>

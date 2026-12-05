@@ -9,7 +9,7 @@ Rechnungen werden trotzdem als PDF abgelegt, zugeordnet und an das Finanzteam ü
 
 | Bereich | Inhalt |
 |---|---|
-| Projektcockpit | Aufgaben, Fristen (7 Tage), laufende Vergaben, Stand der Rechnungsablage, Tagesziel/Serie, Meilensteine, Trophäen |
+| Projektcockpit | Kennzahlen, Diagramme „Offene Fristen je Monat“ und „Offene Aufgaben nach Fälligkeit“, Tagesziel/Serie, Meilensteine, Trophäen |
 | Aufgaben & To-Dos | Eingang, Zuordnung zu Use Cases, Vergaben, Rechnungen, Partnern, Meilensteinen; Gamification |
 | Fristen & Termine | Vergaben, Use Cases, Aufgaben, Meilensteine (ohne ZA- und Kassenschlussfristen) |
 | Projektsteuerung | Meilensteinplan (Gantt) und Sachbericht; Abschnitt „Finanzielle Umsetzung“ als Platzhalter für das Finanzteam |
@@ -20,6 +20,13 @@ Rechnungen werden trotzdem als PDF abgelegt, zugeordnet und an das Finanzteam ü
 
 Entfernt gegenüber der Vollversion: Budget, Personalkosten, Mittelabrufe/ZA, Liquidität, TVöD-Rechner,
 Förderrecht & Prüfung, KI-PDF- und Excel-Importer.
+
+## Diagramme
+
+`src/diagramme.ts` bereitet die Daten auf (getestet), `src/components/ui/SaeulenDiagramm.tsx` zeichnet gestapelte Säulen als SVG:
+Tooltip bei Maus und Tastaturfokus, Legende, Tabellenansicht, Klick/Enter öffnet die zugehörige Liste.
+Farben folgen der Kategorie (Fristen-Filter färbt nicht um) und sind auf Farbfehlsichtigkeit geprüft.
+Diagramme: Cockpit (Fristen je Monat, Aufgaben nach Fälligkeit), Fristen & Termine, Rechnungsablage (Rechnungen je Monat).
 
 ## Rechnungsablage
 

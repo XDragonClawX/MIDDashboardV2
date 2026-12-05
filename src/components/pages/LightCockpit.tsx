@@ -1,8 +1,8 @@
-import { useMemo } from 'react';
-import { ArrowRight, CalendarClock, FileText, Inbox, Lock, Milestone, Trophy } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ArrowRight, CalendarClock, ChevronDown, FileText, Inbox, Lock, Milestone, Trophy } from 'lucide-react';
 import type { OekoprofitCheckup, Rechnungsbeleg, Task, UseCase, Vergabe } from '../../types';
 import type { Frist } from '../../fristen';
-import { fristLage } from '../../fristen';
+import { fristLage, tageBis } from '../../fristen';
 import type { PmDaten } from '../../pmDaten';
 import type { DisplayAchievement } from '../../gamification';
 import type { Spielstand } from '../../aufgabenSpiel';
@@ -13,9 +13,11 @@ import { Kachel, Karte, Leer, PageHeader } from '../ui/PmUi';
 import AufgabenSpielLeiste from '../ui/AufgabenSpielLeiste';
 import HexTransformationMap from '../HexTransformationMap';
 import { datumDE } from '../../dokument';
+import SaeulenDiagramm from '../ui/SaeulenDiagramm';
+import { FRIST_SERIEN, PRIO_SERIEN, aufgabenNachFaelligkeit, fristenJeMonat } from '../../diagramme';
 
 const REIFEGRADE = ['Idee', 'Konzept', 'Prototyp', 'Pilotbetrieb', 'Produktiv', 'Skalierung'];
-const LAUFENDE_VERGABE: Vergabe['status'][] = ['Vorbereitung', 'Veröffentlichung', 'Angebotsphase', 'Prüfung'];
+const IM_VERFAHREN: Vergabe['status'][] = ['Vorbereitung', 'Veröffentlichung', 'Angebotsphase', 'Prüfung'];
 
 /** Startseite der Light-Version: Projektarbeit statt Finanzkennzahlen. */
 export default function LightCockpit({
@@ -60,28 +62,32 @@ export default function LightCockpit({
         .slice(0, 7),
     [fristen, heuteISO]
   );
-  const fristen7 = fristen.filter((f) => !f.erledigt && ['ueberfaellig', 'heute', 'woche'].includes(fristLage(f, heuteISO))).length;
+  const fristenUeber = fristen.filter((f) => !f.erledigt && fristLage(f, heuteISO) === 'ueberfaellig').length;
+  const fristen7 = fristen.filter((f) => !f.erledigt && ['heute', 'woche'].includes(fristLage(f, heuteISO))).length;
+  const fristenMonate = useMemo(() => fristenJeMonat(fristen, heuteISO), [fristen, heuteISO]);
+  const aufgabenFaellig = useMemo(() => aufgabenNachFaelligkeit(tasks, heuteISO), [tasks, heuteISO]);
+  const [trophaeenOffen, setTrophaeenOffen] = useState(false);
   const reife = REIFEGRADE.map((r) => ({ r, n: usecases.filter((u) => u.reifegrad === r).length }));
   const maxReife = Math.max(1, ...reife.map((x) => x.n));
-  const laufendeVergaben = vergaben.filter((v) => LAUFENDE_VERGABE.includes(v.status)).length;
+  const imVerfahren = vergaben.filter((v) => IM_VERFAHREN.includes(v.status)).length;
+  const beauftragt = vergaben.filter((v) => v.status === 'Zuschlag').length;
   const ohneZuordnung = rechnungen.filter((r) => !r.useCaseId && !r.vergabeId && !(r.bezuege && r.bezuege.length)).length;
   const nichtUebergeben = rechnungen.filter((r) => !r.uebergebenAm).length;
   const meilensteine = [...pm.meilensteine].filter((m) => !m.erledigt).sort((a, b) => a.datum.localeCompare(b.datum)).slice(0, 5);
-  const oekoOffen = oekoprofitCheckups.filter((c) => c.status !== 'Abgeschlossen').length;
 
   return (
     <div className="space-y-6">
       <PageHeader titel="Projektcockpit" untertitel="Aufgaben, Fristen, Use Cases und Vergaben auf einen Blick. Finanzcontrolling, Gehälter und Mittelabrufe liegen beim Finanzteam und sind in dieser Version nicht enthalten." />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 [&>*]:min-w-0">
         <button type="button" onClick={() => onNavigate('aufgaben')} className="text-left cursor-pointer">
           <Kachel label="Offene Aufgaben" wert={offen.length} sub={`${eingang} im Eingang · ${ueberfaellig} überfällig`} ton={ueberfaellig ? 'warn' : 'neutral'} />
         </button>
         <button type="button" onClick={() => onNavigate('fristen')} className="text-left cursor-pointer">
-          <Kachel label="Fristen in 7 Tagen" wert={fristen7} sub="inkl. überfälliger" ton={fristen7 ? 'warn' : 'gut'} />
+          <Kachel label="Überfällige Fristen" wert={fristenUeber} sub={`${fristen7} in den nächsten 7 Tagen`} ton={fristenUeber ? 'kritisch' : fristen7 ? 'warn' : 'gut'} />
         </button>
         <button type="button" onClick={() => onNavigate('vergaben')} className="text-left cursor-pointer">
-          <Kachel label="Laufende Vergaben" wert={laufendeVergaben} sub={`${vergaben.length} insgesamt · ${oekoOffen} Ökoprofit offen`} />
+          <Kachel label="Laufende Vergaben" wert={imVerfahren + beauftragt} sub={`${imVerfahren} im Verfahren · ${beauftragt} beauftragt`} />
         </button>
         <button type="button" onClick={() => onNavigate('rechnungen')} className="text-left cursor-pointer">
           <Kachel label="Rechnungen abgelegt" wert={rechnungen.length} sub={`${ohneZuordnung} ohne Zuordnung · ${nichtUebergeben} nicht übergeben`} ton={ohneZuordnung ? 'warn' : 'neutral'} />
@@ -90,7 +96,33 @@ export default function LightCockpit({
 
       {spielstand && <AufgabenSpielLeiste s={spielstand} onZiel={onZiel} />}
 
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid gap-5 grid-cols-1 xl:grid-cols-[3fr_2fr] [&>*]:min-w-0">
+        <Karte>
+          <SaeulenDiagramm
+            titel="Offene Fristen je Monat"
+            untertitel="Links vom Strich: fällig und noch offen (Rückstand). Rechts: was kommt. Säule anklicken öffnet die Fristenliste."
+            spalten={fristenMonate}
+            serien={FRIST_SERIEN}
+            einheit={['Frist', 'Fristen']}
+            heuteMarke
+            onSpalte={() => onNavigate('fristen')}
+            leerText="Keine offenen Fristen im Zeitraum."
+          />
+        </Karte>
+        <Karte>
+          <SaeulenDiagramm
+            titel="Offene Aufgaben nach Fälligkeit"
+            untertitel="Gestapelt nach Priorität. Säule anklicken öffnet die Aufgaben."
+            spalten={aufgabenFaellig}
+            serien={PRIO_SERIEN}
+            einheit={['Aufgabe', 'Aufgaben']}
+            onSpalte={() => onNavigate('aufgaben')}
+            leerText="Keine offenen Aufgaben."
+          />
+        </Karte>
+      </div>
+
+      <div className="grid gap-5 grid-cols-1 xl:grid-cols-2 [&>*]:min-w-0">
         <Karte
           titel={
             <span className="inline-flex items-center gap-1.5">
@@ -113,7 +145,7 @@ export default function LightCockpit({
                   <li key={f.id}>
                     <button type="button" onClick={() => onNavigate(f.targetPage)} className="w-full text-left py-2 flex items-center gap-3 cursor-pointer hover:bg-zinc-50 rounded-md px-1">
                       <span className={`text-xs tabular-nums w-20 shrink-0 ${lage === 'ueberfaellig' ? 'text-red-700 font-semibold' : lage === 'heute' ? 'text-amber-800 font-semibold' : 'text-zinc-600'}`}>
-                        {lage === 'ueberfaellig' ? 'überfällig' : lage === 'heute' ? 'heute' : datumDE(f.datum)}
+                        {lage === 'ueberfaellig' ? `vor ${-tageBis(f.datum, heuteISO)} T.` : lage === 'heute' ? 'heute' : datumDE(f.datum)}
                       </span>
                       <span className="flex-1 min-w-0">
                         <span className="block text-sm text-zinc-800 truncate">{f.titel}</span>
@@ -216,15 +248,28 @@ export default function LightCockpit({
       />
 
       {achievements && (
-        <Karte
-          titel={
-            <span className="inline-flex items-center gap-1.5">
-              <Trophy className="w-4 h-4 text-amber-600" /> Trophäenschrank
+        <section className="bg-white rounded-xl border border-zinc-200">
+          <button
+            type="button"
+            onClick={() => setTrophaeenOffen((o) => !o)}
+            aria-expanded={trophaeenOffen}
+            className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left cursor-pointer hover:bg-zinc-50/60 rounded-xl"
+          >
+            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-zs-blau-schwarz">
+              <Trophy className="w-4 h-4 text-amber-600" aria-hidden="true" /> Trophäenschrank
             </span>
-          }
-          aktion={<span className="text-xs text-zinc-600 tabular-nums">{achievements.filter((a) => a.unlocked).length} / {achievements.length} freigeschaltet</span>}
-        >
-          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <span className="inline-flex items-center gap-3">
+              <span className="text-xs text-zinc-600 tabular-nums">
+                {achievements.filter((a) => a.unlocked).length} / {achievements.length} freigeschaltet
+              </span>
+              <span className="hidden sm:block w-28 h-1.5 rounded-full bg-zinc-100 overflow-hidden" aria-hidden="true">
+                <span className="block h-full bg-amber-500 rounded-full" style={{ width: `${(achievements.filter((a) => a.unlocked).length / Math.max(1, achievements.length)) * 100}%` }} />
+              </span>
+              <ChevronDown className={`w-4 h-4 text-zinc-500 transition-transform ${trophaeenOffen ? 'rotate-180' : ''}`} aria-hidden="true" />
+            </span>
+          </button>
+          {trophaeenOffen && (
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 px-5 pb-5 pt-1 border-t border-zinc-100">
             {achievements.map((a) => {
               const verdeckt = a.hidden && !a.unlocked;
               const stil = a.tier ? TIER_STYLE[a.tier] : null;
@@ -245,7 +290,8 @@ export default function LightCockpit({
               );
             })}
           </ul>
-        </Karte>
+          )}
+        </section>
       )}
     </div>
   );

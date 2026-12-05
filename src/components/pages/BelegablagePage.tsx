@@ -9,6 +9,8 @@ import { oeffneDatei, speichereDatei } from '../../belegDateien';
 import { datumDE, euroDE } from '../../dokument';
 import { Kachel, Karte, Leer, PageHeader, btnPrimaer, btnSekundaer, eingabe } from '../ui/PmUi';
 import { ModalForm, OverlayBackdrop } from '../ui/Overlay';
+import SaeulenDiagramm from '../ui/SaeulenDiagramm';
+import { BELEG_SERIEN, rechnungenAusserhalb, rechnungenJeMonat } from '../../diagramme';
 
 interface Props {
   rechnungen: Rechnungsbeleg[];
@@ -144,8 +146,8 @@ export default function BelegablagePage({ rechnungen, quellen, heuteISO, onAbleg
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Kachel label="Abgelegte Rechnungen" wert={rechnungen.length} sub={`${rechnungen.filter((r) => r.datei).length} mit PDF`} />
-        <Kachel label="Ohne Zuordnung" wert={ohne} sub="bitte zuordnen" ton={ohne ? 'warn' : 'gut'} />
-        <Kachel label="Noch nicht übergeben" wert={offen} sub="an das Finanzteam" ton={offen ? 'warn' : 'gut'} />
+        <Kachel label="Ohne Zuordnung" wert={ohne} sub={ohne ? 'bitte zuordnen' : 'alles zugeordnet'} ton={ohne ? 'warn' : 'gut'} />
+        <Kachel label="Noch nicht übergeben" wert={offen} sub={offen ? 'an das Finanzteam übergeben' : 'alles übergeben'} ton={offen ? 'warn' : 'gut'} />
         <Kachel label="Summe offen (brutto)" wert={euroDE(summeOffen)} sub="nur zur Information" />
       </div>
 
@@ -336,6 +338,23 @@ export default function BelegablagePage({ rechnungen, quellen, heuteISO, onAbleg
           </div>
         )}
       </Karte>
+
+      {rechnungen.length > 0 && (
+        <Karte>
+          <SaeulenDiagramm
+            titel="Abgelegte Rechnungen je Monat"
+            untertitel="Nach Rechnungsdatum, letzte zwölf Monate. Hervorgehoben: noch nicht an das Finanzteam übergeben."
+            spalten={rechnungenJeMonat(rechnungen, heuteISO)}
+            serien={BELEG_SERIEN}
+            einheit={['Rechnung', 'Rechnungen']}
+            hoehe={170}
+            fussnote={(() => {
+              const n = rechnungenAusserhalb(rechnungen, heuteISO);
+              return n ? `${n} Rechnung${n === 1 ? '' : 'en'} mit älterem oder fehlendem Rechnungsdatum nicht im Diagramm (aber in der Liste).` : undefined;
+            })()}
+          />
+        </Karte>
+      )}
 
       <AnimatePresence>
         {entwurf && (

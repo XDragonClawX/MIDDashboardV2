@@ -760,7 +760,7 @@ export default function HexTransformationMap({
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-zinc-100 flex items-center justify-between">
+              <div className="pt-3 border-t border-zinc-100 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-mono text-zinc-500 flex items-center gap-1 tabular-nums">
                   <Layers className="w-3.5 h-3.5" /> Erfolgswahrscheinlichkeit: {activePreview.uc.erfolgswahrscheinlichkeit} %
                 </span>

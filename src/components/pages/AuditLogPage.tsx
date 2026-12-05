@@ -65,7 +65,7 @@ export default function AuditLogPage({ logs }: AuditLogPageProps) {
             Änderungs<span className="bg-zs-signal-gelb px-1 py-0.5 rounded-md text-zs-blau-schwarz">protokoll (GoBD)</span>
           </h1>
           <p className="text-xs text-zinc-500 mt-1">
-            SHA-256 Hash-verkettete Revisionshistorie aller Beleg- und Zahlungsänderungen
+            SHA-256-verkettete Revisionshistorie aller Änderungen an Aufgaben, Rechnungen, Vergaben und Stammdaten
           </p>
         </div>
         <button

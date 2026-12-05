@@ -26,6 +26,8 @@ import {
   tageBis,
 } from '../../fristen';
 import { ModalPanel, OverlayBackdrop } from '../ui/Overlay';
+import SaeulenDiagramm from '../ui/SaeulenDiagramm';
+import { FRIST_FARBEN, FRIST_SERIEN, fristenJeMonat } from '../../diagramme';
 
 interface FristenPageProps {
   fristen: Frist[];
@@ -174,7 +176,7 @@ export default function FristenPage({ fristen, onNavigate }: FristenPageProps) {
         <div>
           <h1 className="font-display text-3xl font-semibold text-zs-blau-schwarz tracking-tight">Fristen &amp; Termine</h1>
           <p className="text-xs text-zinc-500 mt-1">
-            Verwendungsfristen, Kassenschluss, Vergaben, Ökoprofit-Protokolle, Aufgaben und Use-Case-Deadlines an einem Ort
+            Vergaben, Ökoprofit-Termine, Aufgaben, Use-Case-Deadlines und Kontakt-Wiedervorlagen an einem Ort
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -225,7 +227,7 @@ export default function FristenPage({ fristen, onNavigate }: FristenPageProps) {
                   on ? 'bg-white border-zinc-300 text-zs-blau-schwarz' : 'bg-transparent border-transparent text-zinc-500 hover:text-zinc-700'
                 }`}
               >
-                <span className={`w-2 h-2 rounded-full ${on ? KAT_STYLE[k].dot : 'bg-zinc-300'}`} aria-hidden="true" />
+                <span className="w-2 h-2 rounded-full" style={{ background: on ? FRIST_FARBEN[k as keyof typeof FRIST_FARBEN] ?? '#a1a1aa' : '#d4d4d8' }} aria-hidden="true" />
                 {k}
               </button>
             );
@@ -264,6 +266,19 @@ export default function FristenPage({ fristen, onNavigate }: FristenPageProps) {
           </div>
         </div>
       </div>
+
+      <section className="bg-white rounded-xl border border-zinc-200 p-5">
+        <SaeulenDiagramm
+          titel="Offene Fristen je Monat"
+          untertitel="Links vom Strich: fällig und noch offen (Rückstand). Rechts: was in den nächsten sechs Monaten kommt. Folgt dem Kategorienfilter."
+          spalten={fristenJeMonat(fristen.filter((f) => aktiveKat.includes(f.kategorie)), heute)}
+          serien={FRIST_SERIEN.filter((se) => aktiveKat.includes(se.key as never))}
+          einheit={['Frist', 'Fristen']}
+          heuteMarke
+          hoehe={180}
+          leerText="Keine offenen Fristen für die gewählten Kategorien."
+        />
+      </section>
 
       {ansicht === 'liste' ? (
         <div className="space-y-6">
