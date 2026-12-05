@@ -415,7 +415,7 @@ export default function App() {
   // Server Hybrid Persistence status
   const [serverSyncStatus, setServerSyncStatus] = useState<'synced' | 'saving' | 'offline'>('offline');
   const [lastServerSync, setLastServerSync] = useState<string | null>(null);
-  const skipNextPushRef = useRef(false);
+  const skipPushBisRef = useRef(0);
   const isMountedRef = useRef(false);
 
   // Drill-down filtering states
@@ -655,9 +655,17 @@ export default function App() {
   useEffect(() => { saveToStorage('midpct_usecases', usecases); }, [usecases]);
   useEffect(() => { saveToStorage('midpct_deleted_usecases', deletedUcs); }, [deletedUcs]);
 
+  /** GET /api/state liefert { state: <Datei> }; die Datei selbst ist { state, serverSavedAt }. */
+  const entpackeServerStand = (data: any): { stand: any; gespeichertAm: string } | null => {
+    const huelle = data?.state;
+    if (!huelle || typeof huelle !== 'object') return null;
+    const stand = huelle.state && typeof huelle.state === 'object' ? huelle.state : huelle;
+    return { stand, gespeichertAm: huelle.serverSavedAt || data.updatedAt || '' };
+  };
+
   const applyFullStateSnapshot = (snap: any, logSnapshot: boolean = false) => {
     if (!snap || typeof snap !== 'object') return;
-    skipNextPushRef.current = true;
+    skipPushBisRef.current = Date.now() + 1500;
     if (snap.settings) setSettings({ ...DEFAULT_SETTINGS, ...snap.settings });
     if (snap.mitarbeiterStamm) setMitarbeiterStamm(snap.mitarbeiterStamm);
     if (snap.mitarbeiterList) setMitarbeiterList(snap.mitarbeiterList);
@@ -734,12 +742,25 @@ export default function App() {
         }
         const data = await res.json();
         if (cancelled) return;
-        if (data?.state) {
+        const server = entpackeServerStand(data);
+        if (server) {
           const localLastModified = localStorage.getItem('midpct_last_local_modified') || '';
-          const serverUpdatedAt = data.updatedAt || data.state.updatedAt || '';
+          let serverUpdatedAt = server.gespeichertAm;
           if (!localLastModified || (serverUpdatedAt && serverUpdatedAt > localLastModified)) {
-            applyFullStateSnapshot(data.state, false);
+            applyFullStateSnapshot(server.stand, false);
+          } else if (!serverUpdatedAt || localLastModified > serverUpdatedAt) {
+            // Lokaler Stand ist neuer (z. B. Tab vor dem verzögerten Speichern geschlossen): nachreichen
+            const nachRes = await fetch('/api/state', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ state: buildStatePayload() }),
+            }).catch(() => undefined);
+            if (nachRes?.ok) {
+              const nData = await nachRes.json().catch(() => null);
+              if (nData?.savedAt) serverUpdatedAt = nData.savedAt;
+            }
           }
+          if (cancelled) return;
           setLastServerSync(serverUpdatedAt || new Date().toISOString());
           setServerSyncStatus('synced');
         } else {
@@ -751,7 +772,7 @@ export default function App() {
           });
           if (pushRes.ok) {
             const pData = await pushRes.json();
-            setLastServerSync(pData.updatedAt || new Date().toISOString());
+            setLastServerSync(pData.savedAt || new Date().toISOString());
             setServerSyncStatus('synced');
           } else {
             setServerSyncStatus('offline');
@@ -775,10 +796,9 @@ export default function App() {
     if (!isMountedRef.current) return;
     localStorage.setItem('midpct_last_local_modified', new Date().toISOString());
 
-    if (skipNextPushRef.current) {
-      skipNextPushRef.current = false;
-      return;
-    }
+    // Gerade eingespielten Stand nicht sofort zurückschreiben (Zeitfenster statt Merker:
+    // ein Merker blieb stehen, wenn kein Render folgte, und verschluckte die nächste echte Änderung).
+    if (Date.now() < skipPushBisRef.current) return;
     if (typeof window === 'undefined' || window.location.protocol === 'file:') {
       return;
     }
@@ -793,7 +813,7 @@ export default function App() {
         });
         if (res.ok) {
           const data = await res.json();
-          setLastServerSync(data.updatedAt || new Date().toISOString());
+          setLastServerSync(data.savedAt || new Date().toISOString());
           setServerSyncStatus('synced');
         } else {
           setServerSyncStatus('offline');
@@ -843,18 +863,19 @@ export default function App() {
         });
         if (!res.ok) throw new Error('Serverfehler beim Speichern');
         const data = await res.json();
-        setLastServerSync(data.updatedAt || new Date().toISOString());
+        setLastServerSync(data.savedAt || new Date().toISOString());
         setServerSyncStatus('synced');
         return { ok: true, message: `Server-Persistenz erfolgreich aktualisiert (data/midpct_db.json).` };
       } else {
         const res = await fetch('/api/state');
         if (!res.ok) throw new Error('Server nicht erreichbar');
         const data = await res.json();
-        if (!data?.state) {
+        const server = entpackeServerStand(data);
+        if (!server) {
           return { ok: false, message: 'Auf dem Server existiert noch kein gespeicherter Stand.' };
         }
-        applyFullStateSnapshot(data.state, false);
-        setLastServerSync(data.updatedAt || new Date().toISOString());
+        applyFullStateSnapshot(server.stand, false);
+        setLastServerSync(server.gespeichertAm || new Date().toISOString());
         setServerSyncStatus('synced');
         return { ok: true, message: 'Datenstand erfolgreich aus Server-Datenbank (data/midpct_db.json) geladen.' };
       }
