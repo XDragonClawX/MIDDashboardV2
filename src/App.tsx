@@ -67,7 +67,7 @@ import {
 // Subpages import
 import LightCockpit from './components/pages/LightCockpit';
 import BelegablagePage from './components/pages/BelegablagePage';
-import { baueBeleg, type BelegEingabe } from './belege';
+import { baueBeleg, belegeHandlungsbedarf, LIEGEFRIST_TAGE, type BelegEingabe } from './belege';
 import { LIGHT_NAV } from './lightNav';
 import FristenPage from './components/pages/FristenPage';
 import { collectFristen, fristLage, heuteLokalISO } from './fristen';
@@ -81,6 +81,7 @@ import UseCasePage from './components/pages/UseCasePage';
 import PartnerPage from './components/pages/PartnerPage';
 import AufgabenPage from './components/pages/AufgabenPage';
 import { stempleAlle, spielstand, aufgabenAbzeichen } from './aufgabenSpiel';
+import { ergaenzeFolgeaufgaben, RHYTHMUS_LABEL } from './wiederholung';
 import { migriereUcTodos, todosAusTasks, todoDiff, normalisiereTask, mitBezuegen, bezuegeVon, istEingang } from './aufgaben';
 import ReportingPage from './components/pages/ReportingPage';
 import AuditLogPage from './components/pages/AuditLogPage';
@@ -196,8 +197,24 @@ export default function App() {
     sanitizeAndDeduplicate(injected?.tasks || loadFromStorage('midlight_tasks', INITIAL_TASKS), INITIAL_TASKS)
   );
   /** Änderungen aus der Bedienung: setzt dabei die neutralen Zeitstempel erledigtAm / zugeordnetAm. */
+  // Wiederkehrende Aufgaben: beim Erledigen entsteht die Folgeaufgabe. Das Protokoll schreibt ein Effekt,
+  // damit der Updater rein bleibt (StrictMode ruft ihn im Entwicklungsmodus doppelt auf).
+  const folgeLogRef = useRef<Task[]>([]);
   const setTasksGestempelt = (fn: (prev: Task[]) => Task[]) =>
-    setTasks((prev) => stempleAlle(prev, fn(prev), heuteLokalISO()));
+    setTasks((prev) => {
+      const heute = heuteLokalISO();
+      const { tasks: mitFolgen, neu } = ergaenzeFolgeaufgaben(prev, stempleAlle(prev, fn(prev), heute), heute);
+      if (neu.length) folgeLogRef.current = neu;
+      return mitFolgen;
+    });
+  useEffect(() => {
+    const neu = folgeLogRef.current;
+    if (!neu.length) return;
+    folgeLogRef.current = [];
+    neu.forEach((t) =>
+      writeLog('TASKS', 'CREATE', `Wiederkehrende Aufgabe "${t.title}" (${RHYTHMUS_LABEL[t.wiederholung!]}) neu angelegt. Fällig: ${t.dueDate}`)
+    );
+  }, [tasks]);
 
   const [mitarbeiterList, setMitarbeiterList] = useState<string[]>(() =>
     injected?.mitarbeiterList ||
@@ -326,6 +343,7 @@ export default function App() {
       }),
     [vergaben, oekoprofitCheckups, tasks, usecases, pmDaten.kontakte, partners]
   );
+  const belegeBedarf = useMemo(() => belegeHandlungsbedarf(rechnungen, heuteLokalISO()), [rechnungen]);
   const fristenDringend = useMemo(() => {
     const heute = heuteLokalISO();
     return fristen.filter((f) => ['ueberfaellig', 'heute', 'woche'].includes(fristLage(f, heute))).length;
@@ -1539,7 +1557,7 @@ export default function App() {
                     {gruppe.items.map((item) => {
                       const Icon = item.icon;
                       const isSelected = activePage === item.key;
-                      const badge = item.key === 'fristen' ? fristenDringend : item.key === 'aufgaben' ? eingangAnzahl : 0;
+                      const badge = item.key === 'fristen' ? fristenDringend : item.key === 'aufgaben' ? eingangAnzahl : item.key === 'rechnungen' ? belegeBedarf.gesamt : 0;
                       return (
                         <button
                           key={item.key}
@@ -1556,9 +1574,16 @@ export default function App() {
                           {!!badge && (
                             <span
                               className={`min-w-5 h-5 px-1.5 rounded-full text-[11px] font-semibold tabular-nums flex items-center justify-center ${
-                                item.key === 'fristen' ? 'bg-zs-signal-gelb text-zs-blau-schwarz' : 'bg-white/15 text-white'
+                                item.key === 'fristen' || item.key === 'rechnungen' ? 'bg-zs-signal-gelb text-zs-blau-schwarz' : 'bg-white/15 text-white'
                               }`}
-                              aria-label={item.key === 'fristen' ? `${badge} dringende Fristen` : `${badge} Aufgaben im Eingang`}
+                              aria-label={
+                                item.key === 'fristen'
+                                  ? `${badge} dringende Fristen`
+                                  : item.key === 'rechnungen'
+                                    ? `${badge} Rechnungen mit Handlungsbedarf: ${belegeBedarf.ohne} ohne Zuordnung, ${belegeBedarf.liegend} seit über ${LIEGEFRIST_TAGE} Tagen nicht übergeben`
+                                    : `${badge} Aufgaben im Eingang`
+                              }
+                              title={item.key === 'rechnungen' ? `${belegeBedarf.ohne} ohne Zuordnung · ${belegeBedarf.liegend} seit über ${LIEGEFRIST_TAGE} Tagen nicht übergeben` : undefined}
                             >
                               {badge}
                             </span>

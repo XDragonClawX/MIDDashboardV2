@@ -10,16 +10,23 @@ Rechnungen werden trotzdem als PDF abgelegt, zugeordnet und an das Finanzteam ü
 | Bereich | Inhalt |
 |---|---|
 | Projektcockpit | Kennzahlen, Diagramme „Offene Fristen je Monat“ und „Offene Aufgaben nach Fälligkeit“, Tagesziel/Serie, Meilensteine, Trophäen; Fenster frei anordnen |
-| Aufgaben & To-Dos | Eingang, Zuordnung zu Use Cases, Vergaben, Rechnungen, Partnern, Meilensteinen; Gamification |
+| Aufgaben & To-Dos | Eingang, Zuordnung zu Use Cases, Vergaben, Rechnungen, Partnern, Meilensteinen; wiederkehrende Aufgaben; Gamification |
 | Fristen & Termine | Vergaben, Use Cases, Aufgaben, Meilensteine (ohne ZA- und Kassenschlussfristen) |
 | Projektsteuerung | Meilensteinplan (Gantt) und Sachbericht; Abschnitt „Finanzielle Umsetzung“ als Platzhalter für das Finanzteam |
-| Rechnungsablage | PDF ablegen (mehrere per Drag & Drop), Datum/Nummer/Absender aus dem Dateinamen, Zuordnung, Notiz, Übergabe, Excel-Übergabeliste |
+| Rechnungsablage | PDF ablegen (mehrere per Drag & Drop), Datum/Nummer/Absender aus dem Dateinamen, Zuordnung, Notiz, Übergabe, Excel-Übergabeliste; Zähler in der Navigation für Rechnungen ohne Zuordnung oder seit über 14 Tagen nicht übergeben |
 | Vergaben, Use Cases, Wirkung, Partner, Startups & Netzwerk | wie in der Vollversion |
 | Berichte & Exporte | Gremienbericht (Projektstand, ohne Finanzkennzahlen), Sachbericht, Excel-Exporte |
 | Revisions-Änderungslog, Systemeinstellungen | GoBD-Hash-Kette, Server-Abgleich, Sicherungen |
 
 Entfernt gegenüber der Vollversion: Budget, Personalkosten, Mittelabrufe/ZA, Liquidität, TVöD-Rechner,
 Förderrecht & Prüfung, KI-PDF- und Excel-Importer.
+
+## Wiederkehrende Aufgaben
+
+In der Detailansicht einer Aufgabe: Wiederholung wöchentlich, alle 2 Wochen, monatlich, quartalsweise oder jährlich.
+Beim Erledigen entsteht die nächste Aufgabe (gleiche Zuordnungen, Kategorien, Priorität), Frist um einen Rhythmus verschoben
+und immer in der Zukunft; Monatsschritte bleiben am Monatsende (31.01. → 28.02.). Wiederöffnen und erneutes Erledigen
+erzeugt keine zweite Folgeaufgabe. Logik: `src/wiederholung.ts` (getestet).
 
 ## Cockpit anordnen
 

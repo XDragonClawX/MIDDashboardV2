@@ -17,6 +17,7 @@ import SaeulenDiagramm from '../ui/SaeulenDiagramm';
 import { FRIST_SERIEN, PRIO_SERIEN, aufgabenNachFaelligkeit, fristenJeMonat } from '../../diagramme';
 import CockpitRaster, { type Fenster } from '../ui/CockpitRaster';
 import { ersetzeSichtbare, normalisiere } from '../../cockpitLayout';
+import { belegeHandlungsbedarf, LIEGEFRIST_TAGE } from '../../belege';
 
 /** Standardreihenfolge der Cockpit-Fenster. */
 const STANDARD = ['kennzahlen', 'spiel', 'fristenDiagramm', 'aufgabenDiagramm', 'naechsteFristen', 'usecases', 'meilensteine', 'rechnungen', 'karte', 'trophaeen'];
@@ -84,8 +85,10 @@ export default function LightCockpit({
         .slice(0, 7),
     [fristen, heuteISO],
   );
-  const fristenUeber = fristen.filter((f) => !f.erledigt && fristLage(f, heuteISO) === 'ueberfaellig').length;
-  const fristen7 = fristen.filter((f) => !f.erledigt && ['heute', 'woche'].includes(fristLage(f, heuteISO))).length;
+  // Aufgaben-Fristen stecken schon in der Kachel „Offene Aufgaben“ – hier nur Termine aus Vergaben, Use Cases, Ökoprofit, Kontakten.
+  const terminFristen = fristen.filter((f) => !f.erledigt && f.kategorie !== 'Aufgabe');
+  const fristenUeber = terminFristen.filter((f) => fristLage(f, heuteISO) === 'ueberfaellig').length;
+  const fristen7 = terminFristen.filter((f) => ['heute', 'woche'].includes(fristLage(f, heuteISO))).length;
   const fristenMonate = useMemo(() => fristenJeMonat(fristen, heuteISO), [fristen, heuteISO]);
   const aufgabenFaellig = useMemo(() => aufgabenNachFaelligkeit(tasks, heuteISO), [tasks, heuteISO]);
   const [trophaeenOffen, setTrophaeenOffen] = useState(false);
@@ -111,7 +114,7 @@ export default function LightCockpit({
   const maxReife = Math.max(1, ...reife.map((x) => x.n));
   const imVerfahren = vergaben.filter((v) => IM_VERFAHREN.includes(v.status)).length;
   const beauftragt = vergaben.filter((v) => v.status === 'Zuschlag').length;
-  const ohneZuordnung = rechnungen.filter((r) => !r.useCaseId && !r.vergabeId && !(r.bezuege && r.bezuege.length)).length;
+  const { ohne: ohneZuordnung, liegend } = belegeHandlungsbedarf(rechnungen, heuteISO);
   const nichtUebergeben = rechnungen.filter((r) => !r.uebergebenAm).length;
   const meilensteine = [...pm.meilensteine]
     .filter((m) => !m.erledigt)
@@ -130,13 +133,18 @@ export default function LightCockpit({
             <Kachel label="Offene Aufgaben" wert={offen.length} sub={`${eingang} im Eingang · ${ueberfaellig} überfällig`} ton={ueberfaellig ? 'warn' : 'neutral'} />
           </button>
           <button type="button" onClick={() => onNavigate('fristen')} className="text-left cursor-pointer">
-            <Kachel label="Überfällige Fristen" wert={fristenUeber} sub={`${fristen7} in den nächsten 7 Tagen`} ton={fristenUeber ? 'kritisch' : fristen7 ? 'warn' : 'gut'} />
+            <Kachel label="Überfällige Termine" wert={fristenUeber} sub={`ohne Aufgaben · ${fristen7} in den nächsten 7 Tagen`} ton={fristenUeber ? 'kritisch' : fristen7 ? 'warn' : 'gut'} />
           </button>
           <button type="button" onClick={() => onNavigate('vergaben')} className="text-left cursor-pointer">
             <Kachel label="Laufende Vergaben" wert={imVerfahren + beauftragt} sub={`${imVerfahren} im Verfahren · ${beauftragt} beauftragt`} />
           </button>
           <button type="button" onClick={() => onNavigate('rechnungen')} className="text-left cursor-pointer">
-            <Kachel label="Rechnungen abgelegt" wert={rechnungen.length} sub={`${ohneZuordnung} ohne Zuordnung · ${nichtUebergeben} nicht übergeben`} ton={ohneZuordnung ? 'warn' : 'neutral'} />
+            <Kachel
+              label="Rechnungen abgelegt"
+              wert={rechnungen.length}
+              sub={`${ohneZuordnung} ohne Zuordnung · ${liegend ? `${liegend} seit über ${LIEGEFRIST_TAGE} Tagen offen` : `${nichtUebergeben} nicht übergeben`}`}
+              ton={liegend ? 'kritisch' : ohneZuordnung ? 'warn' : 'neutral'}
+            />
           </button>
         </div>
       ),

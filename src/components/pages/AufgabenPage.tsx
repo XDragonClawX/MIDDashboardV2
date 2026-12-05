@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import type { BezugTyp, MitarbeiterStamm, OekoprofitCheckup, Partner, Rechnungsbeleg, Task, TaskBezug, UseCase, Vergabe, Zahlungsanforderung } from '../../types';
+import type { BezugTyp, MitarbeiterStamm, OekoprofitCheckup, Partner, Rechnungsbeleg, Rhythmus, Task, TaskBezug, UseCase, Vergabe, Zahlungsanforderung } from '../../types';
 import type { PmDaten } from '../../pmDaten';
 import {
   BEZUG_TYPEN,
@@ -19,11 +19,13 @@ import {
 } from '../../aufgaben';
 import { formatDate } from '../../utils';
 import { punkteFuer, type Spielstand } from '../../aufgabenSpiel';
+import { naechsteFrist, RHYTHMEN, RHYTHMUS_LABEL } from '../../wiederholung';
 import AufgabenSpielLeiste from '../ui/AufgabenSpielLeiste';
 import { AnimatePresence, motion } from 'motion/react';
 import { PageHeader, btnPrimaer, btnSekundaer, eingabe } from '../ui/PmUi';
 import {
   Inbox,
+  Repeat,
   CalendarClock,
   CalendarDays,
   ListTodo,
@@ -289,11 +291,22 @@ export default function AufgabenPage({
   }, [spielstand?.zielErreicht]);
   /** Punkte melden, wenn Aufgaben erledigt werden (Vorschau mit heutigem Stempel). */
   const meldePunkte = (liste: Task[]) => {
-    if (!spielstand) return;
-    const p = liste.filter((t) => t.status !== 'erledigt').map((t) => punkteFuer({ ...t, status: 'erledigt', erledigtAm: heute }));
+    const offenListe = liste.filter((t) => t.status !== 'erledigt');
+    // wiederkehrende Aufgaben: Hinweis auf die nächste Fälligkeit
+    const wieder = offenListe.filter((t) => t.wiederholung && !t.folgeId);
+    const folgeText =
+      wieder.length === 1
+        ? `nächste am ${formatDate(naechsteFrist(wieder[0].dueDate, wieder[0].wiederholung!, heute))}`
+        : wieder.length > 1
+          ? `${wieder.length} Folgeaufgaben angelegt`
+          : '';
+    const p = spielstand ? offenListe.map((t) => punkteFuer({ ...t, status: 'erledigt', erledigtAm: heute })) : [];
     const summe = p.reduce((s, x) => s + x.gesamt, 0);
-    if (!summe) return;
-    const gruende = [p.some((x) => x.fristBonus) && 'Frist eingehalten', p.some((x) => x.sortierBonus) && 'einsortiert'].filter(Boolean).join(' · ');
+    if (!summe) {
+      if (folgeText) zeige(wieder.length === 1 ? 'Wiederkehrende Aufgabe erledigt' : 'Wiederkehrende Aufgaben erledigt', folgeText);
+      return;
+    }
+    const gruende = [p.some((x) => x.fristBonus) && 'Frist eingehalten', p.some((x) => x.sortierBonus) && 'einsortiert', folgeText].filter(Boolean).join(' · ');
     zeige(`+${summe} Punkte`, gruende || undefined);
   };
   /** gerade bearbeitete Aufgaben bleiben in der Ansicht stehen, bis man sie wechselt */
@@ -524,6 +537,12 @@ export default function AufgabenPage({
               <span className={`w-2 h-2 rounded-full ${PRIO_PUNKT[t.priority]}`} title={`Priorität ${PRIO_LABEL[t.priority]}`} aria-label={`Priorität ${PRIO_LABEL[t.priority]}`} />
               {t.status === 'in_bearbeitung' && <span className="text-xs text-petrol-dark font-medium">in Bearbeitung</span>}
               {fristPill(t)}
+              {t.wiederholung && (
+                <span className="inline-flex items-center gap-1 text-xs text-petrol-dark whitespace-nowrap" title={`Wiederkehrend: ${RHYTHMUS_LABEL[t.wiederholung]}`}>
+                  <Repeat className="w-3 h-3" aria-hidden="true" />
+                  {RHYTHMUS_LABEL[t.wiederholung]}
+                </span>
+              )}
             </div>
             <div className="flex flex-wrap items-center gap-1.5 mt-1.5 empty:hidden">
               {chips(t)}
@@ -583,6 +602,22 @@ export default function AufgabenPage({
                   {(['hoch', 'mittel', 'niedrig'] as const).map((p) => (
                     <option key={p} value={p}>
                       {PRIO_LABEL[p]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="text-xs text-zinc-600 flex flex-col gap-1">
+                Wiederholung
+                <select
+                  className={eingabe}
+                  value={t.wiederholung || ''}
+                  onChange={(e) => onUpdateTask(t.id, { wiederholung: (e.target.value || undefined) as Rhythmus | undefined })}
+                  title="Beim Erledigen entsteht automatisch die nächste Aufgabe"
+                >
+                  <option value="">einmalig</option>
+                  {RHYTHMEN.map((r) => (
+                    <option key={r} value={r}>
+                      {RHYTHMUS_LABEL[r]}
                     </option>
                   ))}
                 </select>
@@ -931,6 +966,7 @@ export default function AufgabenPage({
                               <div className="flex items-center gap-2 mt-0.5">
                                 <span className={`w-2 h-2 rounded-full ${PRIO_PUNKT[t.priority]}`} aria-label={`Priorität ${PRIO_LABEL[t.priority]}`} />
                                 {fristPill(t)}
+                                {t.wiederholung && <Repeat className="w-3 h-3 text-petrol-dark" aria-label={`wiederkehrend: ${RHYTHMUS_LABEL[t.wiederholung]}`} />}
                               </div>
                               <div className="flex flex-wrap gap-1 mt-1.5 empty:hidden">
                                 {chips(t)}

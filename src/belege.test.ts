@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Rechnungsbeleg } from './types';
-import { ausDateiname, baueBeleg, belegBezuege, filterBelege, mitBelegBezuegen, uebergabeZeilen } from './belege';
+import { ausDateiname, baueBeleg, belegBezuege, belegeHandlungsbedarf, filterBelege, liegtZuLange, mitBelegBezuegen, uebergabeZeilen } from './belege';
 import type { AufgabenQuellen } from './aufgaben';
 
 const q = {
@@ -41,5 +41,17 @@ describe('Rechnungsablage', () => {
     const z = uebergabeZeilen([baueBeleg(eingabe, { id: 1 }, '2026-12-05')], q)[0];
     expect(z.Zuordnung).toBe('Use Case: Prozessdaten Papier; Partner: GKD');
     expect(z['Betrag brutto (EUR)']).toBe(119);
+  });
+});
+
+describe('belegeHandlungsbedarf', () => {
+  const r = (id: number, createdAt: string, uebergebenAm?: string, zugeordnet = true) =>
+    ({ id, createdAt, uebergebenAm, rechnungsdatum: createdAt, bezuege: zugeordnet ? [{ typ: 'usecase', id: 1 }] : [] }) as unknown as Rechnungsbeleg;
+  const liste = [r(1, '2026-11-20'), r(2, '2026-11-21'), r(3, '2026-11-01', '2026-11-02'), r(4, '2026-12-01', undefined, false), r(5, '2026-11-10', undefined, false)];
+  it('zählt ohne Zuordnung und seit über 14 Tagen nicht übergeben, jede Rechnung einmal', () => {
+    expect(liegtZuLange(liste[0], '2026-12-05')).toBe(true); // 15 Tage
+    expect(liegtZuLange(liste[1], '2026-12-05')).toBe(false); // 14 Tage
+    expect(belegeHandlungsbedarf(liste, '2026-12-05')).toEqual({ ohne: 2, liegend: 2, gesamt: 3 });
+    expect(filterBelege(liste, 'liegend', '', {} as never, '2026-12-05').map((x) => x.id).sort()).toEqual([1, 5]);
   });
 });

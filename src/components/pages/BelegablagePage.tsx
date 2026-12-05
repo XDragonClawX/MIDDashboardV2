@@ -4,7 +4,7 @@ import { AnimatePresence } from 'motion/react';
 import { Download, Eye, FileUp, FileText, Pencil, Send, Trash2, X, Plus, Search, AlertTriangle } from 'lucide-react';
 import type { BelegDatei, BezugTyp, Rechnungsbeleg, TaskBezug } from '../../types';
 import { bezugLabel, bezugOptionen, type AufgabenQuellen } from '../../aufgaben';
-import { ausDateiname, BELEG_BEZUG_TYPEN, belegBezuege, filterBelege, uebergabeZeilen, type BelegEingabe, type BelegFilter } from '../../belege';
+import { ausDateiname, BELEG_BEZUG_TYPEN, belegBezuege, filterBelege, LIEGEFRIST_TAGE, liegtZuLange, uebergabeZeilen, type BelegEingabe, type BelegFilter } from '../../belege';
 import { oeffneDatei, speichereDatei } from '../../belegDateien';
 import { datumDE, euroDE } from '../../dokument';
 import { Kachel, Karte, Leer, PageHeader, btnPrimaer, btnSekundaer, eingabe } from '../ui/PmUi';
@@ -44,9 +44,10 @@ export default function BelegablagePage({ rechnungen, quellen, heuteISO, onAbleg
   const [loeschId, setLoeschId] = useState<number | null>(null);
   const dateiInput = useRef<HTMLInputElement>(null);
 
-  const liste = useMemo(() => filterBelege(rechnungen, filter, suche, quellen), [rechnungen, filter, suche, quellen]);
+  const liste = useMemo(() => filterBelege(rechnungen, filter, suche, quellen, heuteISO), [rechnungen, filter, suche, quellen, heuteISO]);
   const ohne = rechnungen.filter((r) => belegBezuege(r).length === 0).length;
   const offen = rechnungen.filter((r) => !r.uebergebenAm).length;
+  const liegend = rechnungen.filter((r) => liegtZuLange(r, heuteISO)).length;
   const summeOffen = rechnungen.filter((r) => !r.uebergebenAm).reduce((s, r) => s + (r.betragBrutto || 0), 0);
 
   // ── Hochladen ──
@@ -126,6 +127,7 @@ export default function BelegablagePage({ rechnungen, quellen, heuteISO, onAbleg
     { id: 'alle', label: 'Alle', n: rechnungen.length },
     { id: 'ohne', label: 'Ohne Zuordnung', n: ohne },
     { id: 'offen', label: 'Nicht übergeben', n: offen },
+    ...(liegend ? [{ id: 'liegend' as BelegFilter, label: `Seit über ${LIEGEFRIST_TAGE} Tagen offen`, n: liegend }] : []),
     { id: 'uebergeben', label: 'Übergeben', n: rechnungen.length - offen },
     ...BELEG_BEZUG_TYPEN.map((t) => ({ id: `typ:${t.typ}` as BelegFilter, label: t.label, n: rechnungen.filter((r) => belegBezuege(r).some((b) => b.typ === t.typ)).length })),
   ];
@@ -147,7 +149,12 @@ export default function BelegablagePage({ rechnungen, quellen, heuteISO, onAbleg
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Kachel label="Abgelegte Rechnungen" wert={rechnungen.length} sub={`${rechnungen.filter((r) => r.datei).length} mit PDF`} />
         <Kachel label="Ohne Zuordnung" wert={ohne} sub={ohne ? 'bitte zuordnen' : 'alles zugeordnet'} ton={ohne ? 'warn' : 'gut'} />
-        <Kachel label="Noch nicht übergeben" wert={offen} sub={offen ? 'an das Finanzteam übergeben' : 'alles übergeben'} ton={offen ? 'warn' : 'gut'} />
+        <Kachel
+          label="Noch nicht übergeben"
+          wert={offen}
+          sub={liegend ? `davon ${liegend} seit über ${LIEGEFRIST_TAGE} Tagen` : offen ? 'an das Finanzteam übergeben' : 'alles übergeben'}
+          ton={liegend ? 'kritisch' : offen ? 'warn' : 'gut'}
+        />
         <Kachel label="Summe offen (brutto)" wert={euroDE(summeOffen)} sub="nur zur Information" />
       </div>
 

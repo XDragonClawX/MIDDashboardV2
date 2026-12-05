@@ -102,9 +102,32 @@ export function ausDateiname(name: string): Partial<BelegEingabe> {
   return out;
 }
 
-export type BelegFilter = 'alle' | 'ohne' | 'offen' | 'uebergeben' | `typ:${BezugTyp}`;
+export type BelegFilter = 'alle' | 'ohne' | 'offen' | 'liegend' | 'uebergeben' | `typ:${BezugTyp}`;
 
-export function filterBelege(belege: Rechnungsbeleg[], f: BelegFilter, suche: string, q: AufgabenQuellen): Rechnungsbeleg[] {
+/** Nach so vielen Tagen ohne Übergabe gilt eine abgelegte Rechnung als liegengeblieben. */
+export const LIEGEFRIST_TAGE = 14;
+
+const tageSeit = (vonISO: string, bisISO: string) => Math.round((Date.parse(`${bisISO}T00:00:00Z`) - Date.parse(`${vonISO.slice(0, 10)}T00:00:00Z`)) / 86400000);
+
+/** Abgelegt, aber seit mehr als LIEGEFRIST_TAGE nicht an das Finanzteam übergeben. */
+export const liegtZuLange = (r: Rechnungsbeleg, heuteISO: string) => !r.uebergebenAm && !!r.createdAt && tageSeit(r.createdAt, heuteISO) > LIEGEFRIST_TAGE;
+
+/** Handlungsbedarf in der Ablage: ohne Zuordnung oder liegengeblieben (gesamt zählt jede Rechnung einmal). */
+export function belegeHandlungsbedarf(belege: Rechnungsbeleg[], heuteISO: string) {
+  let ohne = 0;
+  let liegend = 0;
+  let gesamt = 0;
+  belege.forEach((r) => {
+    const o = belegBezuege(r).length === 0;
+    const l = liegtZuLange(r, heuteISO);
+    if (o) ohne++;
+    if (l) liegend++;
+    if (o || l) gesamt++;
+  });
+  return { ohne, liegend, gesamt };
+}
+
+export function filterBelege(belege: Rechnungsbeleg[], f: BelegFilter, suche: string, q: AufgabenQuellen, heuteISO = ''): Rechnungsbeleg[] {
   const s = suche.trim().toLowerCase();
   return belege
     .filter((r) => {
@@ -112,6 +135,7 @@ export function filterBelege(belege: Rechnungsbeleg[], f: BelegFilter, suche: st
       if (f === 'ohne' && b.length) return false;
       if (f === 'offen' && r.uebergebenAm) return false;
       if (f === 'uebergeben' && !r.uebergebenAm) return false;
+      if (f === 'liegend' && !liegtZuLange(r, heuteISO)) return false;
       if (f.startsWith('typ:') && !b.some((x) => x.typ === f.slice(4))) return false;
       if (!s) return true;
       return [r.rechnungssteller, r.rechnungsnummer, r.leistungsbeschreibung, r.notiz ?? '', r.datei?.name ?? '', ...b.map((x) => bezugLabel(x, q))]

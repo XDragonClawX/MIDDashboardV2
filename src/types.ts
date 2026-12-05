@@ -211,6 +211,8 @@ export interface TaskBezug {
   id: number;
 }
 
+export type Rhythmus = 'woechentlich' | 'zweiwoechentlich' | 'monatlich' | 'quartalsweise' | 'jaehrlich';
+
 export interface Task {
   id: number;
   title: string;
@@ -228,6 +230,10 @@ export interface Task {
   erledigtAm?: string;
   /** Tag, an dem die Aufgabe aus dem Eingang zugeordnet wurde */
   zugeordnetAm?: string;
+  /** wiederkehrende Aufgabe: beim Erledigen entsteht die nächste mit verschobener Frist */
+  wiederholung?: Rhythmus;
+  /** id der Folgeaufgabe, die beim Erledigen entstanden ist (verhindert Doppelte beim Wiederöffnen) */
+  folgeId?: number;
   useCaseId?: number | null;
   vergabeId?: number | null;
   rechnungId?: number | null;
