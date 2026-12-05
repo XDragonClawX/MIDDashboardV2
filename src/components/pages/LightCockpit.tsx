@@ -1,0 +1,252 @@
+import { useMemo } from 'react';
+import { ArrowRight, CalendarClock, FileText, Inbox, Lock, Milestone, Trophy } from 'lucide-react';
+import type { OekoprofitCheckup, Rechnungsbeleg, Task, UseCase, Vergabe } from '../../types';
+import type { Frist } from '../../fristen';
+import { fristLage } from '../../fristen';
+import type { PmDaten } from '../../pmDaten';
+import type { DisplayAchievement } from '../../gamification';
+import type { Spielstand } from '../../aufgabenSpiel';
+import { istEingang } from '../../aufgaben';
+import { TIER_STYLE } from '../AchievementToast';
+import { TIER_LABEL } from '../../utils';
+import { Kachel, Karte, Leer, PageHeader } from '../ui/PmUi';
+import AufgabenSpielLeiste from '../ui/AufgabenSpielLeiste';
+import HexTransformationMap from '../HexTransformationMap';
+import { datumDE } from '../../dokument';
+
+const REIFEGRADE = ['Idee', 'Konzept', 'Prototyp', 'Pilotbetrieb', 'Produktiv', 'Skalierung'];
+const LAUFENDE_VERGABE: Vergabe['status'][] = ['Vorbereitung', 'Veröffentlichung', 'Angebotsphase', 'Prüfung'];
+
+/** Startseite der Light-Version: Projektarbeit statt Finanzkennzahlen. */
+export default function LightCockpit({
+  tasks,
+  usecases,
+  vergaben,
+  oekoprofitCheckups,
+  rechnungen,
+  fristen,
+  pm,
+  spielstand,
+  achievements,
+  heuteISO,
+  onNavigate,
+  onOpenUseCase,
+  onUpdateUseCase,
+  onZiel,
+}: {
+  tasks: Task[];
+  usecases: UseCase[];
+  vergaben: Vergabe[];
+  oekoprofitCheckups: OekoprofitCheckup[];
+  rechnungen: Rechnungsbeleg[];
+  fristen: Frist[];
+  pm: PmDaten;
+  spielstand: Spielstand | null;
+  achievements: DisplayAchievement[] | null;
+  heuteISO: string;
+  onNavigate: (page: string) => void;
+  onOpenUseCase: (id: number) => void;
+  onUpdateUseCase: (id: number, patch: Partial<UseCase>) => void;
+  onZiel: (n: number) => void;
+}) {
+  const offen = tasks.filter((t) => t.status !== 'erledigt');
+  const eingang = tasks.filter(istEingang).length;
+  const ueberfaellig = offen.filter((t) => t.dueDate && t.dueDate < heuteISO).length;
+  const naechsteFristen = useMemo(
+    () =>
+      fristen
+        .filter((f) => !f.erledigt && ['ueberfaellig', 'heute', 'woche', 'monat'].includes(fristLage(f, heuteISO)))
+        .sort((a, b) => a.datum.localeCompare(b.datum))
+        .slice(0, 7),
+    [fristen, heuteISO]
+  );
+  const fristen7 = fristen.filter((f) => !f.erledigt && ['ueberfaellig', 'heute', 'woche'].includes(fristLage(f, heuteISO))).length;
+  const reife = REIFEGRADE.map((r) => ({ r, n: usecases.filter((u) => u.reifegrad === r).length }));
+  const maxReife = Math.max(1, ...reife.map((x) => x.n));
+  const laufendeVergaben = vergaben.filter((v) => LAUFENDE_VERGABE.includes(v.status)).length;
+  const ohneZuordnung = rechnungen.filter((r) => !r.useCaseId && !r.vergabeId && !(r.bezuege && r.bezuege.length)).length;
+  const nichtUebergeben = rechnungen.filter((r) => !r.uebergebenAm).length;
+  const meilensteine = [...pm.meilensteine].filter((m) => !m.erledigt).sort((a, b) => a.datum.localeCompare(b.datum)).slice(0, 5);
+  const oekoOffen = oekoprofitCheckups.filter((c) => c.status !== 'Abgeschlossen').length;
+
+  return (
+    <div className="space-y-6">
+      <PageHeader titel="Projektcockpit" untertitel="Aufgaben, Fristen, Use Cases und Vergaben auf einen Blick. Finanzcontrolling, Gehälter und Mittelabrufe liegen beim Finanzteam und sind in dieser Version nicht enthalten." />
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <button type="button" onClick={() => onNavigate('aufgaben')} className="text-left cursor-pointer">
+          <Kachel label="Offene Aufgaben" wert={offen.length} sub={`${eingang} im Eingang · ${ueberfaellig} überfällig`} ton={ueberfaellig ? 'warn' : 'neutral'} />
+        </button>
+        <button type="button" onClick={() => onNavigate('fristen')} className="text-left cursor-pointer">
+          <Kachel label="Fristen in 7 Tagen" wert={fristen7} sub="inkl. überfälliger" ton={fristen7 ? 'warn' : 'gut'} />
+        </button>
+        <button type="button" onClick={() => onNavigate('vergaben')} className="text-left cursor-pointer">
+          <Kachel label="Laufende Vergaben" wert={laufendeVergaben} sub={`${vergaben.length} insgesamt · ${oekoOffen} Ökoprofit offen`} />
+        </button>
+        <button type="button" onClick={() => onNavigate('rechnungen')} className="text-left cursor-pointer">
+          <Kachel label="Rechnungen abgelegt" wert={rechnungen.length} sub={`${ohneZuordnung} ohne Zuordnung · ${nichtUebergeben} nicht übergeben`} ton={ohneZuordnung ? 'warn' : 'neutral'} />
+        </button>
+      </div>
+
+      {spielstand && <AufgabenSpielLeiste s={spielstand} onZiel={onZiel} />}
+
+      <div className="grid gap-5 xl:grid-cols-2">
+        <Karte
+          titel={
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarClock className="w-4 h-4 text-petrol" /> Nächste Fristen
+            </span>
+          }
+          aktion={
+            <button type="button" onClick={() => onNavigate('fristen')} className="text-xs text-petrol-dark font-medium inline-flex items-center gap-1 cursor-pointer hover:underline">
+              Alle Fristen <ArrowRight className="w-3 h-3" />
+            </button>
+          }
+        >
+          {naechsteFristen.length === 0 ? (
+            <Leer>Keine Fristen in den nächsten 30 Tagen.</Leer>
+          ) : (
+            <ul className="divide-y divide-zinc-100 -my-2">
+              {naechsteFristen.map((f) => {
+                const lage = fristLage(f, heuteISO);
+                return (
+                  <li key={f.id}>
+                    <button type="button" onClick={() => onNavigate(f.targetPage)} className="w-full text-left py-2 flex items-center gap-3 cursor-pointer hover:bg-zinc-50 rounded-md px-1">
+                      <span className={`text-xs tabular-nums w-20 shrink-0 ${lage === 'ueberfaellig' ? 'text-red-700 font-semibold' : lage === 'heute' ? 'text-amber-800 font-semibold' : 'text-zinc-600'}`}>
+                        {lage === 'ueberfaellig' ? 'überfällig' : lage === 'heute' ? 'heute' : datumDE(f.datum)}
+                      </span>
+                      <span className="flex-1 min-w-0">
+                        <span className="block text-sm text-zinc-800 truncate">{f.titel}</span>
+                        <span className="block text-xs text-zinc-500 truncate">{f.kategorie}</span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Karte>
+
+        <Karte
+          titel="Use Cases nach Reifegrad"
+          aktion={
+            <button type="button" onClick={() => onNavigate('usecase')} className="text-xs text-petrol-dark font-medium inline-flex items-center gap-1 cursor-pointer hover:underline">
+              Zu den Use Cases <ArrowRight className="w-3 h-3" />
+            </button>
+          }
+        >
+          <ul className="space-y-2">
+            {reife.map(({ r, n }) => (
+              <li key={r} className="grid grid-cols-[6.5rem_1fr_2rem] items-center gap-3 text-sm">
+                <span className="text-zinc-700">{r}</span>
+                <span className="h-2.5 rounded-full bg-zinc-100 overflow-hidden">
+                  <span className="block h-full rounded-full bg-petrol" style={{ width: `${(n / maxReife) * 100}%` }} />
+                </span>
+                <span className="tabular-nums text-right text-zinc-700">{n}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-zinc-500 mt-3">{usecases.length} Use Cases insgesamt.</p>
+        </Karte>
+
+        <Karte
+          titel={
+            <span className="inline-flex items-center gap-1.5">
+              <Milestone className="w-4 h-4 text-petrol" /> Nächste Meilensteine
+            </span>
+          }
+          aktion={
+            <button type="button" onClick={() => onNavigate('steuerung')} className="text-xs text-petrol-dark font-medium inline-flex items-center gap-1 cursor-pointer hover:underline">
+              Meilensteinplan <ArrowRight className="w-3 h-3" />
+            </button>
+          }
+        >
+          {meilensteine.length === 0 ? (
+            <Leer>Noch keine offenen Meilensteine. In der Projektsteuerung anlegen.</Leer>
+          ) : (
+            <ul className="space-y-2">
+              {meilensteine.map((m) => (
+                <li key={m.id} className="flex items-center gap-3 text-sm">
+                  <span className={`text-xs tabular-nums w-20 shrink-0 ${m.datum < heuteISO ? 'text-red-700 font-semibold' : 'text-zinc-600'}`}>{datumDE(m.datum)}</span>
+                  <span className="text-zinc-800">{m.titel}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Karte>
+
+        <Karte
+          titel={
+            <span className="inline-flex items-center gap-1.5">
+              <FileText className="w-4 h-4 text-petrol" /> Rechnungsablage
+            </span>
+          }
+          aktion={
+            <button type="button" onClick={() => onNavigate('rechnungen')} className="text-xs text-petrol-dark font-medium inline-flex items-center gap-1 cursor-pointer hover:underline">
+              Rechnung ablegen <ArrowRight className="w-3 h-3" />
+            </button>
+          }
+        >
+          {rechnungen.length === 0 ? (
+            <Leer>Noch keine Rechnungen abgelegt.</Leer>
+          ) : (
+            <ul className="space-y-2">
+              {[...rechnungen]
+                .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
+                .slice(0, 5)
+                .map((r) => (
+                  <li key={r.id} className="flex items-center gap-3 text-sm">
+                    <span className="text-xs tabular-nums w-20 shrink-0 text-zinc-600">{datumDE(r.rechnungsdatum)}</span>
+                    <span className="flex-1 min-w-0 truncate text-zinc-800">{r.rechnungssteller}</span>
+                    {r.uebergebenAm ? <span className="text-xs text-emerald-700">übergeben</span> : <span className="text-xs text-amber-800 inline-flex items-center gap-1"><Inbox className="w-3 h-3" /> offen</span>}
+                  </li>
+                ))}
+            </ul>
+          )}
+        </Karte>
+      </div>
+
+      <HexTransformationMap
+        usecases={usecases}
+        vergaben={vergaben}
+        oekoprofitCheckups={oekoprofitCheckups}
+        setSelectedUseCaseId={(id) => id !== null && onOpenUseCase(id)}
+        onSelectUseCase={onOpenUseCase}
+        onUpdateUseCase={onUpdateUseCase}
+      />
+
+      {achievements && (
+        <Karte
+          titel={
+            <span className="inline-flex items-center gap-1.5">
+              <Trophy className="w-4 h-4 text-amber-600" /> Trophäenschrank
+            </span>
+          }
+          aktion={<span className="text-xs text-zinc-600 tabular-nums">{achievements.filter((a) => a.unlocked).length} / {achievements.length} freigeschaltet</span>}
+        >
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {achievements.map((a) => {
+              const verdeckt = a.hidden && !a.unlocked;
+              const stil = a.tier ? TIER_STYLE[a.tier] : null;
+              return (
+                <li key={a.id} className={`rounded-lg border p-3 ${a.unlocked ? stil?.ring ?? 'border-emerald-300' : 'border-zinc-200 bg-zinc-50/60'}`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`text-sm font-semibold ${a.unlocked ? 'text-zs-blau-schwarz' : 'text-zinc-600'}`}>{verdeckt ? 'Verstecktes Abzeichen' : a.title}</span>
+                    {a.tier ? (
+                      <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${stil?.badge}`}>{TIER_LABEL[a.tier]}</span>
+                    ) : !a.unlocked ? (
+                      <Lock className="w-3.5 h-3.5 text-zinc-400" aria-label="noch gesperrt" />
+                    ) : null}
+                  </div>
+                  <div className="text-xs text-zinc-500 mt-0.5">{a.category}</div>
+                  <p className="text-xs text-zinc-700 mt-1.5">{verdeckt ? 'Wird bei Freischaltung sichtbar.' : a.description}</p>
+                  {!verdeckt && <p className="text-xs text-zinc-600 mt-1 tabular-nums">{a.progressLabel}</p>}
+                </li>
+              );
+            })}
+          </ul>
+        </Karte>
+      )}
+    </div>
+  );
+}

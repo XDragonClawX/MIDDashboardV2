@@ -10,9 +10,8 @@ import { addBusinessDaysISO, addWeeksISO, validateZaChain, formatEuro } from './
 
 export type FristKategorie = 'ZA-Verwendung' | 'Kassenschluss' | 'Vergabe' | 'Ökoprofit' | 'Aufgabe' | 'Use Case' | 'Kontakt';
 
+/** Light: ohne ZA-Verwendung und Kassenschluss (Finanzteam). */
 export const FRIST_KATEGORIEN: FristKategorie[] = [
-  'ZA-Verwendung',
-  'Kassenschluss',
   'Vergabe',
   'Ökoprofit',
   'Aufgabe',

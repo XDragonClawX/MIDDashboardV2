@@ -33,9 +33,7 @@ const normName = (s: string) =>
 export const BEZUG_TYPEN: { typ: BezugTyp; label: string; einzahl: string; page: string }[] = [
   { typ: 'usecase', label: 'Use Cases', einzahl: 'Use Case', page: 'usecase' },
   { typ: 'vergabe', label: 'Vergaben', einzahl: 'Vergabe', page: 'vergaben' },
-  { typ: 'za', label: 'ZA / Mittelabruf', einzahl: 'ZA', page: 'mittelabrufe' },
-  { typ: 'rechnung', label: 'Sachbelege', einzahl: 'Beleg', page: 'rechnungen' },
-  { typ: 'personal', label: 'Personal', einzahl: 'Personal', page: 'personal' },
+  { typ: 'rechnung', label: 'Rechnungen', einzahl: 'Rechnung', page: 'rechnungen' },
   { typ: 'partner', label: 'Partner', einzahl: 'Partner', page: 'partner' },
   { typ: 'oekoprofit', label: 'Ökoprofit', einzahl: 'Ökoprofit', page: 'netzwerk' },
   { typ: 'meilenstein', label: 'Meilensteine', einzahl: 'Meilenstein', page: 'steuerung' },

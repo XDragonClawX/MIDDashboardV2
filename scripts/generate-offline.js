@@ -8,7 +8,7 @@ import { fileURLToPath } from 'url';
 // Sie müssen diese Datei NICHT manuell öffnen, starten oder doppelklicken.
 //
 // Wenn Sie das Dashboard OHNE Node und Python verwenden möchten:
-// Doppelklicken Sie einfach auf die Datei "MiD-PCT_Dashboard_OFFLINE.html"
+// Doppelklicken Sie einfach auf die Datei "MiD-PCT_Light_OFFLINE.html"
 // im Hauptverzeichnis Ihres Projekts. Sie öffnet sich sofort in Ihrem Browser.
 // =========================================================================
 
@@ -18,7 +18,7 @@ const __dirname = path.dirname(__filename);
 
 const distPath = path.resolve(process.cwd(), 'dist');
 const indexPath = path.join(distPath, 'index.html');
-const outputPath = path.resolve(process.cwd(), 'MiD-PCT_Dashboard_OFFLINE.html');
+const outputPath = path.resolve(process.cwd(), 'MiD-PCT_Light_OFFLINE.html');
 
 console.log('--- Offline Single-File HTML Generator ---');
 console.log(`Quellpfad: ${indexPath}`);
@@ -112,7 +112,7 @@ fs.writeFileSync(outputPath, htmlContent, 'utf-8');
 
 // Erstelle einen zusätzlichen Klon direkt im /src/ Verzeichnis,
 // damit die Datei garantiert im Web-Editor Dateiexplorer sichtbar ist!
-const srcOutputPath = path.resolve(process.cwd(), 'src', 'MiD-PCT_Dashboard_OFFLINE.html');
+const srcOutputPath = path.resolve(process.cwd(), 'src', 'MiD-PCT_Light_OFFLINE.html');
 fs.writeFileSync(srcOutputPath, htmlContent, 'utf-8');
 
 console.log('------------------------------------------');

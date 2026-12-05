@@ -7,7 +7,7 @@
 import type { OekoprofitCheckup, Partner, UseCase, Vergabe } from './types';
 import { sumEuro } from './utils';
 
-export const WIRKUNG_STORAGE_KEY = 'midpct_wirkung';
+export const WIRKUNG_STORAGE_KEY = 'midlight_wirkung';
 
 export interface WirkungEintrag {
   /** CO₂-Einsparung in Tonnen pro Jahr */

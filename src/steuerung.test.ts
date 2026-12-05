@@ -48,17 +48,17 @@ describe('Meilensteinplan', () => {
 });
 
 describe('Sachbericht', () => {
-  it('erzeugt neun Abschnitte mit dem 6-Felder-Schema', () => {
+  it('erzeugt acht Abschnitte, den Finanzteil als Platzhalter für das Finanzteam', () => {
     const a = buildSachbericht({
       typ: 'zwischen', jahr: 2026, heuteISO: '2026-12-04', fkz: '46SK0267X', usecases: SEED_USECASES, partners: [], vergaben: [],
       oekoprofitCheckups: [], wirkung: computeWirkung({ usecases: SEED_USECASES, partners: [], vergaben: [], oekoprofitCheckups: [], wirkung: {} }),
       plan: 400000, ist: 100000, abrufeEingegangen: 50000, abweichungen: ['0831 über Ansatz'], leerstandText: '',
     });
-    expect(a).toHaveLength(9);
+    expect(a).toHaveLength(8);
     expect(a[2].text).toContain('Standort-Mehrwert');
-    expect(a[6].text).toContain('25 %');
+    expect(a[6].text).toContain('Finanzteam');
+    expect(a[6].text).not.toContain('25 %');
     const html = sachberichtHtml('Sachbericht <2026>', a);
     expect(html).toContain('&lt;2026&gt;');
-    expect(html).toContain('<li>0831 über Ansatz</li>');
   });
 });

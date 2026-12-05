@@ -1,44 +1,46 @@
 import { describe, it, expect } from 'vitest';
-import { AZA_PLAN_VERSIONS } from './data';
 import { buildGremienberichtHtml, computeBerichtDaten, BerichtEingabe } from './gremienbericht';
 import { computeWirkung } from './wirkung';
-import type { PersonalEintrag, Rechnungsbeleg, UseCase } from './types';
+import type { Rechnungsbeleg, Task, UseCase } from './types';
 
 const basis = (over: Partial<BerichtEingabe> = {}): BerichtEingabe => ({
   heuteISO: '2026-06-10',
-  planstandLabel: 'Änderung 12/2025',
   fkz: '46SK0267X',
-  plan: AZA_PLAN_VERSIONS.aenderung_2025_12_personal,
-  personal: [{ foerderjahr: 2026, jahr: 2026, monat: 1, foerderfaehig: 5000 } as PersonalEintrag],
-  rechnungen: [
-    { foerderjahr: 2026, rechnungsdatum: '2026-02-03', betragNetto: 1000, betragBrutto: 1190, foerderfaehig: true } as Rechnungsbeleg,
-  ],
-  mittelabrufe: [],
   vergaben: [],
   usecases: [],
-  vorsteuerabzugsberechtigt: false,
+  tasks: [
+    { id: 1, title: 'A', status: 'offen', dueDate: '2026-06-01' } as Task,
+    { id: 2, title: 'B', status: 'erledigt', dueDate: null } as Task,
+  ],
+  meilensteine: [{ id: 1, titel: 'Zwischennachweis <2026>', datum: '2026-09-30', budget: 0, erledigt: false }],
+  rechnungen: [
+    { id: 1, useCaseId: 3 } as Rechnungsbeleg,
+    { id: 2, uebergebenAm: '2026-06-01' } as Rechnungsbeleg,
+  ],
   fristen: [],
-  compliance: { score: 86, quests: [{ title: 'Frist <prüfen>', detail: 'Zeile 16' }] },
   gobdIntakt: true,
   wirkung: computeWirkung({ usecases: [], partners: [], vergaben: [], oekoprofitCheckups: [], wirkung: {} }),
   datenschutz: false,
   ...over,
 });
 
-describe('Gremienbericht', () => {
-  it('summiert Ist je Förderjahr und kumuliert den Monatsverlauf', () => {
+describe('Gremienbericht (Light)', () => {
+  it('zählt Aufgaben, Meilensteine und den Stand der Rechnungsablage', () => {
     const d = computeBerichtDaten(basis());
-    const j26 = d.jahre.find((j) => j.label === '2026')!;
-    expect(j26.ist).toBeGreaterThan(5000);
-    expect(d.verlauf).toHaveLength(2);
-    expect(d.verlauf[1]).toBe(d.istGesamt);
+    expect(d.aufgabenOffen).toBe(1);
+    expect(d.aufgabenUeberfaellig).toBe(1);
+    expect(d.meilensteineGesamt).toBe(1);
+    expect(d.belegeGesamt).toBe(2);
+    expect(d.belegeOhneZuordnung).toBe(1);
+    expect(d.belegeNichtUebergeben).toBe(1);
   });
 
-  it('erzeugt zwei Druckseiten und maskiert HTML in Freitexten', () => {
+  it('erzeugt zwei Druckseiten ohne Finanzkennzahlen und maskiert HTML', () => {
     const html = buildGremienberichtHtml(basis());
     expect(html.match(/<section class="page">/g)).toHaveLength(2);
-    expect(html).toContain('Frist &lt;prüfen&gt;');
-    expect(html).not.toContain('<prüfen>');
+    expect(html).toContain('Zwischennachweis &lt;2026&gt;');
+    expect(html).not.toContain('Mittelabrufe</h2>');
+    expect(html).not.toContain('Bundesmittel');
   });
 
   it('lässt Unternehmensnamen kritischer Use Cases bei Datenschutz weg', () => {

@@ -7,7 +7,7 @@ import { GoogleGenAI, Type } from '@google/genai';
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const BACKUP_DIR = path.join(DATA_DIR, 'backups');
-const DB_FILE = path.join(DATA_DIR, 'midpct_db.json');
+const DB_FILE = path.join(DATA_DIR, 'midlight_db.json');
 
 function ensureDataDirs() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -16,7 +16,7 @@ function ensureDataDirs() {
 
 async function startServer() {
   const app = express();
-  const PORT = Number(process.env.PORT) || 3000;
+  const PORT = Number(process.env.PORT) || 3001;
   const HOST = process.env.HOST || '0.0.0.0';
 
   ensureDataDirs();
@@ -43,7 +43,7 @@ async function startServer() {
       const parsed = JSON.parse(raw);
       res.json({ exists: true, state: parsed });
     } catch (err: any) {
-      console.error('Error reading midpct_db.json:', err);
+      console.error('Error reading midlight_db.json:', err);
       res.status(500).json({ exists: false, error: 'Fehler beim Lesen der Server-Datenbank.' });
     }
   });
@@ -69,9 +69,33 @@ async function startServer() {
         backupFile: `data/backups/${today}.json`,
       });
     } catch (err: any) {
-      console.error('Error saving midpct_db.json:', err);
+      console.error('Error saving midlight_db.json:', err);
       res.status(500).json({ ok: false, error: 'Server-Persistenz fehlgeschlagen.' });
     }
+  });
+
+  // Rechnungsablage (Light): PDFs unter data/belege/<sha256>.pdf, Schlüssel = Inhalts-Hash
+  const BELEG_DIR = path.join(DATA_DIR, 'belege');
+  app.put('/api/belege/:hash', express.raw({ type: '*/*', limit: '25mb' }), (req, res) => {
+    const { hash } = req.params;
+    if (!/^[a-f0-9]{64}$/.test(hash) || !Buffer.isBuffer(req.body)) return res.status(400).json({ ok: false });
+    const pruef = crypto.createHash('sha256').update(req.body).digest('hex');
+    if (pruef !== hash) return res.status(422).json({ ok: false, error: 'Prüfsumme stimmt nicht.' });
+    try {
+      if (!fs.existsSync(BELEG_DIR)) fs.mkdirSync(BELEG_DIR, { recursive: true });
+      const ziel = path.join(BELEG_DIR, `${hash}.pdf`);
+      if (!fs.existsSync(ziel)) fs.writeFileSync(ziel, req.body);
+      res.json({ ok: true });
+    } catch (err) {
+      console.error('Beleg speichern fehlgeschlagen:', err);
+      res.status(500).json({ ok: false });
+    }
+  });
+  app.get('/api/belege/:hash', (req, res) => {
+    const { hash } = req.params;
+    const ziel = path.join(BELEG_DIR, `${hash}.pdf`);
+    if (!/^[a-f0-9]{64}$/.test(hash) || !fs.existsSync(ziel)) return res.status(404).end();
+    res.type('application/pdf').sendFile(ziel);
   });
 
   // AI-assisted PDF parser (Rechnungsbeleg or profi-online ZA PDF) using server-side Gemini API

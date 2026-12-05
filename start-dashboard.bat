@@ -34,8 +34,8 @@ if not exist node_modules (
 )
 
 :: 3. Webbrowser im Hintergrund aufrufen
-echo [INFO] Öffne Dashboard im Browser unter http://localhost:3000 ...
-start http://localhost:3000
+echo [INFO] Öffne Dashboard im Browser unter http://localhost:3001 ...
+start http://localhost:3001
 
 :: 4. Server starten
 echo [INFO] Starte Node-Server (npm run dev)...
@@ -98,8 +98,8 @@ echo [INFO] Python gefunden (%PY_CMD%). Starte Dashboard im serverlosen Client-M
 echo [INFO] Ändere Arbeitsverzeichnis auf 'dist/'...
 cd dist
 
-echo [INFO] Öffne Dashboard im Browser unter http://localhost:3000 ...
-start http://localhost:3000
+echo [INFO] Öffne Dashboard im Browser unter http://localhost:3001 ...
+start http://localhost:3001
 
 echo.
 echo =======================================================================
@@ -111,9 +111,9 @@ echo =======================================================================
 echo.
 
 :: Server starten depending on python versions
-%PY_CMD% -m http.server 3000 2>nul
+%PY_CMD% -m http.server 3001 2>nul
 if %errorlevel% neq 0 (
-    %PY_CMD% -m SimpleHTTPServer 3000
+    %PY_CMD% -m SimpleHTTPServer 3001
 )
 
 pause

@@ -15,7 +15,7 @@ WIE NUTZE ICH DIE OFFLINE-VERSION?
    auf einem USB-Stick).
 3. Suchen Sie im Hauptordner die Datei:
    
-   =>  MiD-PCT_Dashboard_OFFLINE.html
+   =>  MiD-PCT_Light_OFFLINE.html
 
 4. Machen Sie einfach einen DOPPELKLICK auf diese Datei. Sie öffnet sich
    sofort in Ihrem bevorzugten Webbrowser (Chrome, Firefox, Safari, Edge usw.).

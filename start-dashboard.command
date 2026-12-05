@@ -51,8 +51,8 @@ if ! command -v node &> /dev/null; then
     echo "[INFO] Ändere Arbeitsverzeichnis auf 'dist/'..."
     cd dist
     
-    echo "[INFO] Öffne Dashboard im Browser unter http://localhost:3000 ..."
-    open "http://localhost:3000"
+    echo "[INFO] Öffne Dashboard im Browser unter http://localhost:3001 ..."
+    open "http://localhost:3001"
     
     echo ""
     echo "======================================================================="
@@ -63,7 +63,7 @@ if ! command -v node &> /dev/null; then
     echo "======================================================================="
     echo ""
     
-    $PY_CMD -m http.server 3000 2>/dev/null || $PY_CMD -m SimpleHTTPServer 3000
+    $PY_CMD -m http.server 3001 2>/dev/null || $PY_CMD -m SimpleHTTPServer 3001
     exit 0
 fi
 
@@ -76,8 +76,8 @@ if [ ! -d "node_modules" ]; then
 fi
 
 # 3. Webbrowser aufrufen
-echo "[INFO] Öffne Dashboard im Browser unter http://localhost:3000 ..."
-open "http://localhost:3000"
+echo "[INFO] Öffne Dashboard im Browser unter http://localhost:3001 ..."
+open "http://localhost:3001"
 
 # 4. Server starten
 echo "[INFO] Starte Node-Server (npm run dev)..."

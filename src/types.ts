@@ -99,6 +99,20 @@ export interface Rechnungsbeleg {
   status: 'ENTWURF' | 'IN_PRUEFUNG' | 'EINGEREICHT' | 'ARCHIVIERT';
   createdAt?: string;
   updatedAt?: string;
+  /** Light: abgelegte PDF (Inhalt im Dateispeicher, Schlüssel = SHA-256) */
+  datei?: BelegDatei;
+  /** Light: Zuordnungen (Use Case, Vergabe, Partner, Ökoprofit, Meilenstein); useCaseId/vergabeId werden gespiegelt */
+  bezuege?: TaskBezug[];
+  /** Light: Tag der Übergabe an das Finanzteam */
+  uebergebenAm?: string;
+  notiz?: string;
+}
+
+export interface BelegDatei {
+  name: string;
+  groesse: number;
+  typ: string;
+  hash: string;
 }
 
 export interface Mittelabruf {

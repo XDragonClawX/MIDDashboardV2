@@ -593,22 +593,22 @@ export function formatUseCaseSteckbriefMarkdown(uc: UseCase): string {
 
 // Storage und Recovery keys
 export const STORAGE_KEYS = {
-  personal: 'midpct_personal',
-  rechnungen: 'midpct_rechnungen',
-  mittelabrufe: 'midpct_mittelabrufe',
-  zas: 'midpct_zas',
-  buchungen: 'midpct_buchungen',
-  vergaben: 'midpct_vergaben',
-  usecases: 'midpct_usecases',
-  audit: 'midpct_audit',
-  partner: 'midpct_partner',
-  mitarbeiter: 'midpct_mitarbeiter_namen',
-  mitarbeiterStamm: 'midpct_mitarbeiter_stamm',
-  settings: 'midpct_settings',
-  ucNotes: 'midpct_uc_notes',
-  ucInvoices: 'midpct_uc_inv',
-  events: 'midpct_events',
-  oekoprofit: 'midpct_oekoprofit_checkups',
+  personal: 'midlight_personal',
+  rechnungen: 'midlight_rechnungen',
+  mittelabrufe: 'midlight_mittelabrufe',
+  zas: 'midlight_zas',
+  buchungen: 'midlight_buchungen',
+  vergaben: 'midlight_vergaben',
+  usecases: 'midlight_usecases',
+  audit: 'midlight_audit',
+  partner: 'midlight_partner',
+  mitarbeiter: 'midlight_mitarbeiter_namen',
+  mitarbeiterStamm: 'midlight_mitarbeiter_stamm',
+  settings: 'midlight_settings',
+  ucNotes: 'midlight_uc_notes',
+  ucInvoices: 'midlight_uc_inv',
+  events: 'midlight_events',
+  oekoprofit: 'midlight_oekoprofit_checkups',
 };
 
 export function loadLocalStorage<T>(key: string, defaultValue: T): T {
@@ -730,12 +730,12 @@ export function downloadCSV(filename: string, rows: (string | number)[][]): void
 }
 
 // ── Backup Timestamp Tracking (Backup-Wächter) ──
-export const BACKUP_TIMESTAMP_KEY = 'midpct_last_backup_at';
+export const BACKUP_TIMESTAMP_KEY = 'midlight_last_backup_at';
 
 // Verlauf der Monate (YYYY-MM) mit mindestens einer Sicherung – Grundlage
 // für die Backup-Serie im Trophäenschrank.
-export const BACKUP_MONTHS_KEY = 'midpct_backup_months';
-export const BACKUP_RECORDED_EVENT = 'midpct-backup-recorded';
+export const BACKUP_MONTHS_KEY = 'midlight_backup_months';
+export const BACKUP_RECORDED_EVENT = 'midlight-backup-recorded';
 
 export function recordBackupTimestamp(): string {
   const now = new Date().toISOString();

@@ -20,11 +20,8 @@ import {
   RefreshCw,
   EyeOff,
   Presentation,
-  Scale,
-  Layers,
 } from 'lucide-react';
-import { AzaPlanVersion, SystemSettings } from '../../types';
-import { AZA_VERSION_META } from '../../data';
+import { SystemSettings } from '../../types';
 import { recordBackupTimestamp, hasBackupInCurrentMonth, getLastBackupTimestamp } from '../../utils';
 
 interface SettingsPageProps {
@@ -86,25 +83,15 @@ export default function SettingsPage({
   // Regulatory constraints configuration list
   const constants = [
     { key: 'Förderkennzeichen (STARK / BAFA)', val: '46SK0267X' },
-    { key: 'Förderquote Bundesanteil (BAFA)', val: '90,00 %' },
-    { key: 'Eigenanteil (WIN.DN GmbH)', val: '10,00 %' },
-    { key: 'profi-online Ausgabenpositionen', val: '0812, 0817, 0820, 0831, 0835, 0843' },
-    { key: 'Geschäftsbedarfspauschale', val: '10,00 % auf Personal (0812/0817/0820) → 0843' },
-    {
-      key: 'Vorsteuerabzugsberechtigung (§ 15 UStG)',
-      val: settings.vorsteuerabzugsberechtigt
-        ? 'Ja → Nettobetrag förderfähig'
-        : 'Nein → Bruttobetrag förderfähig',
-    },
-    { key: 'Aktive AZA-Finanzplan-Version', val: AZA_VERSION_META[settings.azaVersion].label },
     { key: 'Ökoprofit-Checkup / Transformationsbooster', val: '5.000 € brutto · 3 Termine · 25% / 25% / 50%' },
-    { key: 'Jährliche Einreichungsfrist (Kassenschluss)', val: '15. November' },
+    { key: 'Rechnungsablage', val: 'PDF + Zuordnung · Übergabe an das Finanzteam' },
+    { key: 'Finanzcontrolling, Personalkosten, Mittelabrufe', val: 'beim Finanzteam (nicht Teil der Light-Version)' },
   ];
 
   // Load physical backup slots on mount
   useEffect(() => {
     try {
-      const stored = localStorage.getItem('midpct_backup_slots');
+      const stored = localStorage.getItem('midlight_backup_slots');
       if (stored) {
         setLocalSlots(JSON.parse(stored));
       }
@@ -117,7 +104,7 @@ export default function SettingsPage({
   const saveSlotsToStorage = (updated: BackupSlot[]) => {
     setLocalSlots(updated);
     try {
-      localStorage.setItem('midpct_backup_slots', JSON.stringify(updated));
+      localStorage.setItem('midlight_backup_slots', JSON.stringify(updated));
     } catch (e) {
       console.error('Failed to save backup slots', e);
     }
@@ -320,104 +307,25 @@ export default function SettingsPage({
         </div>
         <div className="relative z-10 space-y-2">
           <div className="inline-flex items-center gap-2 bg-[#5d9487] text-[#041422] text-xs font-medium px-2.5 py-1 rounded-full">
-            <ShieldCheck className="w-3.5 h-3.5" /> HYBRIDE PERSISTENZ &bull; STEUER- &amp; AZA-STEUERUNG
+            <ShieldCheck className="w-3.5 h-3.5" /> HYBRIDE PERSISTENZ &bull; GoBD-PRÜFSPUR
           </div>
           <h1 className="font-display text-2xl md:text-3xl font-semibold tracking-tight">
-            System-, Steuer- &amp; <span className="text-[#58B49D]">Snapshot-Manager</span>
+            System- &amp; <span className="text-[#58B49D]">Snapshot-Manager</span>
           </h1>
           <p className="text-zinc-400 text-xs font-sans max-w-2xl leading-relaxed">
-            Steuern Sie die § 15 UStG Vorsteuer-Logik, aktive AZA-Finanzplan-Versionen, DSGVO- &amp;
-            Boardroom-Ansichten sowie hybride Server-Synchronisation und portable Offline-Revisionspakete.
+            Server-Synchronisation, Datenschutz- und Präsentationsansichten sowie portable Sicherungen der Light-Version.
           </p>
         </div>
       </div>
 
-      {/* 2. System-, Steuer- & Server-Konfiguration */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Steuerrecht & AZA-Plan-Versionierung */}
-        <div className="bg-white p-6 rounded-xl border border-zinc-200 space-y-5">
-          <div className="flex items-start justify-between gap-3 border-b border-zinc-100 pb-3">
-            <div>
-              <h3 className="font-black text-sm text-[#041422] flex items-center gap-2">
-                <Scale className="w-4 h-4 text-zs-textil-gruen-text" /> Förderrecht (§ 15 UStG) &amp; AZA-Planstand
-              </h3>
-              <p className="text-xs text-zinc-500 font-sans mt-0.5">
-                Steuert die förderfähige Bemessungsgrundlage aller Sachbelege (0831–0843) sowie die Soll-Basis.
-              </p>
-            </div>
-          </div>
-
-          {/* Vorsteuerabzugsberechtigt Switch */}
-          <div className="p-4 rounded-xl border border-zinc-200 bg-zinc-50/60 flex items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="text-xs font-bold text-[#041422]">
-                Vorsteuerabzugsberechtigung (§ 15 UStG / ANBest-P)
-              </div>
-              <p className="text-xs text-zinc-500 leading-relaxed">
-                {settings.vorsteuerabzugsberechtigt
-                  ? 'Aktiviert: Umsatzsteuer ist abzugsfähig — nur Nettobeträge (bzw. 0 % bei steuerfreien Leistungen) sind zuwendungsfähig.'
-                  : 'Deaktiviert (Standard): Keine Vorsteuerabzugsberechtigung — Bruttobeträge inkl. USt sind voll zuwendungsfähig.'}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() =>
-                onUpdateSettings({
-                  vorsteuerabzugsberechtigt: !settings.vorsteuerabzugsberechtigt,
-                })
-              }
-              className={`px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer border ${
-                settings.vorsteuerabzugsberechtigt
-                  ? 'bg-amber-100 text-amber-900 border-amber-300 hover:bg-amber-200'
-                  : 'bg-[#041422] text-[#58B49D] border-[#041422] hover:opacity-90'
-              }`}
-            >
-              {settings.vorsteuerabzugsberechtigt ? 'Vorsteuer: JA (Netto)' : 'Vorsteuer: NEIN (Brutto)'}
-            </button>
-          </div>
-
-          {/* AZA Plan Version Selector */}
-          <div className="space-y-2">
-            <label className="text-xs font-bold text-[#041422] flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-zs-textil-gruen-text" /> Aktive AZA-Finanzplan-Version
-            </label>
-            <div className="space-y-2">
-              {(Object.keys(AZA_VERSION_META) as AzaPlanVersion[]).map((versionKey) => {
-                const meta = AZA_VERSION_META[versionKey];
-                const active = settings.azaVersion === versionKey;
-                return (
-                  <button
-                    key={versionKey}
-                    type="button"
-                    onClick={() => onUpdateSettings({ azaVersion: versionKey })}
-                    className={`w-full text-left p-3 rounded-xl border transition cursor-pointer ${
-                      active
-                        ? 'border-[#041422] bg-[#041422]/5 ring-1 ring-[#041422]'
-                        : 'border-zinc-200 bg-white hover:border-[#58B49D]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-[#041422]">{meta.label}</span>
-                      {active && (
-                        <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-[#58B49D] text-[#041422]">
-                          Aktiv
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-zinc-500 mt-1 leading-snug">{meta.beschreibung}</p>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
+      {/* 2. System- & Server-Konfiguration */}
+      <div className="grid grid-cols-1 gap-6">
         {/* Hybride Server-Persistenz & Ansichtsmodi */}
         <div className="bg-white p-6 rounded-xl border border-zinc-200 space-y-5">
           <div className="flex items-start justify-between gap-3 border-b border-zinc-100 pb-3">
             <div>
               <h3 className="font-black text-sm text-[#041422] flex items-center gap-2">
-                <Server className="w-4 h-4 text-zs-textil-gruen-text" /> Server-Persistenz (data/midpct_db.json)
+                <Server className="w-4 h-4 text-zs-textil-gruen-text" /> Server-Persistenz (data/midlight_db.json)
               </h3>
               <p className="text-xs text-zinc-500 font-sans mt-0.5">
                 Automatischer Hintergrund-Abgleich mit dem Node.js-Backend sowie manuelle Push/Pull-Synchronisation.
@@ -503,7 +411,7 @@ export default function SettingsPage({
                 <div>
                   <div className="text-xs font-bold text-zinc-800">DSGVO Privacy-Modus</div>
                   <div className="text-xs text-zinc-500">
-                    Maskiert Klarnamen (z. B. M. M.) und Einzelgehälter in Personal-, Cockpit- &amp; Export-Ansichten.
+                    Lässt Unternehmensnamen im Gremienbericht weg und maskiert Klarnamen in Präsentationsansichten.
                   </div>
                 </div>
               </div>
@@ -578,24 +486,14 @@ export default function SettingsPage({
               </div>
 
               {/* Data specs summary block */}
-              <div className="mt-4 grid grid-cols-2 md:grid-cols-3 gap-2 text-xs font-sans">
+              <div className="mt-4 grid grid-cols-2 gap-2 text-xs font-sans">
                 {(() => {
                   const counts = extractRecordCounts(previewSnapshot.data);
                   return (
                     <>
                       <div className="bg-white/80 p-2 rounded-lg border border-emerald-100 flex flex-col justify-between">
-                        <span className="text-xs font-medium text-zinc-500">Personal</span>
-                        <span className="text-md font-bold text-emerald-950">{counts.personal} Einträge</span>
-                      </div>
-                      <div className="bg-white/80 p-2 rounded-lg border border-emerald-100 flex flex-col justify-between">
                         <span className="text-xs font-medium text-zinc-500">Rechnungen</span>
                         <span className="text-md font-bold text-emerald-950">{counts.rechnungen} Belege</span>
-                      </div>
-                      <div className="bg-white/80 p-2 rounded-lg border border-emerald-100 flex flex-col justify-between">
-                        <span className="text-xs font-medium text-zinc-500">Abrufe &amp; ZAs</span>
-                        <span className="text-md font-bold text-emerald-950">
-                          {counts.mittelabrufe} Abrufe · {counts.zas} ZAs
-                        </span>
                       </div>
                       <div className="bg-white/80 p-2 rounded-lg border border-emerald-100 flex flex-col justify-between">
                         <span className="text-xs font-medium text-zinc-500">Ausschreibungen</span>
@@ -640,7 +538,7 @@ export default function SettingsPage({
             </h3>
             <p className="text-xs text-zinc-500 font-sans leading-relaxed mt-2">
               Haben Sie zuvor einen Snapshot aus diesem Dashboard exportiert? Ziehen Sie die JSON-Datei einfach in
-              dieses Feld oder nutzen Sie den Dateidialog, um die Fördermittelstruktur und GoBD-Revisionslogs
+              dieses Feld oder nutzen Sie den Dateidialog, um Projektdaten und GoBD-Revisionslogs
               wiederherzustellen.
             </p>
 
@@ -658,7 +556,7 @@ export default function SettingsPage({
               <div className="flex flex-col items-center justify-center gap-2">
                 <UploadCloud className="w-8 h-8 text-zinc-500" />
                 <p className="text-xs text-zinc-600 font-sans">
-                  Fördermittel-Snapshot <strong>hierher ziehen</strong> oder
+                  Snapshot <strong>hierher ziehen</strong> oder
                 </p>
                 <button
                   onClick={() => fileInputRef.current?.click()}
@@ -838,14 +736,14 @@ export default function SettingsPage({
             </h3>
             <p className="text-xs text-sky-900 font-sans leading-relaxed">
               Sie können die voll funktionsfähige, autarke Offline-Version inkl. eingebettetem aktuellen Datenstand (
-              <strong>MiD-PCT_Dashboard_OFFLINE.html</strong>) direkt herunterladen und ohne Serververbindung per
+              <strong>MiD-PCT_Light_OFFLINE.html</strong>) direkt herunterladen und ohne Serververbindung per
               Doppelklick im Browser öffnen.
             </p>
             <button
               onClick={() => {
                 const a = document.createElement('a');
                 a.href = '/api/download-offline';
-                a.download = 'MiD-PCT_Dashboard_OFFLINE.html';
+                a.download = 'MiD-PCT_Light_OFFLINE.html';
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
@@ -876,7 +774,7 @@ export default function SettingsPage({
               </span>
             </div>
             <p className="text-xs text-zinc-500 font-sans leading-relaxed">
-              Sichern Sie offline ein portables, vollständiges Abbild Ihrer gesamten Fördermittelverwaltung inkl.
+              Sichern Sie offline ein portables, vollständiges Abbild Ihrer gesamten Projektdaten inkl.
               GoBD-Hashkette, Use-Cases, Partnerschaften, Mitarbeiterstamm und Belegen.
               {getLastBackupTimestamp() && (
                 <span className="block text-xs text-zinc-500 mt-1">

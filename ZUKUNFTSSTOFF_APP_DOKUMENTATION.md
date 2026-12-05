@@ -1,3 +1,5 @@
+> **Hinweis (Light-Version):** Dieses Dokument beschreibt die Vollversion. Die Light-Version enthält kein Finanzcontrolling, keine Personalkosten und keine Mittelabrufe; Unterschiede siehe `README.md`.
+
 # System- & Zahlendokumentation: MiD-PCT — Fördermittel-ERP („Zukunftsstoff – Made in Düren“)
 
 Stand der Codebasis-Dokumentation: **14. November 2026** (App-Datenstand: Mai 2026)  

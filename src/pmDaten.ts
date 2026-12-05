@@ -5,7 +5,7 @@
  * Wird lokal gespeichert und mit dem Server synchronisiert.
  */
 
-export const PM_STORAGE_KEY = 'midpct_pm';
+export const PM_STORAGE_KEY = 'midlight_pm';
 
 export const KONTAKT_ARTEN = ['Termin', 'Telefonat', 'E-Mail', 'Veranstaltung', 'Workshop'] as const;
 export type KontaktArt = (typeof KONTAKT_ARTEN)[number];

@@ -1,5 +1,5 @@
-import { Fragment, useMemo, useState } from 'react';
-import { ArrowRight, Check, ClipboardCopy, Download, Plus, Printer, RotateCcw, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ClipboardCopy, Download, Plus, Printer, RotateCcw, Trash2 } from 'lucide-react';
 import { AZA_JAHRE, getAzaPlan } from '../../data';
 import type {
   MitarbeiterStamm,
@@ -18,15 +18,12 @@ import {
   achsenPosition,
   berichtId,
   BerichtTyp,
-  budgetJeQuartal,
   buildGantt,
   buildSachbericht,
-  defaultSollVzae,
   GANTT_GRUPPEN,
   GanttGruppe,
   GanttStatus,
   leerstandBegruendung,
-  projektMonate,
   sachberichtHtml,
   stellenbesetzung,
 } from '../../steuerung';
@@ -36,7 +33,7 @@ import { naechsteId, PmDaten } from '../../pmDaten';
 import { datumDE, downloadWordDoc, printDokument } from '../../dokument';
 import { btnPrimaer, btnSekundaer, eingabe, Kachel, Karte, Leer, PageHeader, Pill, Tabs } from '../ui/PmUi';
 
-type Tab = 'stellen' | 'gantt' | 'sachbericht';
+type Tab = 'gantt' | 'sachbericht';
 
 interface Props {
   settings: SystemSettings;
@@ -59,196 +56,23 @@ interface Props {
 const eur = (v: number) => formatEuro(v, 0);
 
 export default function SteuerungPage(props: Props) {
-  const [tab, setTab] = useState<Tab>('stellen');
+  const [tab, setTab] = useState<Tab>('gantt');
   return (
     <div className="space-y-6 page-stagger">
       <PageHeader
         titel="Projektsteuerung"
-        untertitel="Besetzung der Stellen gegen den Plan, alle Meilensteine der Laufzeit auf einer Zeitachse und eine vorbefüllte Vorlage für Zwischen- und Verwendungsnachweis."
+        untertitel="Alle Meilensteine der Laufzeit auf einer Zeitachse und eine vorbefüllte Vorlage für den inhaltlichen Sachbericht. Personal- und Finanzplanung liegen beim Finanzteam."
       />
       <Tabs<Tab>
         aktiv={tab}
         onChange={setTab}
         tabs={[
-          { id: 'stellen', label: 'Stellenbesetzung' },
           { id: 'gantt', label: 'Meilensteinplan' },
           { id: 'sachbericht', label: 'Sachbericht' },
         ]}
       />
-      {tab === 'stellen' && <StellenTab {...props} />}
       {tab === 'gantt' && <GanttTab {...props} />}
       {tab === 'sachbericht' && <SachberichtTab {...props} />}
-    </div>
-  );
-}
-
-// ─── 5. Stellenbesetzung ─────────────────────────────────────────────────────
-
-function zellFarbe(ist: number, plan: number, abgelaufen: boolean): string {
-  if (!abgelaufen) return plan > 0 ? 'bg-zinc-100' : 'bg-transparent';
-  if (plan <= 0) return ist > 0 ? 'bg-sky-300' : 'bg-transparent';
-  const r = ist / plan;
-  if (r === 0) return 'bg-red-200';
-  if (r < 0.5) return 'bg-amber-200';
-  if (r < 0.9) return 'bg-emerald-200';
-  if (r <= 1.1) return 'bg-emerald-500';
-  return 'bg-sky-400';
-}
-
-function StellenTab(p: Props) {
-  const [uebernommen, setUebernommen] = useState(false);
-  const e = useMemo(
-    () =>
-      stellenbesetzung({
-        plan: getAzaPlan(p.settings.azaVersion),
-        personal: p.personal,
-        stamm: p.mitarbeiterStamm,
-        sollVzae: p.pm.sollVzae,
-        heuteISO: p.heuteISO,
-      }),
-    [p.settings.azaVersion, p.personal, p.mitarbeiterStamm, p.pm.sollVzae, p.heuteISO]
-  );
-  const monate = projektMonate();
-  const sollGesamt = sumEuro(e.zeilen.map((z) => z.sollVzae));
-  const istGesamt = sumEuro(e.zeilen.map((z) => z.istVzae));
-  const text = leerstandBegruendung(e);
-  const uebernehmen = () => {
-    const alt = p.pm.antragFreitext.trim();
-    p.onPmChange({ antragFreitext: alt.includes(text) ? alt : [alt, text].filter(Boolean).join('\n\n') });
-    setUebernommen(true);
-  };
-
-  return (
-    <div className="space-y-5">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <Kachel label="Stellen laut Plan" wert={e.zeilen.length} sub={`${sollGesamt.toLocaleString('de-DE')} Soll-VZÄ`} />
-        <Kachel label="Rechnerisch besetzt" wert={`${istGesamt.toLocaleString('de-DE')} VZÄ`} sub="Ø der abgelaufenen Monate" />
-        <Kachel
-          label="Nicht abgeflossene Personalmittel"
-          wert={eur(e.minderausgabeGesamt)}
-          sub={e.letzterAbgelaufenerMonat ? `bis ${e.letzterAbgelaufenerMonat.slice(5)}/${e.letzterAbgelaufenerMonat.slice(0, 4)}` : 'Projekt noch nicht gestartet'}
-          ton={e.minderausgabeGesamt > 10000 ? 'warn' : 'neutral'}
-        />
-        <Kachel label="Personalplan Restlaufzeit" wert={eur(sumEuro(e.zeilen.map((z) => z.planRest)))} sub="ab aktuellem Monat" />
-      </div>
-
-      {text && (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col md:flex-row md:items-center gap-3">
-          <p className="text-sm text-amber-900 flex-1">{text}</p>
-          <div className="flex gap-2 shrink-0">
-            <button type="button" className={btnSekundaer} onClick={uebernehmen}>
-              {uebernommen ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-              {uebernommen ? 'Übernommen' : 'In Änderungsantrag übernehmen'}
-            </button>
-            {uebernommen && (
-              <button type="button" className={btnPrimaer} onClick={() => p.onNavigate('foerderrecht')}>
-                Zum Antrag <ArrowRight className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
-      <Karte titel="Soll und Ist je Stelle">
-        <div className="overflow-x-auto -mx-5">
-          <table className="w-full text-sm min-w-[880px]">
-            <thead>
-              <tr className="text-xs text-zinc-500 border-b border-zinc-100">
-                <th className="text-left font-medium px-5 py-2">Stelle laut Plan</th>
-                <th className="text-left font-medium px-3 py-2">Besetzt mit</th>
-                <th className="text-right font-medium px-3 py-2">Soll-VZÄ</th>
-                <th className="text-right font-medium px-3 py-2">Ist-VZÄ</th>
-                <th className="text-right font-medium px-3 py-2">Plan bisher</th>
-                <th className="text-right font-medium px-3 py-2">Ist bisher</th>
-                <th className="text-right font-medium px-5 py-2">Minderausgabe</th>
-              </tr>
-            </thead>
-            <tbody className="tabular-nums">
-              {e.zeilen.map((z) => (
-                <tr key={z.pos} className="border-b border-zinc-100 last:border-0">
-                  <td className="px-5 py-2.5 text-zinc-800">{z.pos}</td>
-                  <td className="px-3 py-2.5">
-                    {z.mitarbeiter.length ? z.mitarbeiter.join(', ') : <Pill ton="kritisch">unbesetzt</Pill>}
-                    {z.ersterIstMonat && <div className="text-xs text-zinc-500">seit {z.ersterIstMonat.slice(5)}/{z.ersterIstMonat.slice(0, 4)}</div>}
-                  </td>
-                  <td className="px-3 py-2.5 text-right">
-                    <input
-                      type="number"
-                      min={0}
-                      max={5}
-                      step={0.1}
-                      value={z.sollVzae}
-                      aria-label={`Soll-VZÄ ${z.pos}`}
-                      onChange={(ev) => p.onPmChange({ sollVzae: { ...p.pm.sollVzae, [z.pos]: Math.max(0, Number(ev.target.value) || 0) } })}
-                      className={`${eingabe} w-20 text-right`}
-                    />
-                  </td>
-                  <td className="px-3 py-2.5 text-right">
-                    {z.istVzae.toLocaleString('de-DE')}
-                    <div className="text-xs text-zinc-500">{z.besetzungsgrad === null ? '–' : `${Math.round(z.besetzungsgrad * 100)} %`}</div>
-                  </td>
-                  <td className="px-3 py-2.5 text-right">{eur(z.planBisher)}</td>
-                  <td className="px-3 py-2.5 text-right">{eur(z.istBisher)}</td>
-                  <td className={`px-5 py-2.5 text-right font-medium ${z.minderausgabe > 0 ? 'text-amber-800' : ''}`}>{eur(z.minderausgabe)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {e.nichtZugeordnet.length > 0 && (
-          <p className="text-xs text-amber-800 mt-3">
-            Nicht zugeordnet (Rolle im Mitarbeiterstamm ergänzen): {e.nichtZugeordnet.join(', ')}
-          </p>
-        )}
-        <p className="text-xs text-zinc-500 mt-3">
-          Annahme: Soll-VZÄ 1,0 je Managementstelle und 0,5 für die Hilfskraft, solange nichts anderes eingetragen ist. Ist-VZÄ = Soll-VZÄ × (Ist ÷ Plan) der
-          abgelaufenen Monate, Basis Arbeitgeberkosten.
-        </p>
-      </Karte>
-
-      <Karte titel="Besetzung je Monat (Ist ÷ Plan)">
-        <div className="overflow-x-auto">
-          <div className="min-w-[900px]">
-            <div className="grid gap-px" style={{ gridTemplateColumns: `200px repeat(${monate.length}, minmax(0, 1fr))` }}>
-              <div />
-              {monate.map((m) => (
-                <div key={m.iso} className="text-[10px] text-zinc-500 text-center tabular-nums">
-                  {m.monat === 1 || m.iso === '2025-04' ? m.jahr : ''}
-                </div>
-              ))}
-              {e.zeilen.map((z) => (
-                <Fragment key={z.pos}>
-                  <div className="text-xs text-zinc-700 truncate pr-2 py-1" title={z.pos}>
-                    {z.pos}
-                  </div>
-                  {z.monate.map((m) => (
-                    <div
-                      key={m.iso}
-                      className={`h-6 rounded-[3px] ${zellFarbe(m.ist, m.plan, m.abgelaufen)} ${m.iso.endsWith('-01') ? 'ml-0.5' : ''}`}
-                      title={`${m.iso}: Ist ${eur(m.ist)} / Plan ${eur(m.plan)}`}
-                    />
-                  ))}
-                </Fragment>
-              ))}
-            </div>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-4 mt-3 text-xs text-zinc-600">
-          {[
-            ['bg-red-200', 'unbesetzt'],
-            ['bg-amber-200', 'unter 50 %'],
-            ['bg-emerald-200', '50–90 %'],
-            ['bg-emerald-500', 'planmäßig'],
-            ['bg-sky-400', 'über Plan'],
-            ['bg-zinc-100', 'künftige Monate'],
-          ].map(([c, l]) => (
-            <span key={l} className="inline-flex items-center gap-1.5">
-              <span className={`w-3 h-3 rounded-sm ${c}`} />
-              {l}
-            </span>
-          ))}
-        </div>
-      </Karte>
     </div>
   );
 }
@@ -264,7 +88,7 @@ const STATUS_FARBE: Record<GanttStatus, string> = {
 const STATUS_LABEL: Record<GanttStatus, string> = { offen: 'geplant', laufend: 'läuft', erledigt: 'erledigt', kritisch: 'überfällig / kritisch' };
 
 function GanttTab(p: Props) {
-  const [gruppen, setGruppen] = useState<GanttGruppe[]>(['Förderrahmen', 'Transformations-Booster', 'Vergaben', 'Ökoprofit', 'Eigene Meilensteine']);
+  const [gruppen, setGruppen] = useState<GanttGruppe[]>(['Transformations-Booster', 'Vergaben', 'Ökoprofit', 'Eigene Meilensteine']);
   const [neu, setNeu] = useState({ titel: '', datum: '', budget: '' });
   const alle = useMemo(
     () =>
@@ -280,11 +104,8 @@ function GanttTab(p: Props) {
     [p.settings.azaVersion, p.usecases, p.vergaben, p.oekoprofitCheckups, p.zas, p.pm.meilensteine, p.heuteISO]
   );
   const sichtbar = alle.filter((e) => gruppen.includes(e.gruppe));
-  const quartale = budgetJeQuartal(sichtbar);
-  const maxQ = Math.max(1, ...quartale.map((q) => q.offen + q.erledigt));
   const heute = achsenPosition(p.heuteISO);
   const kritisch = sichtbar.filter((e) => e.status === 'kritisch');
-  const budgetOffen = sumEuro(sichtbar.filter((e) => e.status !== 'erledigt').map((e) => e.budget));
 
   const hinzufuegen = () => {
     if (!neu.titel.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(neu.datum)) return;
@@ -306,12 +127,12 @@ function GanttTab(p: Props) {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Kachel label="Einträge" wert={sichtbar.length} sub={`${sichtbar.filter((e) => e.meilenstein).length} Meilensteine`} />
         <Kachel label="Überfällig / kritisch" wert={kritisch.length} sub="Zeitraum abgelaufen ohne Abschluss" ton={kritisch.length ? 'kritisch' : 'gut'} />
-        <Kachel label="Budget an offenen Einträgen" wert={eur(budgetOffen)} sub="Vergaben, Booster, Checkups, ZAs" />
+        <Kachel label="Offene Einträge" wert={sichtbar.filter((e) => e.status !== 'erledigt').length} sub="Vergaben, Booster, Checkups, Meilensteine" />
         <Kachel label="Laufzeit vergangen" wert={`${Math.round(heute)} %`} sub="04/2025 – 03/2029" />
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {GANTT_GRUPPEN.map((g) => {
+        {GANTT_GRUPPEN.filter((g) => g !== 'Förderrahmen').map((g) => {
           const an = gruppen.includes(g);
           return (
             <button
@@ -330,7 +151,7 @@ function GanttTab(p: Props) {
       <Karte titel="Zeitachse der Laufzeit">
         <div className="overflow-x-auto -mx-5 px-5">
           <div className="min-w-[960px]">
-            <div className="grid grid-cols-[280px_1fr_110px] text-[11px] text-zinc-500 border-b border-zinc-100 pb-1">
+            <div className="grid grid-cols-[280px_1fr] text-[11px] text-zinc-500 border-b border-zinc-100 pb-1">
               <div>Eintrag</div>
               <div className="relative h-4">
                 {AZA_JAHRE.map((j) => (
@@ -339,7 +160,6 @@ function GanttTab(p: Props) {
                   </span>
                 ))}
               </div>
-              <div className="text-right">Budget</div>
             </div>
             {sichtbar.length === 0 && <Leer>Keine Einträge in den gewählten Gruppen.</Leer>}
             {GANTT_GRUPPEN.filter((g) => gruppen.includes(g)).map((g) => {
@@ -352,7 +172,7 @@ function GanttTab(p: Props) {
                     const l = achsenPosition(e.von);
                     const r = achsenPosition(e.bis);
                     return (
-                      <div key={e.id} className="grid grid-cols-[280px_1fr_110px] items-center py-1 group">
+                      <div key={e.id} className="grid grid-cols-[280px_1fr] items-center py-1 group">
                         <button
                           type="button"
                           onClick={() => p.onNavigate(e.targetPage)}
@@ -380,7 +200,6 @@ function GanttTab(p: Props) {
                             />
                           )}
                         </div>
-                        <div className="text-right text-xs tabular-nums text-zinc-600">{e.budget ? eur(e.budget) : ''}</div>
                       </div>
                     );
                   })}
@@ -402,31 +221,11 @@ function GanttTab(p: Props) {
         </div>
       </Karte>
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-        <Karte titel="Budget je Quartal (Fälligkeit)">
-          {quartale.length === 0 ? (
-            <Leer>Keine Einträge mit Budget.</Leer>
-          ) : (
-            <div className="space-y-1.5">
-              {quartale.map((q) => (
-                <div key={q.quartal} className="grid grid-cols-[72px_1fr_100px] items-center gap-3 text-xs">
-                  <span className="tabular-nums text-zinc-600">{q.quartal.replace('-', ' ')}</span>
-                  <div className="h-3 rounded-full bg-zinc-100 flex overflow-hidden">
-                    <div className="bg-emerald-500" style={{ width: `${(q.erledigt / maxQ) * 100}%` }} />
-                    <div className="bg-petrol" style={{ width: `${(q.offen / maxQ) * 100}%` }} />
-                  </div>
-                  <span className="text-right tabular-nums text-zinc-700">{eur(q.offen + q.erledigt)}</span>
-                </div>
-              ))}
-              <p className="text-xs text-zinc-500 pt-2">Grün: erledigt, Petrol: offen. Zuordnung nach Enddatum des Eintrags.</p>
-            </div>
-          )}
-        </Karte>
+      <div className="grid grid-cols-1 gap-5">
         <Karte titel="Eigene Meilensteine">
           <div className="flex flex-wrap gap-2 mb-3">
             <input className={`${eingabe} flex-1 min-w-40`} placeholder="Titel, z. B. Zwischennachweis 2026" value={neu.titel} onChange={(e) => setNeu({ ...neu, titel: e.target.value })} />
             <input type="date" className={eingabe} value={neu.datum} onChange={(e) => setNeu({ ...neu, datum: e.target.value })} aria-label="Datum" />
-            <input type="number" min={0} className={`${eingabe} w-28`} placeholder="Budget €" value={neu.budget} onChange={(e) => setNeu({ ...neu, budget: e.target.value })} />
             <button type="button" className={btnPrimaer} onClick={hinzufuegen} disabled={!neu.titel.trim() || !neu.datum}>
               <Plus className="w-4 h-4" /> Hinzufügen
             </button>
@@ -442,7 +241,6 @@ function GanttTab(p: Props) {
                     <input type="checkbox" checked={m.erledigt} onChange={() => msAendern(m.id, { erledigt: !m.erledigt })} aria-label={`${m.titel} erledigt`} />
                     <span className="tabular-nums text-zinc-500 w-24">{datumDE(m.datum)}</span>
                     <span className={`flex-1 ${m.erledigt ? 'line-through text-zinc-400' : 'text-zinc-800'}`}>{m.titel}</span>
-                    <span className="tabular-nums text-zinc-600">{m.budget ? eur(m.budget) : ''}</span>
                     <button type="button" onClick={() => msAendern(m.id, null)} className="text-zinc-500 hover:text-red-700 cursor-pointer" aria-label={`${m.titel} löschen`}>
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -555,7 +353,7 @@ function SachberichtTab(p: Props) {
         </div>
       </div>
       <p className="text-xs text-zinc-500">
-        Die Abschnitte sind aus Use Cases (6-Felder-Schema), Ökoprofit, Partnern, Wirkung und Finanzen vorbefüllt. Änderungen werden gespeichert;
+        Die Abschnitte sind aus Use Cases (6-Felder-Schema), Ökoprofit, Partnern und Wirkung vorbefüllt; den Finanzteil ergänzt das Finanzteam. Änderungen werden gespeichert;
         „Neu aus Daten“ verwirft sie für den Abschnitt.
       </p>
       <div className="space-y-4">

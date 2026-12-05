@@ -650,7 +650,7 @@ export default function AufgabenPage({
     <div className="space-y-6">
       <PageHeader
         titel="Aufgaben & To-Dos"
-        untertitel="Alles erst in den Eingang schreiben, später zuordnen: zu Use Cases, Vergaben, ZA / Mittelabruf, Personal, Partnern oder eigenen Kategorien. Eine Aufgabe kann mehreren Stellen zugeordnet sein; Use-Case-To-dos erscheinen hier und im Use Case."
+        untertitel="Alles erst in den Eingang schreiben, später zuordnen: zu Use Cases, Vergaben, Rechnungen, Partnern oder eigenen Kategorien. Eine Aufgabe kann mehreren Stellen zugeordnet sein; Use-Case-To-dos erscheinen hier und im Use Case."
       >
         <div role="group" aria-label="Darstellung" className="inline-flex p-1 bg-zinc-100/80 border border-zinc-200 rounded-xl">
           {(

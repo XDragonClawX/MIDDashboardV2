@@ -1,20 +1,48 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# MiD-PCT Light – Projektmanagement
 
-# Run and deploy your AI Studio app
+Eigenständige Light-Version des MiD-PCT-Dashboards („Zukunftsstoff – Made in Düren“, FKZ 46SK0267X).
+Sie richtet sich an die Projektleitung: Aufgaben, Fristen, Use Cases, Vergaben, Netzwerk und Wirkung.
+**Gehälter, Mittelabrufe und das Finanzcontrolling sind nicht enthalten**; sie liegen beim Finanzteam.
+Rechnungen werden trotzdem als PDF abgelegt, zugeordnet und an das Finanzteam übergeben.
 
-This contains everything you need to run your app locally.
+## Module
 
-View your app in AI Studio: https://ai.studio/apps/f310cc36-3efe-4d60-b0c1-417d4a23f8d2
+| Bereich | Inhalt |
+|---|---|
+| Projektcockpit | Aufgaben, Fristen (7 Tage), laufende Vergaben, Stand der Rechnungsablage, Tagesziel/Serie, Meilensteine, Trophäen |
+| Aufgaben & To-Dos | Eingang, Zuordnung zu Use Cases, Vergaben, Rechnungen, Partnern, Meilensteinen; Gamification |
+| Fristen & Termine | Vergaben, Use Cases, Aufgaben, Meilensteine (ohne ZA- und Kassenschlussfristen) |
+| Projektsteuerung | Meilensteinplan (Gantt) und Sachbericht; Abschnitt „Finanzielle Umsetzung“ als Platzhalter für das Finanzteam |
+| Rechnungsablage | PDF ablegen (mehrere per Drag & Drop), Datum/Nummer/Absender aus dem Dateinamen, Zuordnung, Notiz, Übergabe, Excel-Übergabeliste |
+| Vergaben, Use Cases, Wirkung, Partner, Startups & Netzwerk | wie in der Vollversion |
+| Berichte & Exporte | Gremienbericht (Projektstand, ohne Finanzkennzahlen), Sachbericht, Excel-Exporte |
+| Revisions-Änderungslog, Systemeinstellungen | GoBD-Hash-Kette, Server-Abgleich, Sicherungen |
 
-## Run Locally
+Entfernt gegenüber der Vollversion: Budget, Personalkosten, Mittelabrufe/ZA, Liquidität, TVöD-Rechner,
+Förderrecht & Prüfung, KI-PDF- und Excel-Importer.
 
-**Prerequisites:**  Node.js
+## Rechnungsablage
 
+- PDFs liegen im Browser (IndexedDB `midlight_belege`), Schlüssel ist der SHA-256 des Inhalts. Doppelte PDFs werden erkannt.
+- Läuft der Server, wird zusätzlich eine Kopie unter `data/belege/<sha256>.pdf` gespeichert (`PUT/GET /api/belege/:hash`).
+  Beim Löschen einer Rechnung bleibt die Server-Kopie als Revisionsstand erhalten.
+- Förderfähigkeit, Kostenkategorie und Abrechnung pflegt das Finanzteam. Die Ablage setzt nur Status und Übergabedatum.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Daten
+
+Getrennt von der Vollversion: Schlüssel `midlight_*` im Browser, Server-Datei `data/midlight_db.json`, Port 3001.
+Beide Versionen können parallel auf demselben Rechner laufen.
+
+## Starten
+
+Voraussetzung: Node.js.
+
+```bash
+npm install
+npm run dev        # Entwicklungsserver auf http://localhost:3001
+npm run build      # Produktions-Build + MiD-PCT_Light_OFFLINE.html
+npm start          # Produktionsserver (nach dem Build)
+npm test           # Unit-Tests (Vitest)
+```
+
+`MiD-PCT_Light_OFFLINE.html` funktioniert ohne Server per Doppelklick; PDFs liegen dann nur im Browser.

@@ -187,22 +187,7 @@ export function buildGantt(q: {
   const zeitStatus = (von: string, bis: string, fertig: boolean): GanttStatus =>
     fertig ? 'erledigt' : bis < h ? 'kritisch' : von <= h ? 'laufend' : 'offen';
 
-  // Förderrahmen: Kassenschluss und ZAs
-  [2025, 2026, 2027, 2028].forEach((j) => {
-    const d = `${j}-11-15`;
-    out.push({
-      id: `kassenschluss-${j}`,
-      gruppe: 'Förderrahmen',
-      titel: `Kassenschluss ${j}`,
-      von: d,
-      bis: d,
-      meilenstein: true,
-      budget: 0,
-      status: d < h ? 'erledigt' : 'offen',
-      detail: 'Letzte Mittelabrufe des Haushaltsjahres',
-      targetPage: 'mittelabrufe',
-    });
-  });
+  // Light: keine Kassenschluss- und ZA-Termine (Finanzteam)
   q.zas.forEach((z) =>
     out.push({
       id: `za-${z.id}`,
@@ -455,18 +440,11 @@ export function buildSachbericht(e: SachberichtEingabe): SachberichtAbschnitt[] 
     {
       key: 'finanzen',
       titel: '7. Finanzielle Umsetzung',
-      text: `${e.typ === 'verwendung' ? 'Über die Laufzeit' : `Im Förderjahr ${e.jahr}`} standen zuwendungsfähige Ausgaben von ${euroDE(e.plan)} im Plan. Verausgabt wurden ${euroDE(e.ist)} (${quote.toLocaleString('de-DE')} %). Eingegangene Bundesmittel bislang: ${euroDE(e.abrufeEingegangen)}. Die zahlenmäßige Aufstellung enthält der beigefügte Verwendungsnachweis (Belegliste je Kostenposition 0812–0843).`,
-    },
-    {
-      key: 'abweichungen',
-      titel: '8. Abweichungen vom Finanzierungs- und Arbeitsplan',
-      text:
-        [e.abweichungen.length ? liste(e.abweichungen) : '', e.leerstandText].filter(Boolean).join('\n\n') ||
-        'Es gab keine wesentlichen Abweichungen vom Finanzierungsplan.',
+      text: 'Die zahlenmäßige Darstellung (Plan/Ist je Kostenposition, Mittelabrufe, Abweichungen vom Finanzierungsplan) ergänzt das Finanzteam. [ergänzen durch Finanzteam]',
     },
     {
       key: 'ausblick',
-      titel: e.typ === 'verwendung' ? '9. Ergebnisse und Verstetigung' : '9. Ausblick',
+      titel: e.typ === 'verwendung' ? '8. Ergebnisse und Verstetigung' : '8. Ausblick',
       text: (() => {
         const naechste = e.usecases
           .filter((u) => u.statusNextSteps && !['abgeschlossen', 'Pipeline'].includes(u.status))
