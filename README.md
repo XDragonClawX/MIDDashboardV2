@@ -9,7 +9,7 @@ Rechnungen werden trotzdem als PDF abgelegt, zugeordnet und an das Finanzteam ü
 
 | Bereich | Inhalt |
 |---|---|
-| Projektcockpit | Kennzahlen, Diagramme „Offene Fristen je Monat“ und „Offene Aufgaben nach Fälligkeit“, Tagesziel/Serie, Meilensteine, Trophäen |
+| Projektcockpit | Kennzahlen, Diagramme „Offene Fristen je Monat“ und „Offene Aufgaben nach Fälligkeit“, Tagesziel/Serie, Meilensteine, Trophäen; Fenster frei anordnen |
 | Aufgaben & To-Dos | Eingang, Zuordnung zu Use Cases, Vergaben, Rechnungen, Partnern, Meilensteinen; Gamification |
 | Fristen & Termine | Vergaben, Use Cases, Aufgaben, Meilensteine (ohne ZA- und Kassenschlussfristen) |
 | Projektsteuerung | Meilensteinplan (Gantt) und Sachbericht; Abschnitt „Finanzielle Umsetzung“ als Platzhalter für das Finanzteam |
@@ -20,6 +20,14 @@ Rechnungen werden trotzdem als PDF abgelegt, zugeordnet und an das Finanzteam ü
 
 Entfernt gegenüber der Vollversion: Budget, Personalkosten, Mittelabrufe/ZA, Liquidität, TVöD-Rechner,
 Förderrecht & Prüfung, KI-PDF- und Excel-Importer.
+
+## Cockpit anordnen
+
+„Anordnen“ öffnet den Bearbeitungsmodus. Fenster lassen sich ziehen oder mit den Pfeilen verschieben
+(← → eine Position, ↑ ↓ eine Zeile). Das Raster ist zweispaltig und füllt sich Zeile für Zeile von links nach rechts;
+ein halbes Fenster ohne Partner wird auf volle Breite gezogen. Diagramme und Listen lassen sich auf volle Breite stellen.
+Die Anordnung liegt im Browser (`midlight_cockpit_layout`), „Standard wiederherstellen“ setzt sie zurück, Esc beendet den Modus.
+Logik: `src/cockpitLayout.ts` (getestet), Darstellung: `src/components/ui/CockpitRaster.tsx`.
 
 ## Diagramme
 

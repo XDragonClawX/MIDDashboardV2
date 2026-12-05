@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { ArrowRight, CalendarClock, ChevronDown, FileText, Inbox, Lock, Milestone, Trophy } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, CalendarClock, Check, ChevronDown, FileText, Inbox, LayoutGrid, Lock, Milestone, RotateCcw, Trophy } from 'lucide-react';
 import type { OekoprofitCheckup, Rechnungsbeleg, Task, UseCase, Vergabe } from '../../types';
 import type { Frist } from '../../fristen';
 import { fristLage, tageBis } from '../../fristen';
@@ -9,12 +9,34 @@ import type { Spielstand } from '../../aufgabenSpiel';
 import { istEingang } from '../../aufgaben';
 import { TIER_STYLE } from '../AchievementToast';
 import { TIER_LABEL } from '../../utils';
-import { Kachel, Karte, Leer, PageHeader } from '../ui/PmUi';
+import { Kachel, Karte, Leer, PageHeader, btnPrimaer, btnSekundaer } from '../ui/PmUi';
 import AufgabenSpielLeiste from '../ui/AufgabenSpielLeiste';
 import HexTransformationMap from '../HexTransformationMap';
 import { datumDE } from '../../dokument';
 import SaeulenDiagramm from '../ui/SaeulenDiagramm';
 import { FRIST_SERIEN, PRIO_SERIEN, aufgabenNachFaelligkeit, fristenJeMonat } from '../../diagramme';
+import CockpitRaster, { type Fenster } from '../ui/CockpitRaster';
+import { ersetzeSichtbare, normalisiere } from '../../cockpitLayout';
+
+/** Standardreihenfolge der Cockpit-Fenster. */
+const STANDARD = ['kennzahlen', 'spiel', 'fristenDiagramm', 'aufgabenDiagramm', 'naechsteFristen', 'usecases', 'meilensteine', 'rechnungen', 'karte', 'trophaeen'];
+const LAYOUT_KEY = 'midlight_cockpit_layout';
+
+interface Anordnung {
+  reihenfolge: string[];
+  breit: string[];
+}
+function ladeAnordnung(): Anordnung {
+  try {
+    const roh = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null');
+    return {
+      reihenfolge: normalisiere(roh?.reihenfolge, STANDARD),
+      breit: Array.isArray(roh?.breit) ? roh.breit.filter((x: unknown) => typeof x === 'string' && STANDARD.includes(x as string)) : [],
+    };
+  } catch {
+    return { reihenfolge: STANDARD, breit: [] };
+  }
+}
 
 const REIFEGRADE = ['Idee', 'Konzept', 'Prototyp', 'Pilotbetrieb', 'Produktiv', 'Skalierung'];
 const IM_VERFAHREN: Vergabe['status'][] = ['Vorbereitung', 'Veröffentlichung', 'Angebotsphase', 'Prüfung'];
@@ -60,43 +82,71 @@ export default function LightCockpit({
         .filter((f) => !f.erledigt && ['ueberfaellig', 'heute', 'woche', 'monat'].includes(fristLage(f, heuteISO)))
         .sort((a, b) => a.datum.localeCompare(b.datum))
         .slice(0, 7),
-    [fristen, heuteISO]
+    [fristen, heuteISO],
   );
   const fristenUeber = fristen.filter((f) => !f.erledigt && fristLage(f, heuteISO) === 'ueberfaellig').length;
   const fristen7 = fristen.filter((f) => !f.erledigt && ['heute', 'woche'].includes(fristLage(f, heuteISO))).length;
   const fristenMonate = useMemo(() => fristenJeMonat(fristen, heuteISO), [fristen, heuteISO]);
   const aufgabenFaellig = useMemo(() => aufgabenNachFaelligkeit(tasks, heuteISO), [tasks, heuteISO]);
   const [trophaeenOffen, setTrophaeenOffen] = useState(false);
+  const [anordnung, setAnordnung] = useState<Anordnung>(ladeAnordnung);
+  const [bearbeiten, setBearbeiten] = useState(false);
+  const istStandard = anordnung.reihenfolge.join() === STANDARD.join() && anordnung.breit.length === 0;
+  const speichere = (neu: Anordnung) => {
+    setAnordnung(neu);
+    try {
+      if (neu.reihenfolge.join() === STANDARD.join() && neu.breit.length === 0) localStorage.removeItem(LAYOUT_KEY);
+      else localStorage.setItem(LAYOUT_KEY, JSON.stringify(neu));
+    } catch {
+      /* Speicher voll oder gesperrt: Anordnung gilt dann nur bis zum Neuladen */
+    }
+  };
+  useEffect(() => {
+    if (!bearbeiten) return;
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setBearbeiten(false);
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [bearbeiten]);
   const reife = REIFEGRADE.map((r) => ({ r, n: usecases.filter((u) => u.reifegrad === r).length }));
   const maxReife = Math.max(1, ...reife.map((x) => x.n));
   const imVerfahren = vergaben.filter((v) => IM_VERFAHREN.includes(v.status)).length;
   const beauftragt = vergaben.filter((v) => v.status === 'Zuschlag').length;
   const ohneZuordnung = rechnungen.filter((r) => !r.useCaseId && !r.vergabeId && !(r.bezuege && r.bezuege.length)).length;
   const nichtUebergeben = rechnungen.filter((r) => !r.uebergebenAm).length;
-  const meilensteine = [...pm.meilensteine].filter((m) => !m.erledigt).sort((a, b) => a.datum.localeCompare(b.datum)).slice(0, 5);
+  const meilensteine = [...pm.meilensteine]
+    .filter((m) => !m.erledigt)
+    .sort((a, b) => a.datum.localeCompare(b.datum))
+    .slice(0, 5);
 
-  return (
-    <div className="space-y-6">
-      <PageHeader titel="Projektcockpit" untertitel="Aufgaben, Fristen, Use Cases und Vergaben auf einen Blick. Finanzcontrolling, Gehälter und Mittelabrufe liegen beim Finanzteam und sind in dieser Version nicht enthalten." />
-
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 [&>*]:min-w-0">
-        <button type="button" onClick={() => onNavigate('aufgaben')} className="text-left cursor-pointer">
-          <Kachel label="Offene Aufgaben" wert={offen.length} sub={`${eingang} im Eingang · ${ueberfaellig} überfällig`} ton={ueberfaellig ? 'warn' : 'neutral'} />
-        </button>
-        <button type="button" onClick={() => onNavigate('fristen')} className="text-left cursor-pointer">
-          <Kachel label="Überfällige Fristen" wert={fristenUeber} sub={`${fristen7} in den nächsten 7 Tagen`} ton={fristenUeber ? 'kritisch' : fristen7 ? 'warn' : 'gut'} />
-        </button>
-        <button type="button" onClick={() => onNavigate('vergaben')} className="text-left cursor-pointer">
-          <Kachel label="Laufende Vergaben" wert={imVerfahren + beauftragt} sub={`${imVerfahren} im Verfahren · ${beauftragt} beauftragt`} />
-        </button>
-        <button type="button" onClick={() => onNavigate('rechnungen')} className="text-left cursor-pointer">
-          <Kachel label="Rechnungen abgelegt" wert={rechnungen.length} sub={`${ohneZuordnung} ohne Zuordnung · ${nichtUebergeben} nicht übergeben`} ton={ohneZuordnung ? 'warn' : 'neutral'} />
-        </button>
-      </div>
-
-      {spielstand && <AufgabenSpielLeiste s={spielstand} onZiel={onZiel} />}
-
-      <div className="grid gap-5 grid-cols-1 xl:grid-cols-[3fr_2fr] [&>*]:min-w-0">
+  const fenster: Fenster[] = [
+    {
+      id: 'kennzahlen',
+      titel: 'Kennzahlen',
+      breite: 'voll',
+      fest: true,
+      inhalt: (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 [&>*]:min-w-0">
+          <button type="button" onClick={() => onNavigate('aufgaben')} className="text-left cursor-pointer">
+            <Kachel label="Offene Aufgaben" wert={offen.length} sub={`${eingang} im Eingang · ${ueberfaellig} überfällig`} ton={ueberfaellig ? 'warn' : 'neutral'} />
+          </button>
+          <button type="button" onClick={() => onNavigate('fristen')} className="text-left cursor-pointer">
+            <Kachel label="Überfällige Fristen" wert={fristenUeber} sub={`${fristen7} in den nächsten 7 Tagen`} ton={fristenUeber ? 'kritisch' : fristen7 ? 'warn' : 'gut'} />
+          </button>
+          <button type="button" onClick={() => onNavigate('vergaben')} className="text-left cursor-pointer">
+            <Kachel label="Laufende Vergaben" wert={imVerfahren + beauftragt} sub={`${imVerfahren} im Verfahren · ${beauftragt} beauftragt`} />
+          </button>
+          <button type="button" onClick={() => onNavigate('rechnungen')} className="text-left cursor-pointer">
+            <Kachel label="Rechnungen abgelegt" wert={rechnungen.length} sub={`${ohneZuordnung} ohne Zuordnung · ${nichtUebergeben} nicht übergeben`} ton={ohneZuordnung ? 'warn' : 'neutral'} />
+          </button>
+        </div>
+      ),
+    },
+    ...(spielstand ? [{ id: 'spiel', titel: 'Tagesziel & Serie', breite: 'voll' as const, fest: true, inhalt: <AufgabenSpielLeiste s={spielstand} onZiel={onZiel} /> }] : []),
+    {
+      id: 'fristenDiagramm',
+      titel: 'Offene Fristen je Monat',
+      breite: 'halb',
+      inhalt: (
         <Karte>
           <SaeulenDiagramm
             titel="Offene Fristen je Monat"
@@ -109,6 +159,13 @@ export default function LightCockpit({
             leerText="Keine offenen Fristen im Zeitraum."
           />
         </Karte>
+      ),
+    },
+    {
+      id: 'aufgabenDiagramm',
+      titel: 'Offene Aufgaben nach Fälligkeit',
+      breite: 'halb',
+      inhalt: (
         <Karte>
           <SaeulenDiagramm
             titel="Offene Aufgaben nach Fälligkeit"
@@ -120,9 +177,13 @@ export default function LightCockpit({
             leerText="Keine offenen Aufgaben."
           />
         </Karte>
-      </div>
-
-      <div className="grid gap-5 grid-cols-1 xl:grid-cols-2 [&>*]:min-w-0">
+      ),
+    },
+    {
+      id: 'naechsteFristen',
+      titel: 'Nächste Fristen',
+      breite: 'halb',
+      inhalt: (
         <Karte
           titel={
             <span className="inline-flex items-center gap-1.5">
@@ -144,7 +205,9 @@ export default function LightCockpit({
                 return (
                   <li key={f.id}>
                     <button type="button" onClick={() => onNavigate(f.targetPage)} className="w-full text-left py-2 flex items-center gap-3 cursor-pointer hover:bg-zinc-50 rounded-md px-1">
-                      <span className={`text-xs tabular-nums w-20 shrink-0 ${lage === 'ueberfaellig' ? 'text-red-700 font-semibold' : lage === 'heute' ? 'text-amber-800 font-semibold' : 'text-zinc-600'}`}>
+                      <span
+                        className={`text-xs tabular-nums w-20 shrink-0 ${lage === 'ueberfaellig' ? 'text-red-700 font-semibold' : lage === 'heute' ? 'text-amber-800 font-semibold' : 'text-zinc-600'}`}
+                      >
                         {lage === 'ueberfaellig' ? `vor ${-tageBis(f.datum, heuteISO)} T.` : lage === 'heute' ? 'heute' : datumDE(f.datum)}
                       </span>
                       <span className="flex-1 min-w-0">
@@ -158,7 +221,13 @@ export default function LightCockpit({
             </ul>
           )}
         </Karte>
-
+      ),
+    },
+    {
+      id: 'usecases',
+      titel: 'Use Cases nach Reifegrad',
+      breite: 'halb',
+      inhalt: (
         <Karte
           titel="Use Cases nach Reifegrad"
           aktion={
@@ -180,7 +249,13 @@ export default function LightCockpit({
           </ul>
           <p className="text-xs text-zinc-500 mt-3">{usecases.length} Use Cases insgesamt.</p>
         </Karte>
-
+      ),
+    },
+    {
+      id: 'meilensteine',
+      titel: 'Nächste Meilensteine',
+      breite: 'halb',
+      inhalt: (
         <Karte
           titel={
             <span className="inline-flex items-center gap-1.5">
@@ -206,7 +281,13 @@ export default function LightCockpit({
             </ul>
           )}
         </Karte>
-
+      ),
+    },
+    {
+      id: 'rechnungen',
+      titel: 'Rechnungsablage',
+      breite: 'halb',
+      inhalt: (
         <Karte
           titel={
             <span className="inline-flex items-center gap-1.5">
@@ -230,69 +311,128 @@ export default function LightCockpit({
                   <li key={r.id} className="flex items-center gap-3 text-sm">
                     <span className="text-xs tabular-nums w-20 shrink-0 text-zinc-600">{datumDE(r.rechnungsdatum)}</span>
                     <span className="flex-1 min-w-0 truncate text-zinc-800">{r.rechnungssteller}</span>
-                    {r.uebergebenAm ? <span className="text-xs text-emerald-700">übergeben</span> : <span className="text-xs text-amber-800 inline-flex items-center gap-1"><Inbox className="w-3 h-3" /> offen</span>}
+                    {r.uebergebenAm ? (
+                      <span className="text-xs text-emerald-700">übergeben</span>
+                    ) : (
+                      <span className="text-xs text-amber-800 inline-flex items-center gap-1">
+                        <Inbox className="w-3 h-3" /> offen
+                      </span>
+                    )}
                   </li>
                 ))}
             </ul>
           )}
         </Karte>
-      </div>
+      ),
+    },
+    {
+      id: 'karte',
+      titel: 'Transformations-Karte',
+      breite: 'voll',
+      fest: true,
+      inhalt: (
+        <HexTransformationMap
+          usecases={usecases}
+          vergaben={vergaben}
+          oekoprofitCheckups={oekoprofitCheckups}
+          setSelectedUseCaseId={(id) => id !== null && onOpenUseCase(id)}
+          onSelectUseCase={onOpenUseCase}
+          onUpdateUseCase={onUpdateUseCase}
+        />
+      ),
+    },
+    ...(achievements
+      ? [
+          {
+            id: 'trophaeen',
+            titel: 'Trophäenschrank',
+            breite: 'voll' as const,
+            fest: true,
+            inhalt: (
+              <section className="bg-white rounded-xl border border-zinc-200">
+                <button
+                  type="button"
+                  onClick={() => setTrophaeenOffen((o) => !o)}
+                  aria-expanded={trophaeenOffen}
+                  className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left cursor-pointer hover:bg-zinc-50/60 rounded-xl"
+                >
+                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-zs-blau-schwarz">
+                    <Trophy className="w-4 h-4 text-amber-600" aria-hidden="true" /> Trophäenschrank
+                  </span>
+                  <span className="inline-flex items-center gap-3">
+                    <span className="text-xs text-zinc-600 tabular-nums">
+                      {achievements.filter((a) => a.unlocked).length} / {achievements.length} freigeschaltet
+                    </span>
+                    <span className="hidden sm:block w-28 h-1.5 rounded-full bg-zinc-100 overflow-hidden" aria-hidden="true">
+                      <span className="block h-full bg-amber-500 rounded-full" style={{ width: `${(achievements.filter((a) => a.unlocked).length / Math.max(1, achievements.length)) * 100}%` }} />
+                    </span>
+                    <ChevronDown className={`w-4 h-4 text-zinc-500 transition-transform ${trophaeenOffen ? 'rotate-180' : ''}`} aria-hidden="true" />
+                  </span>
+                </button>
+                {trophaeenOffen && (
+                  <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 px-5 pb-5 pt-1 border-t border-zinc-100">
+                    {achievements.map((a) => {
+                      const verdeckt = a.hidden && !a.unlocked;
+                      const stil = a.tier ? TIER_STYLE[a.tier] : null;
+                      return (
+                        <li key={a.id} className={`rounded-lg border p-3 ${a.unlocked ? (stil?.ring ?? 'border-emerald-300') : 'border-zinc-200 bg-zinc-50/60'}`}>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className={`text-sm font-semibold ${a.unlocked ? 'text-zs-blau-schwarz' : 'text-zinc-600'}`}>{verdeckt ? 'Verstecktes Abzeichen' : a.title}</span>
+                            {a.tier ? (
+                              <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${stil?.badge}`}>{TIER_LABEL[a.tier]}</span>
+                            ) : !a.unlocked ? (
+                              <Lock className="w-3.5 h-3.5 text-zinc-400" aria-label="noch gesperrt" />
+                            ) : null}
+                          </div>
+                          <div className="text-xs text-zinc-500 mt-0.5">{a.category}</div>
+                          <p className="text-xs text-zinc-700 mt-1.5">{verdeckt ? 'Wird bei Freischaltung sichtbar.' : a.description}</p>
+                          {!verdeckt && <p className="text-xs text-zinc-600 mt-1 tabular-nums">{a.progressLabel}</p>}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
+            ),
+          },
+        ]
+      : []),
+  ];
+  const sichtbar = new Set(fenster.map((f) => f.id));
+  const reihenfolge = anordnung.reihenfolge.filter((id) => sichtbar.has(id));
 
-      <HexTransformationMap
-        usecases={usecases}
-        vergaben={vergaben}
-        oekoprofitCheckups={oekoprofitCheckups}
-        setSelectedUseCaseId={(id) => id !== null && onOpenUseCase(id)}
-        onSelectUseCase={onOpenUseCase}
-        onUpdateUseCase={onUpdateUseCase}
-      />
-
-      {achievements && (
-        <section className="bg-white rounded-xl border border-zinc-200">
-          <button
-            type="button"
-            onClick={() => setTrophaeenOffen((o) => !o)}
-            aria-expanded={trophaeenOffen}
-            className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left cursor-pointer hover:bg-zinc-50/60 rounded-xl"
-          >
-            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-zs-blau-schwarz">
-              <Trophy className="w-4 h-4 text-amber-600" aria-hidden="true" /> Trophäenschrank
-            </span>
-            <span className="inline-flex items-center gap-3">
-              <span className="text-xs text-zinc-600 tabular-nums">
-                {achievements.filter((a) => a.unlocked).length} / {achievements.length} freigeschaltet
-              </span>
-              <span className="hidden sm:block w-28 h-1.5 rounded-full bg-zinc-100 overflow-hidden" aria-hidden="true">
-                <span className="block h-full bg-amber-500 rounded-full" style={{ width: `${(achievements.filter((a) => a.unlocked).length / Math.max(1, achievements.length)) * 100}%` }} />
-              </span>
-              <ChevronDown className={`w-4 h-4 text-zinc-500 transition-transform ${trophaeenOffen ? 'rotate-180' : ''}`} aria-hidden="true" />
-            </span>
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        titel="Projektcockpit"
+        untertitel="Aufgaben, Fristen, Use Cases und Vergaben auf einen Blick. Finanzcontrolling, Gehälter und Mittelabrufe liegen beim Finanzteam und sind in dieser Version nicht enthalten."
+      >
+        {bearbeiten && !istStandard && (
+          <button type="button" onClick={() => speichere({ reihenfolge: STANDARD, breit: [] })} className={btnSekundaer}>
+            <RotateCcw className="w-4 h-4" aria-hidden="true" /> Standard wiederherstellen
           </button>
-          {trophaeenOffen && (
-          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 px-5 pb-5 pt-1 border-t border-zinc-100">
-            {achievements.map((a) => {
-              const verdeckt = a.hidden && !a.unlocked;
-              const stil = a.tier ? TIER_STYLE[a.tier] : null;
-              return (
-                <li key={a.id} className={`rounded-lg border p-3 ${a.unlocked ? stil?.ring ?? 'border-emerald-300' : 'border-zinc-200 bg-zinc-50/60'}`}>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className={`text-sm font-semibold ${a.unlocked ? 'text-zs-blau-schwarz' : 'text-zinc-600'}`}>{verdeckt ? 'Verstecktes Abzeichen' : a.title}</span>
-                    {a.tier ? (
-                      <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${stil?.badge}`}>{TIER_LABEL[a.tier]}</span>
-                    ) : !a.unlocked ? (
-                      <Lock className="w-3.5 h-3.5 text-zinc-400" aria-label="noch gesperrt" />
-                    ) : null}
-                  </div>
-                  <div className="text-xs text-zinc-500 mt-0.5">{a.category}</div>
-                  <p className="text-xs text-zinc-700 mt-1.5">{verdeckt ? 'Wird bei Freischaltung sichtbar.' : a.description}</p>
-                  {!verdeckt && <p className="text-xs text-zinc-600 mt-1 tabular-nums">{a.progressLabel}</p>}
-                </li>
-              );
-            })}
-          </ul>
-          )}
-        </section>
+        )}
+        <button type="button" onClick={() => setBearbeiten((b) => !b)} aria-pressed={bearbeiten} className={bearbeiten ? btnPrimaer : btnSekundaer}>
+          {bearbeiten ? <Check className="w-4 h-4" aria-hidden="true" /> : <LayoutGrid className="w-4 h-4" aria-hidden="true" />}
+          {bearbeiten ? 'Fertig' : 'Anordnen'}
+        </button>
+      </PageHeader>
+
+      {bearbeiten && (
+        <p className="text-sm text-petrol-dark bg-petrol/5 border border-petrol/20 rounded-xl px-4 py-3">
+          Fenster ziehen oder mit den Pfeilen verschieben: ← → eine Position, ↑ ↓ eine Zeile. Das Raster füllt sich Zeile für Zeile von links nach rechts. Die Anordnung wird in diesem Browser
+          gespeichert.
+        </p>
       )}
+
+      <CockpitRaster
+        fenster={fenster}
+        reihenfolge={reihenfolge}
+        breit={anordnung.breit}
+        bearbeiten={bearbeiten}
+        onReihenfolge={(neu) => speichere({ ...anordnung, reihenfolge: ersetzeSichtbare(anordnung.reihenfolge, neu) })}
+        onBreit={(id, voll) => speichere({ ...anordnung, breit: voll ? [...anordnung.breit, id] : anordnung.breit.filter((x) => x !== id) })}
+      />
     </div>
   );
 }
