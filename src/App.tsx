@@ -343,6 +343,7 @@ export default function App() {
       }),
     [vergaben, oekoprofitCheckups, tasks, usecases, pmDaten.kontakte, partners]
   );
+  const seitenTitel = LIGHT_NAV.flatMap((g) => g.items).find((i) => i.key === activePage)?.label ?? 'Projektcockpit';
   const belegeBedarf = useMemo(() => belegeHandlungsbedarf(rechnungen, heuteLokalISO()), [rechnungen]);
   const fristenDringend = useMemo(() => {
     const heute = heuteLokalISO();
@@ -1519,18 +1520,28 @@ export default function App() {
       {/* ── SIDEBAR NAVIGATION (hidden cleanly in Boardroom mode or Print) ── */}
       {!settings.boardroomMode && (
         <aside
-          className={`fixed inset-y-0 left-0 z-30 w-64 shrink-0 bg-[#041422] text-zinc-300 border-r border-[#1b2f42] flex flex-col justify-between transform transition-transform duration-300 xl:translate-x-0 xl:static xl:h-screen print:hidden ${
+          className={`fixed inset-y-0 left-0 z-30 w-64 shrink-0 bg-[#041422] text-zinc-300 border-r border-[#1b2f42] flex flex-col justify-between transform transition-transform duration-300 xl:translate-x-0 xl:relative xl:h-screen print:hidden overflow-hidden ${
             sidebarOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
-          <div className="flex flex-col h-full overflow-y-auto overflow-x-hidden scrollbar-thin">
-            {/* Logo and branding */}
-            <div className="p-6">
-              <div className="text-zs-signal-gelb font-bold text-xl tracking-tighter">ZUKUNFTSSTOFF</div>
-              <div className="text-xs uppercase tracking-widest text-[#58B49D] font-bold opacity-80">
-                Made in Düren • MiD-PCT
+          {/* Atmosphäre: Petrol-Schimmer und Sechseck-Textur hinter der Marke */}
+          <div aria-hidden="true" className="absolute inset-x-0 top-0 h-80 bg-[radial-gradient(120%_70%_at_0%_0%,rgba(14,90,99,0.55),transparent_70%)]" />
+          <div aria-hidden="true" className="hex-textur absolute inset-x-0 top-0 h-80" />
+          <div className="relative flex flex-col h-full overflow-y-auto overflow-x-hidden scrollbar-thin">
+            {/* Marke */}
+            <div className="px-6 pt-6 pb-5">
+              <div className="flex items-center gap-2.5">
+                <svg viewBox="0 0 24 28" className="w-6 h-7 shrink-0" aria-hidden="true">
+                  <path d="M12 1.5 22.5 7.5v13L12 26.5 1.5 20.5v-13Z" fill="none" stroke="var(--color-zs-signal-gelb)" strokeWidth="1.8" strokeLinejoin="round" />
+                  <path d="M12 8.5 16.5 11v6L12 19.5 7.5 17v-6Z" fill="var(--color-zs-signal-gelb)" />
+                </svg>
+                <div className="min-w-0">
+                  <div className="text-zs-signal-gelb font-bold text-[17px] leading-none tracking-[-0.04em]">ZUKUNFTSSTOFF</div>
+                  <div className="text-[10px] uppercase tracking-[0.16em] text-[#7cc7b3] font-semibold mt-1.5">Made in Düren · MiD-PCT</div>
+                </div>
               </div>
-              <div className="mt-2 inline-flex items-center rounded-md bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-white/85">
+              <div className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-white/85">
+                <span className="w-1.5 h-1.5 rounded-full bg-zs-signal-gelb" aria-hidden="true" />
                 Light · Projektmanagement
               </div>
             </div>
@@ -1552,7 +1563,7 @@ export default function App() {
             <div className="py-2 px-1 flex-1">
               {LIGHT_NAV.map((gruppe, gi) => (
                 <div key={gruppe.titel}>
-                  <span className={`px-5 pt-2 pb-1.5 block text-xs font-medium text-white/45 ${gi > 0 ? 'mt-4' : ''}`}>{gruppe.titel}</span>
+                  <span className={`ueberzeile px-5 pt-2 pb-2 block text-white/60 ${gi > 0 ? 'mt-5' : ''}`}>{gruppe.titel}</span>
                   <nav className="space-y-0.5">
                     {gruppe.items.map((item) => {
                       const Icon = item.icon;
@@ -1563,13 +1574,13 @@ export default function App() {
                           key={item.key}
                           onClick={() => navigateDirectFromMenu(item.key)}
                           aria-current={isSelected ? 'page' : undefined}
-                          className={`w-full flex items-center gap-3 px-5 py-2 rounded-lg text-[13px] font-medium transition cursor-pointer ${
+                          className={`group/nav w-full flex items-center gap-3 px-5 py-2 rounded-lg text-[13px] font-medium transition cursor-pointer ${
                             isSelected
-                              ? 'bg-white/10 text-white shadow-[inset_3px_0_0_var(--color-zs-signal-gelb)]'
-                              : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                              ? 'bg-gradient-to-r from-white/[0.11] to-white/[0.03] text-white shadow-[inset_3px_0_0_var(--color-zs-signal-gelb)]'
+                              : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
                           }`}
                         >
-                          <Icon className="w-4 h-4 shrink-0" />
+                          <Icon className={`w-4 h-4 shrink-0 transition-colors ${isSelected ? 'text-zs-signal-gelb' : 'text-zinc-500 group-hover/nav:text-zinc-300'}`} />
                           <span className="text-left flex-1">{item.label}</span>
                           {!!badge && (
                             <span
@@ -1598,9 +1609,10 @@ export default function App() {
           </div>
 
           {/* Sidebar Footer */}
-          <div className="p-4 border-t border-[#112435] bg-[#020d18]/45 text-xs text-zinc-400 leading-snug">
-            <div>Light-Version · ohne Finanzcontrolling</div>
-            <div className="text-xs text-[#58B49D] font-semibold mt-1">WIN.DN GmbH &middot; Düren</div>
+          <div className="relative px-6 py-4 border-t border-white/[0.07] text-[11px] text-zinc-400 leading-snug">
+            <div className="font-mono text-zinc-300 tracking-tight">FKZ {PROFI_STARK_FKZ}</div>
+            <div className="mt-1">Light-Version · ohne Finanzcontrolling</div>
+            <div className="text-[#7cc7b3] font-semibold mt-0.5">WIN.DN GmbH &middot; Düren</div>
           </div>
         </aside>
       )}
@@ -1608,7 +1620,7 @@ export default function App() {
       {/* Main viewport area */}
       <div className="flex-grow flex flex-col min-h-screen lg:h-screen overflow-hidden">
         {/* ── CENTRAL SUB-HEADER CONTROLS ── */}
-        <header className="bg-white border-b border-zinc-200/90 h-16 px-4 lg:px-6 flex items-center justify-between z-10 print:hidden shrink-0 gap-3">
+        <header className="bg-white/85 backdrop-blur-md supports-[backdrop-filter]:bg-white/70 border-b border-zinc-200/80 h-16 px-4 lg:px-6 flex items-center justify-between z-10 print:hidden shrink-0 gap-3">
           <div className="flex items-center gap-3">
             {!settings.boardroomMode && (
               <button
@@ -1631,7 +1643,11 @@ export default function App() {
               </div>
             )}
 
-            <span className="text-sm font-medium text-zs-blau-schwarz hidden sm:inline">MiD-PCT Light</span>
+            <nav aria-label="Brotkrumen" className="hidden sm:flex items-center gap-2 text-sm min-w-0">
+              <span className="text-zinc-500">MiD-PCT Light</span>
+              <span className="text-zinc-300" aria-hidden="true">/</span>
+              <span className="font-semibold text-zs-blau-schwarz truncate" aria-current="page">{seitenTitel}</span>
+            </nav>
           </div>
 
           <div className="flex items-center gap-2">
@@ -1733,9 +1749,12 @@ export default function App() {
               <span>Neue Aufgabe</span>
             </button>
 
-            <div className="hidden xl:flex items-center gap-1.5 text-xs text-zinc-500 pl-3 ml-1 border-l border-zinc-200">
-              <span className="font-mono font-medium text-zinc-700">FKZ {PROFI_STARK_FKZ}</span>
-            </div>
+            {settings.boardroomMode && (
+              <div className="hidden xl:flex items-center text-xs pl-3 ml-1 border-l border-zinc-200">
+                <span className="font-mono font-medium text-zinc-700">FKZ {PROFI_STARK_FKZ}</span>
+              </div>
+            )}
+
           </div>
         </header>
 

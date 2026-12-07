@@ -21,6 +21,14 @@ Rechnungen werden trotzdem als PDF abgelegt, zugeordnet und an das Finanzteam ü
 Entfernt gegenüber der Vollversion: Budget, Personalkosten, Mittelabrufe/ZA, Liquidität, TVöD-Rechner,
 Förderrecht & Prüfung, KI-PDF- und Excel-Importer.
 
+## Gestaltung
+
+Markenbild Zukunftsstoff: Petrol als Fläche, Signalgelb als sparsamer Akzent, Fraunces für Überschriften und große Kennzahlen,
+Instrument Sans für Text. Das Sechseck der Transformations-Karte kehrt als feine Textur in Seitenleiste und Lagebild wieder
+(`.hex-textur` in `src/index.css`). Das Cockpit öffnet mit dem **Lagebild** (`src/components/ui/Lagebild.tsx`):
+Datum und Kalenderwoche, Handlungsbedarf als anklickbare Punkte und die Projektuhr über die Laufzeit 04/2025–03/2029
+mit Meilensteinen (`src/lagebild.ts`, getestet). Kennzahl-Kacheln zeigen ihren Status mit Balken **und** Symbol, nie nur über die Farbe.
+
 ## Wiederkehrende Aufgaben
 
 In der Detailansicht einer Aufgabe: Wiederholung wöchentlich, alle 2 Wochen, monatlich, quartalsweise oder jährlich.

@@ -99,7 +99,7 @@ export default function CockpitRaster({
 
   return (
     <div ref={wurzel} className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-      {reihenfolge.map((id) => {
+      {reihenfolge.map((id, index) => {
         const f = nachId.get(id);
         const p = platz.get(id);
         if (!f || !p) return null;
@@ -109,6 +109,7 @@ export default function CockpitRaster({
           <div
             key={id}
             data-fenster={id}
+            style={{ ['--i' as string]: index }}
             className={`relative min-w-0 flex flex-col ${p.span === 2 ? 'xl:col-span-2' : ''} ${
               bearbeiten ? `rounded-2xl p-2 -m-2 outline-2 outline-offset-0 transition-colors ${istZiel ? 'outline-petrol bg-petrol/10' : 'outline-dashed outline-petrol/40 bg-petrol/[0.03]'} ${gezogen === id ? 'opacity-40' : ''}` : ''
             }`}

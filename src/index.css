@@ -125,6 +125,12 @@
   }
 }
 
+@keyframes wachsen {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -202,6 +208,62 @@ select.status-pill[data-tone="neutral"] { background-color: #f1f1f2; color: #525
 .page-stagger > * > *:nth-child(4) { animation-delay: 180ms; }
 .page-stagger > * > *:nth-child(5) { animation-delay: 240ms; }
 .page-stagger > * > *:nth-child(n+6) { animation-delay: 300ms; }
+
+/* ── Logbuch Rur-Korridor: Sechseck-Textur (Motiv der Transformations-Karte) ──
+   Als eigenes, absolut positioniertes Element (aria-hidden) in dunklen Flächen verwenden.
+   Die Maske lässt das Muster zur Mitte hin auslaufen, damit Text darüber ruhig bleibt. */
+.hex-textur {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24.25' height='42' viewBox='0 0 24.25 42'%3E%3Cpath fill='none' stroke='%23ffffff' stroke-width='0.8' d='M12.12 0.00 L24.25 7.00 L24.25 21.00 L12.12 28.00 L0.00 21.00 L0.00 7.00Z M0.00 21.00 L12.12 28.00 L12.12 42.00 L0.00 49.00 L-12.12 42.00 L-12.12 28.00Z M24.25 21.00 L36.37 28.00 L36.37 42.00 L24.25 49.00 L12.12 42.00 L12.12 28.00Z M0.00 -21.00 L12.12 -14.00 L12.12 0.00 L0.00 7.00 L-12.12 0.00 L-12.12 -14.00Z M24.25 -21.00 L36.37 -14.00 L36.37 0.00 L24.25 7.00 L12.12 0.00 L12.12 -14.00Z'/%3E%3C/svg%3E");
+  background-size: 24.25px 42px;
+  opacity: 0.07;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(120% 90% at 100% 0%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(120% 90% at 100% 0%, #000 0%, transparent 70%);
+}
+.hex-textur-hell {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24.25' height='42' viewBox='0 0 24.25 42'%3E%3Cpath fill='none' stroke='%230E5A63' stroke-width='0.8' d='M12.12 0.00 L24.25 7.00 L24.25 21.00 L12.12 28.00 L0.00 21.00 L0.00 7.00Z M0.00 21.00 L12.12 28.00 L12.12 42.00 L0.00 49.00 L-12.12 42.00 L-12.12 28.00Z M24.25 21.00 L36.37 28.00 L36.37 42.00 L24.25 49.00 L12.12 42.00 L12.12 28.00Z M0.00 -21.00 L12.12 -14.00 L12.12 0.00 L0.00 7.00 L-12.12 0.00 L-12.12 -14.00Z M24.25 -21.00 L36.37 -14.00 L36.37 0.00 L24.25 7.00 L12.12 0.00 L12.12 -14.00Z'/%3E%3C/svg%3E");
+  background-size: 24.25px 42px;
+  opacity: 0.08;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+  mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+}
+
+/* Flächen: eine Karte liegt leicht auf dem Papier, interaktive heben sich beim Überfahren */
+.flaeche {
+  box-shadow: 0 1px 0 rgba(4, 20, 34, 0.03), 0 1px 3px -1px rgba(4, 20, 34, 0.06);
+}
+.flaeche-hover {
+  transition: box-shadow 200ms var(--ease-emphasized), transform 200ms var(--ease-emphasized), border-color 200ms var(--ease-emphasized);
+}
+.group:hover .flaeche-hover,
+.group:focus-visible .flaeche-hover {
+  box-shadow: 0 1px 0 rgba(4, 20, 34, 0.03), 0 10px 24px -12px rgba(4, 20, 34, 0.22);
+  transform: translateY(-1px);
+}
+
+/* Große Kennzahl in Fraunces: Ziffern mit fester Breite, optische Größe für Display */
+.kennzahl {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+/* Kleine Überzeile in Versalien */
+.ueberzeile {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Cockpit-Fenster gestaffelt einblenden (nur beim ersten Erscheinen, Reihenfolge per --i) */
+.page-stagger [data-fenster] {
+  animation: fadeIn 0.45s var(--ease-emphasized) backwards;
+  animation-delay: calc(140ms + var(--i, 0) * 55ms);
+}
 
 /* Tactile Papercut / Cardstock Surface Language */
 .cardstock {

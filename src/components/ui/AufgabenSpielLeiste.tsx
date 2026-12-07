@@ -10,7 +10,7 @@ export default function AufgabenSpielLeiste({ s, onZiel }: { s: Spielstand; onZi
   const anteil = Math.min(1, s.heute / s.ziel);
   const fehlt = Math.max(0, s.ziel - s.heute);
   return (
-    <section aria-label="Fortschritt" className="grid gap-px rounded-xl border border-zinc-200 bg-zinc-200 overflow-hidden md:grid-cols-3">
+    <section aria-label="Fortschritt" className="grid gap-px rounded-xl border border-zinc-200 bg-zinc-200 overflow-hidden md:grid-cols-3 flaeche">
       {/* Tagesziel */}
       <div className="bg-white p-4 flex items-center gap-4">
         <div className="relative w-14 h-14 shrink-0">

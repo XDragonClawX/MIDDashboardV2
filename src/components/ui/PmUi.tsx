@@ -1,13 +1,15 @@
 import type { ReactNode } from 'react';
+import { ArrowUpRight, CircleAlert, CircleCheck, TriangleAlert } from 'lucide-react';
 
 /** Gemeinsame Bausteine der Projektleitungs-Seiten (Förderrecht, Steuerung, Netzwerk). */
 
-export function PageHeader({ titel, untertitel, children }: { titel: string; untertitel: string; children?: ReactNode }) {
+export function PageHeader({ titel, untertitel, ueberzeile, children }: { titel: string; untertitel: string; ueberzeile?: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
       <div>
-        <h1 className="font-display text-3xl font-semibold text-zs-blau-schwarz tracking-tight">{titel}</h1>
-        <p className="text-xs text-zinc-500 mt-1 max-w-3xl">{untertitel}</p>
+        {ueberzeile && <div className="ueberzeile text-petrol mb-2">{ueberzeile}</div>}
+        <h1 className="font-display text-3xl md:text-[2.25rem] font-medium leading-[1.05] text-zs-blau-schwarz">{titel}</h1>
+        <p className="text-[13px] leading-relaxed text-zinc-600 mt-2 max-w-3xl">{untertitel}</p>
       </div>
       {children && <div className="flex flex-wrap gap-2 self-start md:self-auto">{children}</div>}
     </div>
@@ -48,13 +50,34 @@ export function Tabs<T extends string>({
   );
 }
 
+/** Status einer Kennzahl: farbiger Balken oben plus Symbol mit Text, nie nur Farbe. */
+const TON_STIL: Record<Ton, { balken: string; icon: typeof CircleCheck | null; farbe: string; text: string }> = {
+  neutral: { balken: '', icon: null, farbe: '', text: '' },
+  gut: { balken: 'bg-emerald-500', icon: CircleCheck, farbe: 'text-emerald-700', text: 'in Ordnung' },
+  warn: { balken: 'bg-amber-400', icon: TriangleAlert, farbe: 'text-amber-700', text: 'Achtung' },
+  kritisch: { balken: 'bg-red-500', icon: CircleAlert, farbe: 'text-red-700', text: 'kritisch' },
+};
+
+/**
+ * Kennzahl-Kachel. Steht sie in einem Element mit `group` (z. B. einem Button),
+ * hebt sie sich beim Überfahren und zeigt einen Pfeil.
+ */
 export function Kachel({ label, wert, sub, ton = 'neutral' }: { label: string; wert: ReactNode; sub?: ReactNode; ton?: Ton }) {
-  const rand = { neutral: 'border-zinc-200', gut: 'border-emerald-200', warn: 'border-amber-300', kritisch: 'border-red-300' }[ton];
+  const t = TON_STIL[ton];
+  const Icon = t.icon;
   return (
-    <div className={`bg-white rounded-xl border ${rand} p-5`}>
-      <div className="text-xs font-medium text-zinc-500">{label}</div>
-      <div className="text-3xl font-medium tracking-tight tabular-nums text-zs-blau-schwarz mt-2">{wert}</div>
-      {sub && <div className="text-xs text-zinc-500 mt-1">{sub}</div>}
+    <div className="relative h-full bg-white rounded-xl border border-zinc-200 p-5 overflow-hidden flaeche flaeche-hover group-hover:border-zinc-300">
+      {t.balken && <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-[3px] ${t.balken}`} />}
+      <div className="flex items-start justify-between gap-2">
+        <div className="text-xs font-medium text-zinc-600">{label}</div>
+        {Icon && <Icon className={`w-4 h-4 shrink-0 ${t.farbe}`} role="img" aria-label={t.text} />}
+      </div>
+      <div className="kennzahl text-[2.25rem] font-medium text-zs-blau-schwarz mt-3 [overflow-wrap:anywhere]">{wert}</div>
+      {sub && <div className="text-xs leading-snug text-zinc-600 mt-2 pr-5">{sub}</div>}
+      <ArrowUpRight
+        aria-hidden="true"
+        className="absolute right-4 bottom-4 w-4 h-4 text-petrol opacity-0 -translate-x-1 translate-y-1 transition duration-200 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 group-focus-visible:opacity-100"
+      />
     </div>
   );
 }
@@ -73,10 +96,10 @@ export function Pill({ ton, children }: { ton: Ton; children: ReactNode }) {
 
 export function Karte({ titel, aktion, children, className = '' }: { titel?: ReactNode; aktion?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`bg-white rounded-xl border border-zinc-200 ${className}`}>
+    <section className={`bg-white rounded-xl border border-zinc-200 flaeche ${className}`}>
       {(titel || aktion) && (
         <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-3 border-b border-zinc-100">
-          {titel && <h2 className="text-sm font-semibold text-zs-blau-schwarz">{titel}</h2>}
+          {titel && <h2 className="text-sm font-semibold tracking-[-0.005em] text-zs-blau-schwarz">{titel}</h2>}
           {aktion}
         </div>
       )}

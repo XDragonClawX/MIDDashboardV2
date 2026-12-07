@@ -9,7 +9,12 @@ import type { Spielstand } from '../../aufgabenSpiel';
 import { istEingang } from '../../aufgaben';
 import { TIER_STYLE } from '../AchievementToast';
 import { TIER_LABEL } from '../../utils';
-import { Kachel, Karte, Leer, PageHeader, btnPrimaer, btnSekundaer } from '../ui/PmUi';
+import { Kachel, Karte, Leer } from '../ui/PmUi';
+import Lagebild from '../ui/Lagebild';
+
+/** Zweitbutton auf dunkler Fläche (Lagebild) */
+const BTN_HELL =
+  'h-9 px-3 text-sm font-medium rounded-lg border border-white/20 bg-white/[0.08] text-white hover:bg-white/[0.16] hover:border-white/35 inline-flex items-center gap-2 cursor-pointer';
 import AufgabenSpielLeiste from '../ui/AufgabenSpielLeiste';
 import HexTransformationMap from '../HexTransformationMap';
 import { datumDE } from '../../dokument';
@@ -114,7 +119,7 @@ export default function LightCockpit({
   const maxReife = Math.max(1, ...reife.map((x) => x.n));
   const imVerfahren = vergaben.filter((v) => IM_VERFAHREN.includes(v.status)).length;
   const beauftragt = vergaben.filter((v) => v.status === 'Zuschlag').length;
-  const { ohne: ohneZuordnung, liegend } = belegeHandlungsbedarf(rechnungen, heuteISO);
+  const { ohne: ohneZuordnung, liegend, gesamt: belegeGesamt } = belegeHandlungsbedarf(rechnungen, heuteISO);
   const nichtUebergeben = rechnungen.filter((r) => !r.uebergebenAm).length;
   const meilensteine = [...pm.meilensteine]
     .filter((m) => !m.erledigt)
@@ -129,16 +134,16 @@ export default function LightCockpit({
       fest: true,
       inhalt: (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 [&>*]:min-w-0">
-          <button type="button" onClick={() => onNavigate('aufgaben')} className="text-left cursor-pointer">
+          <button type="button" onClick={() => onNavigate('aufgaben')} className="group text-left cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-petrol focus-visible:outline-offset-2">
             <Kachel label="Offene Aufgaben" wert={offen.length} sub={`${eingang} im Eingang · ${ueberfaellig} überfällig`} ton={ueberfaellig ? 'warn' : 'neutral'} />
           </button>
-          <button type="button" onClick={() => onNavigate('fristen')} className="text-left cursor-pointer">
+          <button type="button" onClick={() => onNavigate('fristen')} className="group text-left cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-petrol focus-visible:outline-offset-2">
             <Kachel label="Überfällige Termine" wert={fristenUeber} sub={`ohne Aufgaben · ${fristen7} in den nächsten 7 Tagen`} ton={fristenUeber ? 'kritisch' : fristen7 ? 'warn' : 'gut'} />
           </button>
-          <button type="button" onClick={() => onNavigate('vergaben')} className="text-left cursor-pointer">
+          <button type="button" onClick={() => onNavigate('vergaben')} className="group text-left cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-petrol focus-visible:outline-offset-2">
             <Kachel label="Laufende Vergaben" wert={imVerfahren + beauftragt} sub={`${imVerfahren} im Verfahren · ${beauftragt} beauftragt`} />
           </button>
-          <button type="button" onClick={() => onNavigate('rechnungen')} className="text-left cursor-pointer">
+          <button type="button" onClick={() => onNavigate('rechnungen')} className="group text-left cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-petrol focus-visible:outline-offset-2">
             <Kachel
               label="Rechnungen abgelegt"
               wert={rechnungen.length}
@@ -411,20 +416,36 @@ export default function LightCockpit({
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        titel="Projektcockpit"
-        untertitel="Aufgaben, Fristen, Use Cases und Vergaben auf einen Blick. Finanzcontrolling, Gehälter und Mittelabrufe liegen beim Finanzteam und sind in dieser Version nicht enthalten."
-      >
-        {bearbeiten && !istStandard && (
-          <button type="button" onClick={() => speichere({ reihenfolge: STANDARD, breit: [] })} className={btnSekundaer}>
-            <RotateCcw className="w-4 h-4" aria-hidden="true" /> Standard wiederherstellen
-          </button>
-        )}
-        <button type="button" onClick={() => setBearbeiten((b) => !b)} aria-pressed={bearbeiten} className={bearbeiten ? btnPrimaer : btnSekundaer}>
-          {bearbeiten ? <Check className="w-4 h-4" aria-hidden="true" /> : <LayoutGrid className="w-4 h-4" aria-hidden="true" />}
-          {bearbeiten ? 'Fertig' : 'Anordnen'}
-        </button>
-      </PageHeader>
+      <Lagebild
+        heuteISO={heuteISO}
+        meilensteine={pm.meilensteine}
+        onMeilensteine={() => onNavigate('steuerung')}
+        hinweis="Aufgaben, Fristen, Use Cases und Vergaben auf einen Blick. Finanzcontrolling, Gehälter und Mittelabrufe liegen beim Finanzteam und sind in dieser Version nicht enthalten."
+        punkte={[
+          { key: 'aufgaben', anzahl: ueberfaellig, text: ['überfällige Aufgabe', 'überfällige Aufgaben'], ton: 'kritisch', onClick: () => onNavigate('aufgaben') },
+          { key: 'termine', anzahl: fristenUeber, text: ['überfälliger Termin', 'überfällige Termine'], ton: 'kritisch', onClick: () => onNavigate('fristen') },
+          { key: 'eingang', anzahl: eingang, text: ['Aufgabe im Eingang', 'Aufgaben im Eingang'], ton: 'warn', onClick: () => onNavigate('aufgaben') },
+          { key: 'belege', anzahl: belegeGesamt, text: ['Rechnung zu klären', 'Rechnungen zu klären'], ton: liegend ? 'kritisch' : 'warn', onClick: () => onNavigate('rechnungen') },
+        ]}
+        aktionen={
+          <>
+            {bearbeiten && !istStandard && (
+              <button type="button" onClick={() => speichere({ reihenfolge: STANDARD, breit: [] })} className={BTN_HELL}>
+                <RotateCcw className="w-4 h-4" aria-hidden="true" /> Standard wiederherstellen
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setBearbeiten((b) => !b)}
+              aria-pressed={bearbeiten}
+              className={bearbeiten ? 'h-9 px-3 text-sm font-semibold rounded-lg bg-zs-signal-gelb text-zs-blau-schwarz hover:brightness-95 inline-flex items-center gap-2 cursor-pointer' : BTN_HELL}
+            >
+              {bearbeiten ? <Check className="w-4 h-4" aria-hidden="true" /> : <LayoutGrid className="w-4 h-4" aria-hidden="true" />}
+              {bearbeiten ? 'Fertig' : 'Anordnen'}
+            </button>
+          </>
+        }
+      />
 
       {bearbeiten && (
         <p className="text-sm text-petrol-dark bg-petrol/5 border border-petrol/20 rounded-xl px-4 py-3">
