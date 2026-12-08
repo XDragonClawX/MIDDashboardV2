@@ -305,6 +305,13 @@ damit der Abgleich unabhängig davon funktioniert, von welchem Browser oder Serv
 - Fehlt das Manifest oder ein Eintrag (erster Abgleich, gelöschte Datei): kein Laden für diesen Eintrag,
   nur Speichern. *Entscheidung des Entwicklers: lieber nichts übernehmen als falsch übernehmen.*
 - Vergleich von Texten nach Normalisierung (Zeilenenden, Leerzeichen am Ende).
+- **Geleerte Werte** (Entscheidung der Projektleitung, Variante c):
+  - Datumsfelder (`frist`, `deadline`, `abgabefrist`), `kategorien` und `wiederholung`: Leeren oder Entfernen der
+    Eigenschaft gilt als Änderung und leert das Feld im Dashboard. Die Vorschau hebt das als „wird geleert“ hervor.
+  - Texte (Notizen-Bereich, `titel`) sowie Pflicht-Auswahlfelder (status, reifegrad, prioritaet) und
+    `erfolgswahrscheinlichkeit`: Leer oder entfernt gilt als „keine Änderung“; das Feld im Dashboard bleibt.
+    Hinweis in der Vorschau, damit es nicht unbemerkt bleibt.
+  - `datum` eines Meilensteins ist Pflicht und lässt sich nicht leeren (wie Texte behandelt).
 
 ### 6.3 Protokoll (GoBD)
 
