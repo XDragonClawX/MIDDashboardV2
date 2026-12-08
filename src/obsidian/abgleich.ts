@@ -60,6 +60,7 @@ export interface ProtokollEintrag {
 
 // ── Vault einlesen und Notizen zuordnen ───────────────────────────────
 
+/** uid: bei fehlerhaften Eigenschaften aus der Zeile `mid_uid:` gerettet */
 interface Notiz { pfad: string; inhalt: string; teile: NotizTeile; uid: string | null }
 
 // Nie Identität, nie Laden, nie neue Aufgabe
@@ -81,6 +82,15 @@ interface Zuordnung {
   hinweise: string[];
 }
 
+// YAML kaputt: Kennung trotzdem erkennen, damit die Notiz als kaputt gilt statt als fehlend
+function geretteteUid(text: string): string | null {
+  const t = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  if (!t.startsWith('---\n')) return null;
+  const ende = t.indexOf('\n---', 3);
+  const m = /^mid_uid:[ \t]*["']?([^\s"']+)["']?[ \t]*$/m.exec(ende < 0 ? t : t.slice(0, ende));
+  return m ? m[1] : null;
+}
+
 function ordneZu(vault: VaultDatei[], manifest: Manifest, imStand: Set<string>): Zuordnung {
   const z: Zuordnung = { alle: new Map(), notizen: new Map(), fund: new Map(), belegt: new Set(), hinweise: [] };
   const jeUid = new Map<string, Notiz[]>();
@@ -89,20 +99,23 @@ function ordneZu(vault: VaultDatei[], manifest: Manifest, imStand: Set<string>):
     if (!istNotiz(d.pfad)) continue;
     const teile = liesNotiz(d.inhalt);
     const roh = teile.fm.mid_uid;
-    const uid = !teile.fmFehler && (typeof roh === 'string' || typeof roh === 'number') && String(roh).trim() ? String(roh).trim() : null;
+    const uid = teile.fmFehler
+      ? geretteteUid(d.inhalt)
+      : (typeof roh === 'string' || typeof roh === 'number') && String(roh).trim() ? String(roh).trim() : null;
     const n: Notiz = { pfad: d.pfad, inhalt: d.inhalt, teile, uid };
     z.notizen.set(d.pfad, n);
     if (uid) jeUid.set(uid, [...(jeUid.get(uid) ?? []), n]);
   }
-  // Doppelte Kennung: Datei am Manifest-Pfad gilt, sonst der erste Pfad
+  // Doppelte Kennung: Datei am Manifest-Pfad gilt, sonst der erste lesbare, sonst der erste Pfad
   for (const [uid, liste] of jeUid) {
     const mp = eintragVon(manifest, uid)?.pfad;
     const sortiert = [...liste].sort((a, b) => (a.pfad < b.pfad ? -1 : a.pfad > b.pfad ? 1 : 0));
-    const sieger = sortiert.find((n) => n.pfad === mp) ?? sortiert[0];
-    z.fund.set(uid, { art: 'ok', notiz: sieger });
+    const sieger = sortiert.find((n) => n.pfad === mp) ?? sortiert.find((n) => !n.teile.fmFehler) ?? sortiert[0];
+    z.fund.set(uid, sieger.teile.fmFehler ? { art: 'kaputt', pfad: sieger.pfad } : { art: 'ok', notiz: sieger });
     for (const n of sortiert) {
       z.belegt.add(n.pfad);
-      if (n !== sieger) z.hinweise.push(`${n.pfad}: doppelte Kennung – Kopie wird ignoriert`);
+      // kaputte Kopien meldet die Schleife unten
+      if (n !== sieger && !n.teile.fmFehler) z.hinweise.push(`${n.pfad}: doppelte Kennung – Kopie wird ignoriert`);
     }
   }
   // Ohne Kennungstreffer: Datei am Manifest-Pfad, wenn sie keiner anderen Kennung gehört
@@ -122,6 +135,8 @@ function ordneZu(vault: VaultDatei[], manifest: Manifest, imStand: Set<string>):
   }
   return z;
 }
+
+const nieGespeichert = (uid: string, m: Manifest, z: Zuordnung) => !eintragVon(m, uid) && !z.fund.has(uid);
 
 // ── Vergleich ─────────────────────────────────────────────────────────
 
@@ -198,7 +213,8 @@ function linkNamen(roh: unknown): string[] {
 }
 
 function neueAufgaben(stand: DashboardStand, eintraege: Eintrag[], manifest: Manifest, z: Zuordnung, hinweise: string[]): NeueAufgabe[] {
-  const geladen = new Set(stand.tasks.map((t) => t.quelle).filter(Boolean));
+  // quelle gilt nur, solange die Aufgabe noch nie im Vault stand (§5.4: einmalig)
+  const geladen = new Set(stand.tasks.filter((t) => !t.uid || nieGespeichert(t.uid, manifest, z)).map((t) => t.quelle).filter(Boolean));
   // Notiznamen → Kennung, aus Manifest-Pfaden und gefundenen Notizen
   const zuUid = new Map<string, string>();
   for (const [uid, m] of Object.entries(manifest.eintraege)) zuUid.set(basisname(m.pfad).toLowerCase(), uid);
@@ -281,7 +297,7 @@ export function planeSpeichern(stand: DashboardStand, vault: VaultDatei[], manif
       const qp = q?.startsWith('obsidian:') ? q.slice('obsidian:'.length) : null;
       const qn = qp ? z.notizen.get(qp) : undefined;
       const kanonisch = `${TYPEN[e.typ].ordner}/${dateiname(e)}.md`;
-      if (qn && qn.uid === null && !z.belegt.has(qn.pfad) && !uebernommen.has(qn.pfad)) {
+      if (qn && qn.uid === null && !z.belegt.has(qn.pfad) && !uebernommen.has(qn.pfad) && nieGespeichert(e.uid, manifest, z)) {
         uebernommen.add(qn.pfad);
         if (qn.teile.fmFehler) { // Hinweis zum Pfad kommt aus ordneZu
           namen.set(`${e.typ}:${e.id}`, basisname(qn.pfad));

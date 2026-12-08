@@ -303,6 +303,41 @@ describe('beschädigte Notizen', () => {
     expect(liesManifest(text(s.schreiben, MANIFEST_PFAD)).eintraege['uc-3']).toEqual(basis.manifest.eintraege['uc-3']);
   });
 
+  it('P4: umbenannte Notiz mit kaputtem YAML gilt als kaputt, nicht als fehlend', () => {
+    const MB = 'Aufgaben/Mein Bericht.md';
+    const vault = dazu(ohne(basis.vault, A42), MB, setzeFm('titel', 'Foo: Bar')(text(basis.vault, A42)!));
+    expect(liesNotiz(text(vault, MB)!).fmFehler).toBe(true);
+    const hinweis = 'A-42 „Sachbericht“: Eigenschaften fehlerhaft – übersprungen';
+    const l = planeLaden(stand, vault, basis.manifest);
+    expect(l.hinweise).toEqual([hinweis]);
+    expect(l.neu).toEqual([]);
+    const geaendert = mit({ tasks: [aufgabe(42, 'Sachbericht', { description: 'Neu' })] });
+    const s = speichern(geaendert, vault, basis.manifest);
+    expect(s.plan.schreiben.filter((d) => d.pfad.startsWith('Aufgaben/'))).toEqual([]);
+    expect(s.plan.verschieben).toEqual([]);
+    expect(s.plan.hinweise).toEqual([hinweis]);
+    expect(s.manifest.eintraege['a-42']).toEqual(basis.manifest.eintraege['a-42']);
+    // im Dashboard gelöscht: nicht archiviert
+    expect(planeSpeichern(mit({ tasks: [] }), vault, basis.manifest, JETZT).verschieben).toEqual([]);
+    // repariert: die Datei des Nutzers gilt, keine Kopie
+    const heil = aendere(s.vault, MB, setzeFm('titel', 'Sachbericht'));
+    const p = speichern(geaendert, heil, s.manifest);
+    expect(p.plan.hinweise).toEqual([]);
+    expect(p.plan.schreiben.map((d) => d.pfad)).toContain(MB);
+    expect(p.manifest.eintraege['a-42'].pfad).toBe(MB);
+    expect(pfade(p.vault).filter((x) => x.startsWith('Aufgaben/'))).toEqual([MB]);
+  });
+
+  it('kaputte Kopie neben lesbarer Notiz: lesbare gilt', () => {
+    const kopie = 'Aufgaben/0 Kopie.md';
+    const vault = dazu(basis.vault, kopie, setzeFm('titel', 'Foo: Bar')(text(basis.vault, A42)!));
+    const l = planeLaden(stand, aendere(vault, A42, setzeFm('status', 'erledigt')), LEER);
+    expect(l.hinweise).toEqual([`${kopie}: Eigenschaften fehlerhaft – übersprungen`]);
+    const s = planeSpeichern(mit({ tasks: [aufgabe(42, 'Sachbericht', { description: 'Neu' })] }), vault, basis.manifest, JETZT);
+    expect(s.schreiben.map((d) => d.pfad)).toContain(A42);
+    expect(s.schreiben.map((d) => d.pfad)).not.toContain(kopie);
+  });
+
   it('kaputte Datei ohne Zuordnung wird nicht als neue Aufgabe geladen', () => {
     const vault = dazu(basis.vault, 'Aufgaben/Kaputt.md', '---\ntitel: [x\n---\nText\n');
     const l = planeLaden(stand, vault, basis.manifest);
@@ -500,6 +535,43 @@ describe('neue Aufgaben', () => {
     const danach = planeLaden(s2, s.vault, s.manifest);
     expect(danach).toEqual({ aenderungen: [], konflikte: [], neu: [], hinweise: [] });
     expect(planeSpeichern(s2, s.vault, s.manifest, JETZT).schreiben.map((d) => d.pfad)).toEqual([MANIFEST_PFAD]);
+  });
+
+  // Obsidian nennt jede neue Notiz gleich: quelle darf nur bis zum ersten Speichern gelten
+  const ersteRunde = () => {
+    const UB = 'Aufgaben/Unbenannt.md';
+    const v0 = dazu(basis.vault, UB, neueAufgabeText('Erst', '[]'));
+    const r = wendeLadenAn(stand, planeLaden(stand, v0, basis.manifest), {});
+    const t: Task = { ...r.neueAufgaben[0].task, id: 43, createdAt: '2026-12-08' };
+    const s2 = { ...r.stand, tasks: [...r.stand.tasks, t] };
+    const g = speichern(s2, v0, basis.manifest);
+    expect(g.plan.verschieben).toEqual([{ von: UB, nach: 'Aufgaben/A-43 Erst.md' }]);
+    return { UB, s2, g };
+  };
+
+  it('P1: zweite Notiz mit demselben Namen wird wieder als neue Aufgabe erkannt', () => {
+    const { UB, s2, g } = ersteRunde();
+    const v = dazu(g.vault, UB, neueAufgabeText('Zweit', '[]'));
+    const l = planeLaden(s2, v, g.manifest);
+    expect(l.neu.map((n) => [n.pfad, n.task.title])).toEqual([[UB, 'Zweit']]);
+    const p = planeSpeichern(s2, v, g.manifest, JETZT);
+    expect(p.ungeladen).toBe(1);
+    expect(p.verschieben).toEqual([]);
+    expect(p.schreiben.map((d) => d.pfad)).not.toContain(UB);
+  });
+
+  it('P2: gelöschte Notiz einer gespeicherten Aufgabe übernimmt keine fremde Datei', () => {
+    const { UB, s2, g } = ersteRunde();
+    const eigene = neueAufgabeText('Zweit', '[]', 'Mein eigener Text');
+    const v = dazu(ohne(g.vault, 'Aufgaben/A-43 Erst.md'), UB, eigene);
+    const l = planeLaden(s2, v, g.manifest);
+    expect(l.neu.map((n) => n.task.title)).toEqual(['Zweit']);
+    expect(l.hinweise).toEqual(['A-43 „Erst“: Notiz fehlt im Vault – bleibt im Dashboard erhalten']);
+    const s = speichern(s2, v, g.manifest);
+    expect(s.plan.verschieben).toEqual([]);
+    expect(s.plan.ungeladen).toBe(1);
+    expect(text(s.vault, UB)).toBe(eigene);
+    expect(text(s.vault, 'Aufgaben/A-43 Erst.md')).toContain('titel: Erst');
   });
 
   it('ungeladene neue Aufgabe bleibt beim Speichern unberührt', () => {
