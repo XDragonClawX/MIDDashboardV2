@@ -144,8 +144,17 @@ Arbeit/                         ← vom Nutzer gewählter Vault-Ordner
 - Der Dateiname wird beim ersten Export festgelegt und **danach nicht mehr geändert**, damit Links aus
   anderen Notizen des Vaults nicht brechen. Ändert sich der Titel, steht der neue Titel in `titel`
   und `aliases`. *Entscheidung des Entwicklers.*
-- **Identität** ergibt sich nie aus dem Dateinamen, sondern aus `mid_typ` + `mid_id` im Frontmatter.
-  Umbenennen oder Verschieben innerhalb von `MiD-PCT/` in Obsidian ist deshalb unschädlich.
+- **Identität** ergibt sich nie aus dem Dateinamen und nicht aus der Nummer, sondern aus `mid_uid` im
+  Frontmatter. Umbenennen oder Verschieben innerhalb von `MiD-PCT/` in Obsidian ist deshalb unschädlich.
+- **Warum eine eigene Kennung:** Die numerischen IDs des Dashboards sind nicht stabil. Neue Einträge bekommen
+  `max(id)+1` (eine gelöschte höchste ID wird wiederverwendet), und `sanitizeAndDeduplicate` vergibt bei Dubletten
+  neue IDs. Jeder abgeglichene Eintrag (Use Case, Aufgabe, Vergabe, Partner, Meilenstein, Ökoprofit, Rechnung)
+  bekommt deshalb ein Feld `uid` (UUID, `crypto.randomUUID()`), das nie neu vergeben wird:
+  - beim Anlegen über einen zentralen Helfer in allen Anlege-Funktionen,
+  - für Bestandsdaten einmalig beim Laden (Migration, wie bei `migriereUcTodos`),
+  - teilen sich zwei Einträge eine `uid` (z. B. kopierter Snapshot), behält der erste sie, der zweite bekommt eine neue.
+  - Die Nummer (`mid_id`, Kürzel im Dateinamen) bleibt zur Lesbarkeit erhalten, ist aber nur Anzeige.
+  *Entscheidung des Entwicklers.*
 
 ### 5.2 Aufbau einer Notiz
 
@@ -154,6 +163,7 @@ Drei Zonen:
 ```markdown
 ---
 mid_typ: usecase
+mid_uid: 6f1c2e0a-…
 mid_id: 3
 titel: Kreislauf-Fasern
 aliases: [Kreislauf-Fasern]
@@ -228,12 +238,12 @@ Legende: **✎** in Obsidian änderbar und wird geladen · alles andere nur lese
 
 ### 5.4 Neue Aufgaben in Obsidian
 
-- Eine Notiz im Ordner `MiD-PCT/Aufgaben/` **ohne** `mid_id` gilt als neue Aufgabe.
+- Eine Notiz im Ordner `MiD-PCT/Aufgaben/` **ohne** `mid_uid` gilt als neue Aufgabe.
   Pflicht: `titel` (sonst Dateiname). Optional: status, prioritaet, frist, kategorien, wiederholung,
   bezuege (Wikilinks auf vorhandene Notizen, z. B. `"[[UC-3 Kreislauf-Fasern]]"`), Notizen-Bereich → `description`.
 - Die Vorlage `_Vorlagen/Neue Aufgabe.md` enthält das passende Frontmatter (für das Kern-Plugin „Vorlagen“).
 - Beim Laden bekommt die Aufgabe eine neue ID; beim anschließenden Speichern wird die Datei auf
-  `A-<id> <Titel>.md` umbenannt und `mid_id` eingetragen (einmalig; danach gilt 5.1).
+  `A-<id> <Titel>.md` umbenannt und `mid_uid`/`mid_id` eingetragen (einmalig; danach gilt 5.1).
 - Bezüge, die sich nicht auflösen lassen, werden ignoriert und als Hinweis gezeigt.
 - Bei bestehenden Aufgaben werden Änderungen an `bezuege` in v1 ignoriert (Dashboard führend).
 
@@ -274,7 +284,7 @@ Dashboard-Notiz. Die README beschreibt das kurz.
   "version": 1,
   "gespeichertAm": "2026-12-08T14:32:00Z",
   "eintraege": {
-    "usecase:3": { "pfad": "Use Cases/UC-3 Kreislauf-Fasern.md", "basis": { "status": "aktiv", "reifegrad": "Prototyp", "deadline": "2027-03-31", "erfolgswahrscheinlichkeit": 60, "notizen": "…" } }
+    "6f1c2e0a-…": { "typ": "usecase", "pfad": "Use Cases/UC-3 Kreislauf-Fasern.md", "basis": { "status": "aktiv", "reifegrad": "Prototyp", "deadline": "2027-03-31", "erfolgswahrscheinlichkeit": 60, "notizen": "…" } }
   }
 }
 ```
@@ -333,7 +343,12 @@ damit der Abgleich unabhängig davon funktioniert, von welchem Browser oder Serv
   Hinweis „Obsidian-Abgleich geht in Chrome oder Edge“. Server (http://localhost, später https) ist sicherer Kontext.
 - **Offline-HTML (`file://`):** Annahme, dass die API dort verfügbar ist; im Test prüfen. Falls nicht, Buttons
   dort gesperrt mit Hinweis.
-- Der Dashboard-Server braucht keine Änderung.
+- Der Dashboard-Server braucht keine Änderung (das neue Feld `uid` reist im normalen Zustand mit).
+- `_Archiv/` und `_System/` werden bei der Identitätssuche nicht berücksichtigt; vom Nutzer ergänzte
+  Frontmatter-Eigenschaften und Tags bleiben beim Speichern erhalten.
+- **Bekanntes Altproblem:** Beim Start werden Seed-Use-Cases und -Partner anhand des Namens wieder ergänzt;
+  `deletedUcs` wird dabei nicht beachtet. Ein gelöschter Seed-Eintrag kehrt so zurück und würde wieder
+  exportiert. Das wird vor oder mit dem Abgleich behoben.
 
 ## 8. Tests
 
