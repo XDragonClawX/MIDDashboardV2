@@ -28,10 +28,10 @@ describe('liesNotiz', () => {
   });
   it('ohne Frontmatter: leer, kein Fehler', () => {
     const r = liesNotiz('Nur Text\n');
-    expect(r).toEqual({ fm: {}, fmFehler: false, notizen: null });
+    expect(r).toEqual({ fm: {}, fmFehler: false, markenFehler: false, notizen: null });
   });
   it('leeres Frontmatter', () => {
-    expect(liesNotiz('---\n---\nText')).toEqual({ fm: {}, fmFehler: false, notizen: null });
+    expect(liesNotiz('---\n---\nText')).toEqual({ fm: {}, fmFehler: false, markenFehler: false, notizen: null });
   });
   it('Datum bleibt Zeichenkette', () => {
     expect(liesNotiz('---\nfrist: 2026-12-12\n---\n').fm.frist).toBe('2026-12-12');
@@ -132,6 +132,35 @@ describe('baueNotiz', () => {
     const neu = baueNotiz({ alt, fm: { mid_uid: 'u' }, verwaltet: verw, generiert: 'G', notizen: null });
     expect(neu).not.toContain('\r');
     expect(neu).toContain('Text');
+  });
+});
+
+describe('beschädigte Marken', () => {
+  const F = { mid_uid: 'u' };
+  const bau = (alt: string) => () => baueNotiz({ alt, fm: F, verwaltet: verw, generiert: 'G', notizen: 'n' });
+  const fall: [string, string][] = [
+    ['generiertes Paar einseitig', `Text\n${MARKE_ANFANG}\nalt\nMehr Text\n`],
+    ['Notizen-Paar einseitig', `Text\n${NOTIZEN_ANFANG}\nmeins\n`],
+    ['Paar doppelt', `${MARKE_ANFANG}\na\n${MARKE_ENDE}\nT\n${MARKE_ANFANG}\nb\n${MARKE_ENDE}\n`],
+    ['Notizen-Paar doppelt', `${NOTIZEN_ANFANG}\na\n${NOTIZEN_ENDE}\n${NOTIZEN_ANFANG}\nb\n${NOTIZEN_ENDE}\n`],
+    ['generiertes Paar vertauscht', `${MARKE_ENDE}\nx\n${MARKE_ANFANG}\n`],
+    ['Notizen-Paar vertauscht', `${NOTIZEN_ENDE}\nx\n${NOTIZEN_ANFANG}\n`],
+  ];
+  it.each(fall)('baueNotiz wirft: %s', (_n, rumpf) => {
+    expect(bau('---\nmid_uid: u\n---\n' + rumpf)).toThrow('Markierungen beschädigt');
+  });
+  it.each(fall)('liesNotiz meldet markenFehler ohne Fehler: %s', (_n, rumpf) => {
+    const r = liesNotiz('---\nmid_uid: u\n---\n' + rumpf);
+    expect(r.markenFehler).toBe(true);
+    expect(r.fmFehler).toBe(false);
+  });
+  it('liesNotiz: Notizen null bei beschädigtem Notizen-Paar', () => {
+    expect(liesNotiz(`${NOTIZEN_ANFANG}\nmeins\n`).notizen).toBeNull();
+  });
+  it('intakte Marken: kein markenFehler', () => {
+    const t = baueNotiz({ alt: null, fm: F, verwaltet: verw, generiert: 'G', notizen: 'n' });
+    expect(liesNotiz(t).markenFehler).toBe(false);
+    expect(liesNotiz('Nur Text').markenFehler).toBe(false);
   });
 });
 

@@ -9,6 +9,8 @@ export const NOTIZEN_ENDE = '%% mid-pct:notizen-ende %%';
 export interface NotizTeile {
   fm: Record<string, unknown>;
   fmFehler: boolean;
+  /** Markenpaar nur halb vorhanden, doppelt oder in falscher Reihenfolge */
+  markenFehler: boolean;
   notizen: string | null;
 }
 
@@ -51,20 +53,33 @@ function zerlege(text: string): Zerlegt {
   }
 }
 
+function zaehle(text: string, marke: string): number {
+  return text.split(marke).length - 1;
+}
+
+// 'fehlt' = keine Marke, 'ok' = genau ein Paar in richtiger Reihenfolge, sonst 'defekt'
+function pruefePaar(text: string, anfang: string, ende: string): 'fehlt' | 'ok' | 'defekt' {
+  const na = zaehle(text, anfang);
+  const ne = zaehle(text, ende);
+  if (na === 0 && ne === 0) return 'fehlt';
+  if (na !== 1 || ne !== 1) return 'defekt';
+  return text.indexOf(anfang) < text.indexOf(ende) ? 'ok' : 'defekt';
+}
+
 // Bereich zwischen zwei Marken: [Start der Anfangsmarke, Ende der Endmarke) oder null
 function findeBereich(text: string, anfang: string, ende: string): [number, number] | null {
-  const a = text.indexOf(anfang);
-  if (a < 0) return null;
-  const e = text.indexOf(ende, a + anfang.length);
-  if (e < 0) return null;
-  return [a, e + ende.length];
+  if (pruefePaar(text, anfang, ende) !== 'ok') return null;
+  return [text.indexOf(anfang), text.indexOf(ende) + ende.length];
 }
 
 export function liesNotiz(text: string): NotizTeile {
   const { fm, fmFehler, rumpf } = zerlege(text);
+  const markenFehler =
+    pruefePaar(rumpf, MARKE_ANFANG, MARKE_ENDE) === 'defekt' ||
+    pruefePaar(rumpf, NOTIZEN_ANFANG, NOTIZEN_ENDE) === 'defekt';
   const b = findeBereich(rumpf, NOTIZEN_ANFANG, NOTIZEN_ENDE);
   const notizen = b ? rumpf.slice(b[0] + NOTIZEN_ANFANG.length, b[1] - NOTIZEN_ENDE.length).trim() : null;
-  return { fm, fmFehler, notizen };
+  return { fm, fmFehler, markenFehler, notizen };
 }
 
 // Bereich ersetzen oder – ohne Marken – ans Ende hängen; übriger Text bleibt unberührt
@@ -95,6 +110,11 @@ export function baueNotiz(a: {
 
   const yamlText = Object.keys(fm).length ? stringify(fm, { lineWidth: 0, nullStr: '' }) : '';
   let rumpf = alt.rumpf;
+  // Beschädigte Marken nie überschreiben, sonst gehen Texte dazwischen verloren
+  if (
+    pruefePaar(rumpf, MARKE_ANFANG, MARKE_ENDE) === 'defekt' ||
+    pruefePaar(rumpf, NOTIZEN_ANFANG, NOTIZEN_ENDE) === 'defekt'
+  ) throw new Error('Markierungen beschädigt');
   rumpf = setzeBereich(rumpf, MARKE_ANFANG, MARKE_ENDE, a.generiert);
   if (a.notizen !== null) rumpf = setzeBereich(rumpf, NOTIZEN_ANFANG, NOTIZEN_ENDE, a.notizen, '## Notizen\n\n');
 
