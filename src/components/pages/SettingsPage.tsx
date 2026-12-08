@@ -23,6 +23,8 @@ import {
 } from 'lucide-react';
 import { SystemSettings } from '../../types';
 import { recordBackupTimestamp, hasBackupInCurrentMonth, getLastBackupTimestamp } from '../../utils';
+import type { Obsidian } from '../../obsidian/useObsidian';
+import ObsidianEinstellungen from '../obsidian/ObsidianEinstellungen';
 
 interface SettingsPageProps {
   settings: SystemSettings;
@@ -33,6 +35,7 @@ interface SettingsPageProps {
   onResetDatabase: () => void;
   onLoadJSONSnapshot: (snapshot: any) => void;
   exportDatabaseSnapshot: () => any;
+  obsidian?: Obsidian;
 }
 
 interface BackupSlot {
@@ -61,6 +64,7 @@ export default function SettingsPage({
   onResetDatabase,
   onLoadJSONSnapshot,
   exportDatabaseSnapshot,
+  obsidian,
 }: SettingsPageProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -452,6 +456,8 @@ export default function SettingsPage({
             </div>
           </div>
         </div>
+
+        {obsidian && <ObsidianEinstellungen o={obsidian} />}
       </div>
 
       {/* 3. Main Snapshot Workspace */}

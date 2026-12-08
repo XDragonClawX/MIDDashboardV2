@@ -1,0 +1,117 @@
+import { describe, it, expect } from 'vitest';
+import {
+  gruppiereVorschau, istUnveraendert, ladeAnzahl, ladeProtokoll, liesZuletzt, speicherText, statusZeile,
+  uebernahmeAnzahl, vorschauFeld, zeigeWert, zeitDE,
+} from './bedienung';
+import type { Aenderung, Konflikt, LadePlan, Manifest, SpeicherPlan } from './abgleich';
+import type { Task } from '../types';
+
+const aend = (o: Partial<Aenderung> = {}): Aenderung => ({
+  uid: 'a-42', typ: 'aufgabe', id: 42, titel: 'Sachbericht', pfad: 'Aufgaben/A-42 Sachbericht.md',
+  feld: 'status', alt: 'offen', neu: 'erledigt', ...o,
+});
+const konflikt = (o: Partial<Konflikt> = {}): Konflikt => ({
+  ...aend({ uid: 'v-7', typ: 'vergabe', id: 7, titel: 'Messtechnik', feld: 'status', alt: 'Angebotsphase', neu: 'Zuschlag' }),
+  dashboard: 'Prüfung', ...o,
+});
+const neueAufgabe = { pfad: 'Aufgaben/Presse.md', task: { title: 'Pressetermin' } as Omit<Task, 'id' | 'createdAt'> };
+const plan = (o: Partial<LadePlan> = {}): LadePlan => ({ aenderungen: [], konflikte: [], neu: [], hinweise: [], ...o });
+
+describe('zeigeWert', () => {
+  it('formatiert Datum, Wahrheitswert, Liste, leer, Prozent und Rhythmus', () => {
+    expect(zeigeWert('frist', '2026-12-15')).toBe('15.12.2026');
+    expect(zeigeWert('erledigt', true)).toBe('ja');
+    expect(zeigeWert('erledigt', false)).toBe('nein');
+    expect(zeigeWert('kategorien', ['Gremien', 'Presse'])).toBe('Gremien, Presse');
+    expect(zeigeWert('frist', null)).toBe('—');
+    expect(zeigeWert('kategorien', [])).toBe('—');
+    expect(zeigeWert('erfolgswahrscheinlichkeit', 60)).toBe('60 %');
+    expect(zeigeWert('wiederholung', 'monatlich')).toBe('monatlich');
+    expect(zeigeWert('wiederholung', 'zweiwoechentlich')).toBe('alle 2 Wochen');
+  });
+  it('kürzt lange Texte und fasst Leerraum zusammen', () => {
+    const w = zeigeWert('notizen', `Zeile\n\n${'x'.repeat(100)}`);
+    expect(w.length).toBe(80);
+    expect(w.startsWith('Zeile x')).toBe(true);
+    expect(w.endsWith('…')).toBe(true);
+  });
+});
+
+describe('Vorschau', () => {
+  it('hebt Leeren als „wird geleert“ hervor', () => {
+    expect(vorschauFeld(aend({ feld: 'frist', alt: '2026-12-12', neu: null }))).toEqual({
+      feld: 'frist', label: 'Frist', alt: '12.12.2026', neu: 'wird geleert', geleert: true,
+    });
+    expect(vorschauFeld(aend()).geleert).toBe(false);
+  });
+  it('gruppiert je Kategorie in TYPEN-Reihenfolge, Felder je Eintrag, neue Aufgaben bei Aufgaben', () => {
+    const g = gruppiereVorschau(plan({
+      aenderungen: [
+        aend({ feld: 'status' }), aend({ feld: 'frist', alt: '2026-12-12', neu: '2026-12-15' }),
+        aend({ uid: 'uc-3', typ: 'usecase', id: 3, titel: 'Kreislauf-Fasern', feld: 'reifegrad', alt: 'Konzept', neu: 'Prototyp' }),
+      ],
+      neu: [neueAufgabe],
+    }));
+    expect(g.map((x) => x.label)).toEqual(['Use Cases', 'Aufgaben']);
+    expect(g[1].eintraege).toHaveLength(1);
+    expect(g[1].eintraege[0].name).toBe('A-42 „Sachbericht“');
+    expect(g[1].eintraege[0].felder.map((f) => `${f.label}: ${f.alt} → ${f.neu}`)).toEqual([
+      'Status: offen → erledigt', 'Frist: 12.12.2026 → 15.12.2026',
+    ]);
+    expect(g[1].neu).toEqual([neueAufgabe]);
+  });
+  it('nur neue Aufgaben ergeben die Gruppe Aufgaben', () => {
+    expect(gruppiereVorschau(plan({ neu: [neueAufgabe] })).map((x) => x.typ)).toEqual(['aufgabe']);
+  });
+  it('zählt Angebot und Übernahme getrennt (Konflikte nur bei Wahl Obsidian)', () => {
+    const p = plan({ aenderungen: [aend()], konflikte: [konflikt()], neu: [neueAufgabe] });
+    expect(ladeAnzahl(p)).toBe(3);
+    expect(uebernahmeAnzahl(p, {})).toBe(2);
+    expect(uebernahmeAnzahl(p, { 'v-7:status': 'obsidian' })).toBe(3);
+    expect(ladeProtokoll(p, { 'v-7:status': 'obsidian' })).toBe(
+      '3 Änderungen aus Obsidian übernommen (2 Felder, 1 neue Aufgabe, 1 Konflikt, davon 1 für Obsidian entschieden)',
+    );
+    expect(ladeProtokoll(plan({ aenderungen: [aend()] }), {})).toBe('1 Änderung aus Obsidian übernommen (1 Feld, 0 neue Aufgaben)');
+  });
+});
+
+describe('Speichern', () => {
+  const manifest: Manifest = { version: 1, gespeichertAm: 'alt', eintraege: { u: { typ: 'aufgabe', pfad: 'Aufgaben/x.md', basis: { status: 'offen' } } } };
+  const sp = (o: Partial<SpeicherPlan> = {}): SpeicherPlan => ({
+    schreiben: [{ pfad: '_System/abgleich.json', inhalt: '{}' }], verschieben: [],
+    manifest: { ...manifest, gespeichertAm: 'neu' }, ungeladen: 0, zaehler: { neu: 0, aktualisiert: 0, archiviert: 0 }, hinweise: [], ...o,
+  });
+  it('Meldungstext', () => {
+    expect(speicherText({ aktualisiert: 37, neu: 2, archiviert: 1 })).toBe('37 Notizen aktualisiert, 2 neu, 1 archiviert');
+  });
+  it('erkennt „nichts zu tun“ (nur Manifest mit gleichen Einträgen)', () => {
+    expect(istUnveraendert(sp(), manifest)).toBe(true);
+    expect(istUnveraendert(sp({ schreiben: [{ pfad: 'a.md', inhalt: '' }, { pfad: '_System/abgleich.json', inhalt: '' }] }), manifest)).toBe(false);
+    expect(istUnveraendert(sp({ verschieben: [{ von: 'a.md', nach: '_Archiv/a.md' }] }), manifest)).toBe(false);
+    expect(istUnveraendert(sp({ manifest: { ...manifest, eintraege: {} } }), manifest)).toBe(false);
+  });
+});
+
+describe('Status', () => {
+  const jetzt = new Date(2026, 11, 8, 15, 0);
+  it('Uhrzeit am selben Tag, sonst mit Datum', () => {
+    expect(zeitDE(new Date(2026, 11, 8, 14, 32).toISOString(), jetzt)).toBe('14:32');
+    expect(zeitDE(new Date(2026, 11, 7, 9, 5).toISOString(), jetzt)).toBe('07.12. 09:05');
+    expect(zeitDE('kaputt', jetzt)).toBe('');
+  });
+  it('Statuszeile je Zustand', () => {
+    const g = { gespeichert: new Date(2026, 11, 8, 14, 32).toISOString() };
+    expect(statusZeile('bereit', g, false, jetzt)).toBe('Obsidian · gespeichert 14:32');
+    expect(statusZeile('bereit', {}, false, jetzt)).toBe('Obsidian · bereit');
+    expect(statusZeile('bereit', g, true, jetzt)).toBe('Automatik pausiert – bitte manuell speichern');
+    expect(statusZeile('freigabe-noetig', g, false, jetzt)).toBe('Obsidian · Freigabe nötig');
+    expect(statusZeile('nicht-eingerichtet', {}, false, jetzt)).toBe('Obsidian · nicht eingerichtet');
+    expect(statusZeile('nicht-unterstuetzt', {}, false, jetzt)).toBe('Obsidian-Abgleich geht in Chrome oder Edge');
+  });
+  it('liest gemerkte Zeitpunkte robust', () => {
+    expect(liesZuletzt('{"gespeichert":"2026-12-08T14:32:00Z","geladen":5}')).toEqual({ gespeichert: '2026-12-08T14:32:00Z' });
+    expect(liesZuletzt('kaputt')).toEqual({});
+    expect(liesZuletzt(null)).toEqual({});
+    expect(liesZuletzt('null')).toEqual({});
+  });
+});

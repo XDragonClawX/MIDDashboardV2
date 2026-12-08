@@ -87,6 +87,10 @@ import { migriereUcTodos, todosAusTasks, todoDiff, normalisiereTask, mitBezuegen
 import ReportingPage from './components/pages/ReportingPage';
 import AuditLogPage from './components/pages/AuditLogPage';
 import SettingsPage from './components/pages/SettingsPage';
+import ObsidianLeiste from './components/obsidian/ObsidianLeiste';
+import { useObsidian } from './obsidian/useObsidian';
+import type { DashboardStand } from './obsidian/abbildung';
+import type { NeueAufgabe, ProtokollEintrag } from './obsidian/abgleich';
 import { AnimatePresence, motion } from 'motion/react';
 import { transitionBase } from './motion';
 import { ModalPanel, OverlayBackdrop } from './components/ui/Overlay';
@@ -797,6 +801,41 @@ export default function App() {
       return [{ ...baseEntry, hash }, ...chainedPrev];
     });
   };
+
+  // ── Obsidian-Abgleich: Stand ohne Protokoll, damit Logeinträge die Automatik nicht auslösen ──
+  const obsidianStand = useMemo<DashboardStand>(
+    () => ({
+      usecases, tasks, vergaben, partners, meilensteine: pmDaten.meilensteine, oekoprofit: oekoprofitCheckups,
+      rechnungen, kontakte: pmDaten.kontakte, ucNotes, wirkung,
+    }),
+    [usecases, tasks, vergaben, partners, pmDaten.meilensteine, oekoprofitCheckups, rechnungen, pmDaten.kontakte, ucNotes, wirkung]
+  );
+  const obsidianUebernehmen = (s: DashboardStand, neu: NeueAufgabe[], protokoll: ProtokollEintrag[]) => {
+    if (s.usecases !== usecases) setUsecases(s.usecases);
+    if (s.vergaben !== vergaben) setVergaben(s.vergaben);
+    if (s.partners !== partners) setPartners(s.partners);
+    if (s.meilensteine !== pmDaten.meilensteine) updatePm({ meilensteine: s.meilensteine });
+    if (s.oekoprofit !== oekoprofitCheckups) setOekoprofitCheckups(s.oekoprofit);
+    // Neue Aufgaben: fortlaufende IDs, uid und quelle aus dem Plan
+    const heute = heuteLokalISO();
+    let naechste = s.tasks.reduce((m, t) => Math.max(m, t.id), 0) + 1;
+    const angelegt = neu.map((n) => normalisiereTask({ ...n.task, id: naechste++, createdAt: heute } as Task));
+    // gestempelt: erledigtAm und Folgeaufgaben wie bei Bedienung
+    if (s.tasks !== tasks || angelegt.length) setTasksGestempelt(() => [...s.tasks, ...angelegt]);
+    angelegt.forEach((t, i) =>
+      writeLog('TASKS', 'CREATE', `Aufgabe "${t.title}" aus Obsidian angelegt (${neu[i].pfad}). Fällig: ${t.dueDate || 'Keine Frist'}`, {
+        entityType: 'aufgabe', entityId: t.id, afterJson: JSON.stringify(t),
+      })
+    );
+    protokoll.forEach((p) =>
+      writeLog('OBSIDIAN', p.aktion, p.details, { entityType: p.entityType, entityId: p.entityId, beforeJson: p.beforeJson, afterJson: p.afterJson })
+    );
+  };
+  const obsidian = useObsidian({
+    stand: obsidianStand,
+    uebernehmen: obsidianUebernehmen,
+    protokolliere: (aktion, text) => writeLog('OBSIDIAN', aktion, text),
+  });
 
   // Neu erreichte Abzeichen dauerhaft speichern, im GoBD-Audit-Log festhalten und anzeigen.
   // Nur in der Projekt-Steuerung aktiv – die neutrale Prüfungsansicht bleibt frei von Spielelementen.
@@ -1689,6 +1728,8 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2">
+            <ObsidianLeiste o={obsidian} />
+
             <button
               onClick={() => setSearchOpen(true)}
               className="h-8 px-3 text-sm border border-zinc-200 rounded-lg bg-white text-zinc-500 select-none cursor-pointer flex items-center gap-2 hover:border-zinc-300 transition"
@@ -2011,6 +2052,7 @@ export default function App() {
                 onResetDatabase={handleResetDatabase}
                 onLoadJSONSnapshot={onLoadJSONSnapshot}
                 exportDatabaseSnapshot={exportDatabaseSnapshot}
+                obsidian={obsidian}
               />
             )}
           </motion.div>
