@@ -78,6 +78,8 @@ export interface PersonalEintrag {
 
 export interface Rechnungsbeleg {
   id: number;
+  /** feste Kennung für den Obsidian-Abgleich */
+  uid?: string;
   rechnungsnummer: string;
   rechnungssteller: string;
   leistungsbeschreibung: string;
@@ -146,6 +148,8 @@ export interface Buchung {
 
 export interface Vergabe {
   id: number;
+  /** feste Kennung für den Obsidian-Abgleich */
+  uid?: string;
   titel: string;
   auftragnehmer: string;
   vergabeart: string;
@@ -172,6 +176,8 @@ export interface UseCaseTodo {
 
 export interface UseCase {
   id: number;
+  /** feste Kennung für den Obsidian-Abgleich */
+  uid?: string;
   titel: string;
   unternehmen: string; // Industrieunternehmen
   startupPartner?: string; // Startup / Lösungspartner
@@ -215,6 +221,8 @@ export type Rhythmus = 'woechentlich' | 'zweiwoechentlich' | 'monatlich' | 'quar
 
 export interface Task {
   id: number;
+  /** feste Kennung für den Obsidian-Abgleich */
+  uid?: string;
   title: string;
   description: string;
   dueDate: string | null;
@@ -251,6 +259,8 @@ export interface UCNotiz {
 
 export interface Partner {
   id: number;
+  /** feste Kennung für den Obsidian-Abgleich */
+  uid?: string;
   name: string;
   typ: 'Startup / Lösungspartner' | 'Industrieunternehmen' | 'Kooperationspartner' | 'Dienstleister';
   branche: string;
@@ -320,6 +330,8 @@ export interface AuditLog {
 
 export interface OekoprofitCheckup {
   id: number;
+  /** feste Kennung für den Obsidian-Abgleich */
+  uid?: string;
   startupName: string;
   berater: string;
   branche: string;

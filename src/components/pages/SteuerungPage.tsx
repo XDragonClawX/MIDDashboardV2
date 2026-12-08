@@ -32,6 +32,7 @@ import { computeWirkung, WirkungDaten } from '../../wirkung';
 import { naechsteId, PmDaten } from '../../pmDaten';
 import { datumDE, downloadWordDoc, printDokument } from '../../dokument';
 import { btnPrimaer, btnSekundaer, eingabe, Kachel, Karte, Leer, PageHeader, Pill, Tabs } from '../ui/PmUi';
+import { neueUid } from '../../uid';
 
 type Tab = 'gantt' | 'sachbericht';
 
@@ -112,7 +113,7 @@ function GanttTab(p: Props) {
     p.onPmChange({
       meilensteine: [
         ...p.pm.meilensteine,
-        { id: naechsteId(p.pm.meilensteine), titel: neu.titel.trim(), datum: neu.datum, budget: Math.max(0, Number(neu.budget) || 0), erledigt: false },
+        { id: naechsteId(p.pm.meilensteine), uid: neueUid(), titel: neu.titel.trim(), datum: neu.datum, budget: Math.max(0, Number(neu.budget) || 0), erledigt: false },
       ],
     });
     setNeu({ titel: '', datum: '', budget: '' });

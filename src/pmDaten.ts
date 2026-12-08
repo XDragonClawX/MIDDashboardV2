@@ -23,6 +23,8 @@ export interface Kontakt {
 
 export interface Meilenstein {
   id: number;
+  /** feste Kennung für den Obsidian-Abgleich */
+  uid?: string;
   titel: string;
   datum: string; // YYYY-MM-DD
   /** am Meilenstein hängendes Budget in Euro (0 = ohne Budgetbezug) */
@@ -101,6 +103,7 @@ export function sanitizePm(raw: unknown): PmDaten {
         .filter((m) => m && ISO.test(String(m.datum)) && str(m.titel).trim())
         .map((m, i) => ({
           id: num(m.id) || i + 1,
+          uid: typeof m.uid === 'string' && m.uid ? m.uid : undefined,
           titel: str(m.titel, 200),
           datum: String(m.datum),
           budget: Math.max(0, num(m.budget)),

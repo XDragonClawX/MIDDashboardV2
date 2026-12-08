@@ -74,6 +74,7 @@ import { collectFristen, fristLage, heuteLokalISO } from './fristen';
 import WirkungPage from './components/pages/WirkungPage';
 import SteuerungPage from './components/pages/SteuerungPage';
 import NetzwerkPage from './components/pages/NetzwerkPage';
+import { ergaenzeUids, neueUid } from './uid';
 import { PM_STORAGE_KEY, PmDaten, sanitizePm } from './pmDaten';
 import { WIRKUNG_STORAGE_KEY, WirkungDaten, sanitizeWirkung, computeWirkung } from './wirkung';
 import VergabePage from './components/pages/VergabePage';
@@ -158,7 +159,7 @@ export default function App() {
   // Rechnungsablage: startet leer (keine Seed-Belege), Datensätze ohne Förderlogik
   const [rechnungen, setRechnungen] = useState<Rechnungsbeleg[]>(() => {
     const geladen = injected?.rechnungen || loadFromStorage<Rechnungsbeleg[]>('midlight_rechnungen', []);
-    return Array.isArray(geladen) ? sanitizeAndDeduplicate(geladen, []) : [];
+    return Array.isArray(geladen) ? ergaenzeUids(sanitizeAndDeduplicate(geladen, [])) : [];
   });
 
   const [mittelabrufe, setMittelabrufe] = useState<Mittelabruf[]>([]);
@@ -166,23 +167,30 @@ export default function App() {
   const [zas, setZas] = useState<Zahlungsanforderung[]>([]);
 
   const [vergaben, setVergaben] = useState<Vergabe[]>(() =>
-    sanitizeAndDeduplicate(injected?.vergaben || loadFromStorage('midlight_vergaben', INITIAL_VERGABEN), INITIAL_VERGABEN)
+    ergaenzeUids(sanitizeAndDeduplicate(injected?.vergaben || loadFromStorage('midlight_vergaben', INITIAL_VERGABEN), INITIAL_VERGABEN))
   );
 
   const [oekoprofitCheckups, setOekoprofitCheckups] = useState<OekoprofitCheckup[]>(() =>
-    sanitizeAndDeduplicate(
-      injected?.oekoprofitCheckups || loadFromStorage('midlight_oekoprofit_checkups', INITIAL_OEKOPROFIT),
-      INITIAL_OEKOPROFIT
+    ergaenzeUids(
+      sanitizeAndDeduplicate(
+        injected?.oekoprofitCheckups || loadFromStorage('midlight_oekoprofit_checkups', INITIAL_OEKOPROFIT),
+        INITIAL_OEKOPROFIT
+      )
     )
   );
 
   const [partners, setPartners] = useState<Partner[]>(() => {
     const loaded = injected?.partners || loadFromStorage<Partner[]>('midlight_partners', INITIAL_PARTNERS);
     const existingNames = new Set((loaded || []).map((p: Partner) => String(p?.name || '').toLowerCase().trim()));
-    const missingPartners = INITIAL_PARTNERS.filter(
-      (p) => !existingNames.has(String(p?.name || '').toLowerCase().trim())
+    // gelöschte Seed-Partner nicht wieder einspielen
+    const geloescht = new Set(
+      (injected?.deletedPartners || loadFromStorage<string[]>('midlight_deleted_partners', [])).map((n: string) => String(n).toLowerCase().trim())
     );
-    return sanitizeAndDeduplicate([...(loaded || []), ...missingPartners], INITIAL_PARTNERS);
+    const missingPartners = INITIAL_PARTNERS.filter((p) => {
+      const name = String(p?.name || '').toLowerCase().trim();
+      return !existingNames.has(name) && !geloescht.has(name);
+    });
+    return ergaenzeUids(sanitizeAndDeduplicate([...(loaded || []), ...missingPartners], INITIAL_PARTNERS));
   });
 
   const [matches, setMatches] = useState<PartnerMatch[]>(() =>
@@ -194,7 +202,7 @@ export default function App() {
   );
 
   const [tasks, setTasks] = useState<Task[]>(() =>
-    sanitizeAndDeduplicate(injected?.tasks || loadFromStorage('midlight_tasks', INITIAL_TASKS), INITIAL_TASKS)
+    ergaenzeUids(sanitizeAndDeduplicate(injected?.tasks || loadFromStorage('midlight_tasks', INITIAL_TASKS), INITIAL_TASKS))
   );
   /** Änderungen aus der Bedienung: setzt dabei die neutralen Zeitstempel erledigtAm / zugeordnetAm. */
   // Wiederkehrende Aufgaben: beim Erledigen entsteht die Folgeaufgabe. Das Protokoll schreibt ein Effekt,
@@ -205,7 +213,7 @@ export default function App() {
       const heute = heuteLokalISO();
       const { tasks: mitFolgen, neu } = ergaenzeFolgeaufgaben(prev, stempleAlle(prev, fn(prev), heute), heute);
       if (neu.length) folgeLogRef.current = neu;
-      return mitFolgen;
+      return ergaenzeUids(mitFolgen); // Folgeaufgaben bekommen hier ihre Kennung
     });
   useEffect(() => {
     const neu = folgeLogRef.current;
@@ -236,6 +244,12 @@ export default function App() {
   // Arbeitsdaten der Projektleitung (Ampel-Schwelle, Soll-VZÄ, Sachbericht, Kontakte, Meilensteine)
   const [pmDaten, setPmDaten] = useState<PmDaten>(() => sanitizePm(injected?.pm || loadFromStorage(PM_STORAGE_KEY, null)));
   const updatePm = (patch: Partial<PmDaten>) => setPmDaten((prev) => ({ ...prev, ...patch }));
+  // Meilensteine aus Altdaten einmalig mit fester Kennung versehen
+  useEffect(() => {
+    const mit = ergaenzeUids(pmDaten.meilensteine);
+    if (mit !== pmDaten.meilensteine) updatePm({ meilensteine: mit });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const [logs, setLogs] = useState<AuditLog[]>(() => {
     const rawLogs = injected?.logs ||
@@ -260,8 +274,13 @@ export default function App() {
     const existingCompanies = new Set(
       (loaded || []).map((uc: UseCase) => String(uc?.unternehmen || '').toLowerCase().trim())
     );
+    // gelöschte Seed-Use-Cases nicht wieder einspielen
+    const geloescht = new Set(
+      (injected?.deletedUcs || loadFromStorage<string[]>('midlight_deleted_usecases', [])).map((t: string) => String(t).toLowerCase().trim())
+    );
     const missingSeeds = INITIAL_USECASES.filter(
       (seed) =>
+        !geloescht.has(String(seed.titel || '').toLowerCase().trim()) &&
         !existingTitles.has(String(seed.titel || '').toLowerCase().trim()) &&
         !existingCompanies.has(String(seed.unternehmen || '').toLowerCase().trim())
     );
@@ -283,11 +302,15 @@ export default function App() {
       }
       return uc;
     });
-    return sanitizeAndDeduplicate([...updatedLoaded, ...missingSeeds], INITIAL_USECASES);
+    return ergaenzeUids(sanitizeAndDeduplicate([...updatedLoaded, ...missingSeeds], INITIAL_USECASES));
   });
 
   const [deletedUcs, setDeletedUcs] = useState<string[]>(() =>
     injected?.deletedUcs || loadFromStorage('midlight_deleted_usecases', [])
+  );
+
+  const [deletedPartners, setDeletedPartners] = useState<string[]>(() =>
+    injected?.deletedPartners || loadFromStorage('midlight_deleted_partners', [])
   );
 
   // Use-Case-To-dos leben seit dem Umbau in der zentralen Aufgabenliste:
@@ -296,7 +319,7 @@ export default function App() {
     if (!usecases.some((u) => !u.todosMigriert || (u.todos && u.todos.length > 0))) return;
     const r = migriereUcTodos(usecases, tasks, new Date().toISOString().slice(0, 10));
     setUsecases(r.usecases);
-    if (r.anzahl > 0) setTasks(r.tasks);
+    if (r.anzahl > 0) setTasks(ergaenzeUids(r.tasks));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [usecases]);
 
@@ -497,6 +520,7 @@ export default function App() {
   useEffect(() => { saveToStorage('midlight_audit_logs', logs); }, [logs]);
   useEffect(() => { saveToStorage('midlight_usecases', usecases); }, [usecases]);
   useEffect(() => { saveToStorage('midlight_deleted_usecases', deletedUcs); }, [deletedUcs]);
+  useEffect(() => { saveToStorage('midlight_deleted_partners', deletedPartners); }, [deletedPartners]);
 
   /** GET /api/state liefert { state: <Datei> }; die Datei selbst ist { state, serverSavedAt }. */
   const entpackeServerStand = (data: any): { stand: any; gespeichertAm: string } | null => {
@@ -512,18 +536,22 @@ export default function App() {
     if (snap.settings) setSettings({ ...DEFAULT_SETTINGS, ...snap.settings });
     if (snap.mitarbeiterStamm) setMitarbeiterStamm(snap.mitarbeiterStamm);
     if (snap.mitarbeiterList) setMitarbeiterList(snap.mitarbeiterList);
-    if (Array.isArray(snap.rechnungen)) setRechnungen(sanitizeAndDeduplicate(snap.rechnungen, []));
-    if (snap.vergaben) setVergaben(snap.vergaben);
-    if (snap.oekoprofitCheckups) setOekoprofitCheckups(snap.oekoprofitCheckups);
-    if (snap.partners) setPartners(snap.partners);
+    if (Array.isArray(snap.rechnungen)) setRechnungen(ergaenzeUids(sanitizeAndDeduplicate(snap.rechnungen, [])));
+    if (snap.vergaben) setVergaben(ergaenzeUids(snap.vergaben));
+    if (snap.oekoprofitCheckups) setOekoprofitCheckups(ergaenzeUids(snap.oekoprofitCheckups));
+    if (snap.partners) setPartners(ergaenzeUids(snap.partners));
     if (snap.matches) setMatches(snap.matches);
-    if (snap.tasks) setTasks(snap.tasks);
+    if (snap.tasks) setTasks(ergaenzeUids(snap.tasks));
     if (snap.ucNotes) setUcNotes(snap.ucNotes);
     if (snap.ucInvoices) setUcInvoices(snap.ucInvoices);
     if (snap.wirkung) setWirkung(sanitizeWirkung(snap.wirkung));
-    if (snap.pm) setPmDaten(sanitizePm(snap.pm));
-    if (snap.usecases) setUsecases(snap.usecases);
+    if (snap.pm) {
+      const pm = sanitizePm(snap.pm);
+      setPmDaten({ ...pm, meilensteine: ergaenzeUids(pm.meilensteine) });
+    }
+    if (snap.usecases) setUsecases(ergaenzeUids(snap.usecases));
     if (snap.deletedUcs) setDeletedUcs(snap.deletedUcs);
+    if (snap.deletedPartners) setDeletedPartners(snap.deletedPartners);
     if (snap.logs && !logSnapshot) setLogs(ensureAuditLogChain(snap.logs));
     const snapUnlocks = sanitizeUnlocks(snap.achievementUnlocks);
     if (snapUnlocks) {
@@ -554,6 +582,7 @@ export default function App() {
     ucInvoices,
     usecases,
     deletedUcs,
+    deletedPartners,
     logs,
     achievementUnlocks: achievementUnlocks ?? [],
     wirkung,
@@ -675,6 +704,7 @@ export default function App() {
     ucInvoices,
     usecases,
     deletedUcs,
+    deletedPartners,
     logs,
     achievementUnlocks,
     wirkung,
@@ -845,7 +875,7 @@ export default function App() {
     const heute = heuteLokalISO();
     setRechnungen((prev) => {
       const id = prev.length ? Math.max(...prev.map((r) => r.id)) + 1 : 1;
-      return [...prev, baueBeleg(e, { id, datei, pdfHash: datei?.hash, createdAt: new Date().toISOString() }, heute)];
+      return [...prev, baueBeleg(e, { id, uid: neueUid(), datei, pdfHash: datei?.hash, createdAt: new Date().toISOString() }, heute)];
     });
     writeLog('BELEGE', 'CREATE', `Rechnung ${e.rechnungsnummer || '(ohne Nr.)'} von ${e.rechnungssteller} abgelegt${datei ? ` (PDF ${datei.name})` : ''}.`, {
       entityType: 'Rechnungsbeleg',
@@ -886,7 +916,7 @@ export default function App() {
   const handleAddVergabe = (vergabe: Omit<Vergabe, 'id'>) => {
     setVergaben((prev) => {
       const nextId = prev.length > 0 ? Math.max(...prev.map((x) => x.id)) + 1 : 1;
-      const item = { ...vergabe, id: nextId };
+      const item = { ...vergabe, id: nextId, uid: neueUid() };
       writeLog('PROCUREMENT', 'CREATE', `Ausschreibung/Vergabe "${item.titel}" im Status "${item.status}" angelegt.`, {
         entityType: 'Vergabe',
         entityId: nextId,
@@ -930,7 +960,7 @@ export default function App() {
   const handleAddOekoprofit = (item: Omit<OekoprofitCheckup, 'id'>) => {
     setOekoprofitCheckups((prev) => {
       const nextId = prev.length > 0 ? Math.max(...prev.map((x) => x.id)) + 1 : 1;
-      const entry = { ...item, id: nextId };
+      const entry = { ...item, id: nextId, uid: neueUid() };
       writeLog('PROCUREMENT', 'CREATE', `Ökoprofit-Checkup für Startup "${entry.startupName}" (5.000 € brutto, Pos. 0835) angelegt.`);
       return [...prev, entry];
     });
@@ -994,7 +1024,7 @@ export default function App() {
     };
 
     const nextId = rechnungen.length > 0 ? Math.max(...rechnungen.map((x) => x.id)) + 1 : 1;
-    const item: Rechnungsbeleg = { ...newBelegDraft, id: nextId };
+    const item: Rechnungsbeleg = { ...newBelegDraft, id: nextId, uid: neueUid() };
     setRechnungen((prev) => [...prev, item]);
 
     const patch: Partial<OekoprofitCheckup> =
@@ -1029,6 +1059,7 @@ export default function App() {
 
     const newUseCase: UseCase = {
       id: newUcId,
+      uid: neueUid(),
       titel: `Transformations-Booster: ${industryPartner.name} × ${providerPartner.name}`,
       unternehmen: industryPartner.name,
       startupPartner: providerPartner.name,
@@ -1062,6 +1093,7 @@ export default function App() {
 
     const newVergabe: Vergabe = {
       id: newVergabeId,
+      uid: neueUid(),
       titel: `Transformations-Booster: ${industryPartner.name} / ${providerPartner.name}`,
       auftragnehmer: providerPartner.name,
       vergabeart: 'Freihändige Vergabe / Direktauftrag',
@@ -1099,7 +1131,7 @@ export default function App() {
     setUsecases((prev) => {
       const { id: _dummyId, ...ucData } = uc;
       const nextId = prev.length > 0 ? Math.max(...prev.map((x) => x.id)) + 1 : 1;
-      const item = { ...ucData, id: nextId };
+      const item = { ...ucData, id: nextId, uid: neueUid() };
 
       setTimeout(() => {
         setUcNotes((notesPrev) => ({ ...notesPrev, [nextId]: [] }));
@@ -1251,6 +1283,7 @@ export default function App() {
       const item: Task = normalisiereTask({
         ...task,
         id: nextId,
+        uid: neueUid(),
         createdAt: new Date().toISOString().slice(0, 10),
       } as Task);
       writeLog('TASKS', 'CREATE', `Neue Aufgabe "${item.title}" angelegt. Fällig: ${item.dueDate || 'Keine Frist'}`);
@@ -1296,7 +1329,7 @@ export default function App() {
   const handleAddPartner = (partner: Omit<Partner, 'id'>) => {
     setPartners((prev) => {
       const nextId = prev.length > 0 ? Math.max(...prev.map((x) => x.id)) + 1 : 1;
-      const item = { ...partner, id: nextId };
+      const item = { ...partner, id: nextId, uid: neueUid() };
       writeLog('PARTNER', 'CREATE', `Neuer Partner "${item.name}" (${item.typ}) eingetragen.`);
       return [...prev, item];
     });
@@ -1319,6 +1352,9 @@ export default function App() {
     const matched = partners.find((p) => p.id === id);
     setPartners((prev) => prev.filter((p) => p.id !== id));
     if (matched) {
+      // gelöschte Seed-Partner sollen beim nächsten Laden nicht zurückkehren
+      const name = String(matched.name || '').toLowerCase().trim();
+      setDeletedPartners((prev) => (prev.includes(name) ? prev : [...prev, name]));
       writeLog('PARTNER', 'DELETE', `Partner "${matched.name}" gelöscht.`);
     }
   };
@@ -1359,6 +1395,7 @@ export default function App() {
     localStorage.removeItem(PM_STORAGE_KEY);
     localStorage.removeItem('midlight_usecases');
     localStorage.removeItem('midlight_deleted_usecases');
+    localStorage.removeItem('midlight_deleted_partners');
     localStorage.removeItem('midlight_audit_logs');
     localStorage.removeItem(STORAGE_KEYS.settings);
     localStorage.removeItem(STORAGE_KEYS.mitarbeiterStamm);
@@ -1372,13 +1409,14 @@ export default function App() {
     setRechnungen([]);
     setMittelabrufe([]);
     setZas([]);
-    setVergaben(INITIAL_VERGABEN);
-    setOekoprofitCheckups(INITIAL_OEKOPROFIT);
-    setPartners(INITIAL_PARTNERS);
+    setVergaben(ergaenzeUids(INITIAL_VERGABEN));
+    setOekoprofitCheckups(ergaenzeUids(INITIAL_OEKOPROFIT));
+    setPartners(ergaenzeUids(INITIAL_PARTNERS));
     setMatches(INITIAL_MATCHES);
     setBuchungen([]);
-    setUsecases(INITIAL_USECASES);
+    setUsecases(ergaenzeUids(INITIAL_USECASES));
     setDeletedUcs([]);
+    setDeletedPartners([]);
     setUcNotes({});
     setUcInvoices({});
 
