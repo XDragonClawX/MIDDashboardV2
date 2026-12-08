@@ -58,6 +58,75 @@ Diagramme: Cockpit (Fristen je Monat, Aufgaben nach Fälligkeit), Fristen & Term
   Beim Löschen einer Rechnung bleibt die Server-Kopie als Revisionsstand erhalten.
 - Förderfähigkeit, Kostenkategorie und Abrechnung pflegt das Finanzteam. Die Ablage setzt nur Status und Übergabedatum.
 
+## Obsidian-Abgleich
+
+Das Dashboard legt seine Einträge als Markdown-Notizen in einem Obsidian-Vault ab und liest dort gemachte Änderungen
+wieder ein. Es gibt keinen Hintergrunddienst: zwei Buttons in der Kopfleiste, „Aus Obsidian laden“ und
+„In Obsidian speichern“, darunter eine Statuszeile. Ein gelbes Badge am Laden-Button zeigt, wie viele Änderungen im Vault warten
+(Prüfung beim Start und alle 5 Minuten).
+
+**Einrichtung:** Systemeinstellungen → „Obsidian-Abgleich“ → „Vault-Ordner wählen …“, oder einfach einen der beiden Buttons
+klicken. Gewählt wird der Vault-Ordner selbst. Das Dashboard schreibt ausschließlich in den Unterordner `MiD-PCT/` und legt ihn
+bei Bedarf an. Die Auswahl wird im Browser gemerkt (IndexedDB `midlight_obsidian`). Die Schreibfreigabe fragt der Browser
+gegebenenfalls je Sitzung beim nächsten Klick neu ab. Dort gibt es auch den Schalter „Nach Änderungen automatisch speichern“
+(Standard: aus) und „Freigabe aufheben“.
+
+Im Vault entstehen `00 Übersicht.md` (Kennzahlen, eingebettete Ansichten), je ein Ordner für Use Cases, Aufgaben,
+Vergaben, Partner, Meilensteine, Ökoprofit und Rechnungen, außerdem `_Ansichten/` (Bases, Obsidian ab 1.9), `_Vorlagen/`,
+`_Archiv/` und `_System/abgleich.json`. Das Manifest bitte nicht von Hand ändern. Dateinamen: `<Kürzel>-<Nummer> <Titel>.md`,
+z. B. `A-42 Sachbericht Kapitel 3.md`. Der Name wird beim ersten Speichern festgelegt und danach nicht mehr geändert.
+Erkannt wird eine Notiz an `mid_uid` im Frontmatter, nicht am Dateinamen; Umbenennen und Verschieben innerhalb von `MiD-PCT/` schadet nicht.
+
+**Drei Bereiche einer Notiz:**
+
+1. **Eigenschaften (Frontmatter):** Ein Teil davon ist in Obsidian änderbar und wird geladen, z. B. bei Aufgaben `titel`,
+   `status`, `prioritaet`, `frist`, `kategorien`, `wiederholung`, bei Use Cases `status`, `reifegrad`, `deadline`,
+   `erfolgswahrscheinlichkeit`. Werte aus Auswahllisten werden geprüft, ungültige ignoriert und als Hinweis gezeigt.
+   Datumsfelder, `kategorien` und `wiederholung` lassen sich durch Leeren löschen.
+   Die übrigen Eigenschaften überschreibt das Dashboard beim Speichern.
+2. **Vom Dashboard geschriebener Bereich** zwischen `%% mid-pct:anfang … %%` und `%% mid-pct:ende %%`: Steckbrief,
+   verlinkte Aufgaben, Verlauf usw. Er wird bei jedem Speichern ersetzt, Änderungen dort gehen verloren.
+3. **Notizen** zwischen `%% mid-pct:notizen-anfang %%` und `%% mid-pct:notizen-ende %%`: in beide Richtungen abgeglichen
+   (bei Aufgaben die Beschreibung). Alles außerhalb der Markierungen gehört dir. Es wird weder überschrieben noch geladen.
+
+**Laden und Konflikte:** „Aus Obsidian laden“ zeigt immer zuerst eine Vorschau („Status: offen → erledigt“).
+Wurde dasselbe Feld in Obsidian und im Dashboard verschieden geändert, steht es unter „Konflikte“ mit der Wahl
+Dashboard (vorgewählt) oder Obsidian. Nach dem Übernehmen speichert das Dashboard automatisch, damit beide Seiten
+denselben Stand haben. Erledigte wiederkehrende Aufgaben bekommen wie gewohnt ihre Folgeaufgabe. Liegen beim Speichern
+noch ungeladene Änderungen im Vault, fragt das Dashboard nach („Erst laden“ / „Trotzdem speichern“). Ändern sich die Daten,
+während die Vorschau offen ist, wird neu geplant und die Vorschau erneut gezeigt. Jedes Speichern und Laden steht im
+Revisions-Änderungslog (Modul `OBSIDIAN`).
+
+**Neue Aufgaben in Obsidian:** Eine Notiz in `MiD-PCT/Aufgaben/` ohne `mid_uid` gilt als neue Aufgabe, am einfachsten aus
+`_Vorlagen/Neue Aufgabe.md` (Kern-Plugin „Vorlagen“). Pflicht ist `titel` (sonst gilt der Dateiname). Optional sind
+`status`, `prioritaet`, `frist`, `kategorien`, `wiederholung`, `bezuege` (Wikilinks auf vorhandene Notizen,
+z. B. `"[[UC-3 …]]"`) und der Notizen-Bereich. Beim Laden bekommt die Aufgabe eine Nummer, beim anschließenden Speichern
+wird die Datei einmalig in `A-<Nummer> <Titel>.md` umbenannt.
+
+**Löschen:** Wird ein Eintrag im Dashboard gelöscht, verschiebt das nächste Speichern seine Notiz nach `MiD-PCT/_Archiv/`
+(nach Rückfrage), eigener Text bleibt so erhalten. Wird eine Notiz in Obsidian gelöscht, passiert im Dashboard nichts.
+Das nächste Speichern legt sie neu an.
+
+**Verlinken aus eigenen Notizen:** Der übrige Vault bleibt unberührt. Aus Tagesnotizen, Besprechungsprotokollen usw.
+lässt sich auf Dashboard-Notizen verlinken, z. B. `[[UC-3 …]]` oder `[[P-12 …]]`. Die Rückverweise zeigt Obsidian an der
+Dashboard-Notiz. Weil die Dateinamen fest bleiben, brechen diese Links nicht, wenn sich ein Titel ändert.
+
+**Grenzen:**
+
+- Nur in Chrome oder Edge (File System Access API), auch in der Offline-HTML. Firefox und Safari zeigen statt der Buttons
+  den Hinweis „Obsidian-Abgleich geht in Chrome oder Edge“.
+- Laden geschieht nie automatisch. Die Automatik speichert 30 Sekunden nach einer Änderung, überschreibt aber nie
+  ungeladene Änderungen und archiviert nie. Sie setzt dann das Badge oder pausiert.
+- Nur lesend in Obsidian: Rechnungen, Kontakthistorie der Partner, alle Eigenschaften außerhalb der änderbaren.
+  `bezuege` bestehender Aufgaben werden nicht geladen.
+- Geladen wird nur, was schon einmal gespeichert wurde: Fehlt ein Eintrag im Manifest (z. B. vor dem ersten Speichern),
+  wird für ihn nichts übernommen. Leere Texte und leere Pflichtfelder (Status, Priorität, Titel) gelten als „nicht geändert“.
+- `00 Übersicht.md` und die Ansichten in `_Ansichten/` werden bei jedem Speichern neu geschrieben. Wer sie anpassen
+  möchte, legt eine Kopie außerhalb von `MiD-PCT/` an.
+
+Logik: `src/obsidian/` (Notiz, Abbildung, Ansichten, Abgleich, Vault; getestet), Bedienung: `src/obsidian/useObsidian.ts`
+und `src/components/obsidian/`.
+
 ## Daten
 
 Getrennt von der Vollversion: Schlüssel `midlight_*` im Browser, Server-Datei `data/midlight_db.json`, Port 3001.
