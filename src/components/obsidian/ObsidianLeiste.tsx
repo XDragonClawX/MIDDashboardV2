@@ -23,7 +23,7 @@ export default function ObsidianLeiste({ o }: { o: Obsidian }) {
   }
 
   const arbeitet = o.status === 'arbeitet';
-  const status = statusZeile(o.status, o.zuletzt, o.pausiert);
+  const status = statusZeile(o.status, o.zuletzt, o.pause);
   const ladenLabel = o.wartend > 0 ? `Aus Obsidian laden – ${anzahl(o.wartend, 'Änderung wartet', 'Änderungen warten')}` : 'Aus Obsidian laden';
   const klick = (fn: () => Promise<void>) => (e: React.MouseEvent<HTMLButtonElement>) => {
     if (arbeitet) return;
@@ -81,6 +81,33 @@ export default function ObsidianLeiste({ o }: { o: Obsidian }) {
             onAbbrechen={o.verwerfen}
             rueckfokus={ausloeser}
           />
+        )}
+        {o.rueckfrage?.art === 'abgleichsdatei' && (
+          <ObsidianDialog
+            key="abgleichsdatei"
+            titel="Abgleichsdatei unlesbar"
+            onAbbrechen={() => o.rueckfrageAntwort('abbrechen')}
+            rueckfokus={ausloeser}
+            fuss={
+              <>
+                <button type="button" className={knopfSekundaer} onClick={() => o.rueckfrageAntwort('abbrechen')} data-autofocus>
+                  Abbrechen
+                </button>
+                <button type="button" className={knopfPrimaer} onClick={() => o.rueckfrageAntwort('speichern')}>
+                  Trotzdem speichern
+                </button>
+              </>
+            }
+          >
+            <p>
+              Die Datei <code className="text-xs">_System/abgleich.json</code> im Vault kann nicht gelesen werden. Ohne sie lässt sich
+              nicht erkennen, was seit dem letzten Speichern in Obsidian geändert wurde.
+            </p>
+            <p className="mt-2 text-xs text-zinc-500">
+              „Trotzdem speichern“ überschreibt alle Änderungen, die seit dem letzten Speichern in Obsidian gemacht wurden, und legt
+              die Abgleichsdatei neu an.
+            </p>
+          </ObsidianDialog>
         )}
         {o.rueckfrage?.art === 'ungeladen' && (
           <ObsidianDialog

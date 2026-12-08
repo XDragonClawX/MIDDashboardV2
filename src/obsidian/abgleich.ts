@@ -5,7 +5,7 @@ import {
   TYPEN, dateiname, eintraegeVon, felderAusDashboard, felderAusNotiz, renderNotiz, wendeFelderAn,
   type DashboardStand, type Eintrag, type Felder, type MidTyp, type Verlinker, type Wert,
 } from './abbildung';
-import { ansichtsDateien, type VaultDatei } from './ansichten';
+import { VORLAGE_PFAD, ansichtsDateien, type VaultDatei } from './ansichten';
 
 // ── Manifest ──────────────────────────────────────────────────────────
 
@@ -16,16 +16,20 @@ export interface Manifest { version: 1; gespeichertAm: string; eintraege: Record
 
 const istObjekt = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
-export function liesManifest(text: string | null): Manifest {
-  const leer: Manifest = { version: 1, gespeichertAm: '', eintraege: {} };
-  if (!text) return leer;
+/** fehlt = keine Datei (noch nie gespeichert, §6.2); unlesbar = Datei da, aber kaputt oder unbekannte Version */
+export type ManifestZustand = 'fehlt' | 'lesbar' | 'unlesbar';
+export const MANIFEST_UNLESBAR = `Abgleichsdatei ${MANIFEST_PFAD} ist unlesbar – Änderungen in Obsidian können nicht erkannt werden.`;
+
+export function liesManifest(text: string | null): { manifest: Manifest; zustand: ManifestZustand } {
+  const leer = (zustand: ManifestZustand) => ({ manifest: { version: 1 as const, gespeichertAm: '', eintraege: {} }, zustand });
+  if (text === null) return leer('fehlt');
   let roh: unknown;
   try {
     roh = JSON.parse(text);
   } catch {
-    return leer;
+    return leer('unlesbar');
   }
-  if (!istObjekt(roh) || roh.version !== 1 || !istObjekt(roh.eintraege)) return leer;
+  if (!istObjekt(roh) || roh.version !== 1 || !istObjekt(roh.eintraege)) return leer('unlesbar');
   // fromEntries legt eigene Eigenschaften an (kein __proto__-Problem); fehlerhafte Einträge fallen weg
   const eintraege = Object.fromEntries(
     Object.entries(roh.eintraege).flatMap(([uid, e]): [string, ManifestEintrag][] =>
@@ -34,7 +38,8 @@ export function liesManifest(text: string | null): Manifest {
         ? [[uid, { typ: e.typ as MidTyp, pfad: e.pfad, basis: e.basis as Felder }]]
         : []),
   );
-  return { version: 1, gespeichertAm: typeof roh.gespeichertAm === 'string' ? roh.gespeichertAm : '', eintraege };
+  const manifest: Manifest = { version: 1, gespeichertAm: typeof roh.gespeichertAm === 'string' ? roh.gespeichertAm : '', eintraege };
+  return { manifest, zustand: 'lesbar' };
 }
 
 const eintragVon = (m: Manifest, uid: string): ManifestEintrag | undefined =>
@@ -46,6 +51,10 @@ export interface Aenderung { uid: string; typ: MidTyp; id: number; titel: string
 export interface Konflikt extends Aenderung { dashboard: Wert }
 export interface NeueAufgabe { pfad: string; task: Omit<Task, 'id' | 'createdAt'> }
 export interface LadePlan { aenderungen: Aenderung[]; konflikte: Konflikt[]; neu: NeueAufgabe[]; hinweise: string[] }
+/**
+ * Ausführen in dieser Reihenfolge: schreiben (ohne Manifest; Pfade vor dem Verschieben), verschieben, Manifest zuletzt.
+ * So trägt eine übernommene Datei ihre Kennung schon, bevor sie umbenannt wird.
+ */
 export interface SpeicherPlan {
   schreiben: VaultDatei[];
   verschieben: { von: string; nach: string }[];
@@ -155,10 +164,11 @@ function gleich(a: unknown, b: unknown): boolean {
 
 // ── Laden ─────────────────────────────────────────────────────────────
 
-export function planeLaden(stand: DashboardStand, vault: VaultDatei[], manifest: Manifest): LadePlan {
+export function planeLaden(stand: DashboardStand, vault: VaultDatei[], manifest: Manifest, zustand: ManifestZustand = 'lesbar'): LadePlan {
   const eintraege = eintraegeVon(stand);
   const z = ordneZu(vault, manifest, new Set(eintraege.map((e) => e.uid)));
-  const plan: LadePlan = { aenderungen: [], konflikte: [], neu: [], hinweise: [...z.hinweise] };
+  // Ohne lesbare Basis wird nichts geladen; das soll man sehen statt „keine Änderungen“
+  const plan: LadePlan = { aenderungen: [], konflikte: [], neu: [], hinweise: [...(zustand === 'unlesbar' ? [MANIFEST_UNLESBAR] : []), ...z.hinweise] };
 
   for (const e of eintraege) {
     const m = eintragVon(manifest, e.uid);
@@ -304,7 +314,9 @@ export function planeSpeichern(stand: DashboardStand, vault: VaultDatei[], manif
           behalte(e.uid);
           continue;
         }
-        ziel = { e, von: qn.pfad, nach: reserviere(kanonisch), alt: qn.inhalt };
+        // hat sie den festen Namen schon, bleibt sie, wo sie ist (sonst „ (2)“ gegen sich selbst)
+        const nach = qn.pfad.toLowerCase() === kanonisch.toLowerCase() ? qn.pfad : reserviere(kanonisch);
+        ziel = { e, von: qn.pfad, nach, alt: qn.inhalt };
       } else ziel = { e, von: null, nach: reserviere(kanonisch), alt: null };
     }
     ziele.push(ziel);
@@ -324,8 +336,9 @@ export function planeSpeichern(stand: DashboardStand, vault: VaultDatei[], manif
     }
     if (von && von !== nach) plan.verschieben.push({ von, nach });
     if (alt === null) plan.zaehler.neu++;
-    if (alt === null || von !== nach || inhalt !== alt) {
-      plan.schreiben.push({ pfad: nach, inhalt });
+    if (alt === null || inhalt !== alt) {
+      // vorhandene Datei am alten Pfad schreiben, verschoben wird danach
+      plan.schreiben.push({ pfad: von ?? nach, inhalt });
       if (alt !== null) plan.zaehler.aktualisiert++;
     }
     plan.manifest.eintraege[e.uid] = { typ: e.typ, pfad: nach, basis: felderAusDashboard(e) };
@@ -343,7 +356,11 @@ export function planeSpeichern(stand: DashboardStand, vault: VaultDatei[], manif
   }
 
   // 4. Ansichten bei Änderung, Manifest immer und zuletzt
-  for (const d of ansichtsDateien(stand, jetztISO)) if (z.alle.get(d.pfad) !== d.inhalt) plan.schreiben.push(d);
+  // Vorlage nur, wenn sie fehlt: eigene Anpassungen bleiben
+  for (const d of ansichtsDateien(stand, jetztISO)) {
+    const vorhanden = z.alle.get(d.pfad);
+    if (d.pfad === VORLAGE_PFAD ? vorhanden === undefined : vorhanden !== d.inhalt) plan.schreiben.push(d);
+  }
   plan.schreiben.push({ pfad: MANIFEST_PFAD, inhalt: `${JSON.stringify(plan.manifest, null, 2)}\n` });
   return plan;
 }
@@ -354,6 +371,12 @@ type ListenSchluessel = 'usecases' | 'tasks' | 'vergaben' | 'partners' | 'meilen
 const LISTE: Record<MidTyp, ListenSchluessel> = {
   usecase: 'usecases', aufgabe: 'tasks', vergabe: 'vergaben', partner: 'partners',
   meilenstein: 'meilensteine', oekoprofit: 'oekoprofit', rechnung: 'rechnungen',
+};
+
+/** entityType im Änderungslog: dieselben Bezeichnungen wie das übrige Dashboard (UseCase, Vergabe, Rechnungsbeleg …) */
+export const ENTITY_TYP: Record<MidTyp, string> = {
+  usecase: 'UseCase', aufgabe: 'Task', vergabe: 'Vergabe', partner: 'Partner',
+  meilenstein: 'Meilenstein', oekoprofit: 'OekoprofitCheckup', rechnung: 'Rechnungsbeleg',
 };
 
 const zeige = (w: unknown): string => {
@@ -388,7 +411,7 @@ export function wendeLadenAn(
     kopie[i] = wendeFelderAn(x.typ, liste[i], x.nachher);
     (neu as unknown as Record<ListenSchluessel, unknown[]>)[schluessel] = kopie;
     protokoll.push({
-      aktion: 'IMPORT', entityType: x.typ, entityId: liste[i].id,
+      aktion: 'IMPORT', entityType: ENTITY_TYP[x.typ], entityId: liste[i].id,
       details: `Aus Obsidian übernommen: ${Object.keys(x.nachher).map((f) => `${f} ${zeige(x.vorher[f])} → ${zeige(x.nachher[f])}`).join(', ')}`,
       beforeJson: JSON.stringify(x.vorher), afterJson: JSON.stringify(x.nachher),
     });

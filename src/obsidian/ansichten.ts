@@ -133,6 +133,8 @@ Diese Übersicht und die Ansichten werden bei jedem Speichern neu geschrieben. E
 `;
 }
 
+export const VORLAGE_PFAD = '_Vorlagen/Neue Aufgabe.md';
+
 export function ansichtsDateien(stand: DashboardStand, jetztISO: string): VaultDatei[] {
   return [
     { pfad: '00 Übersicht.md', inhalt: uebersicht(stand, jetztISO) },
@@ -142,6 +144,6 @@ export function ansichtsDateien(stand: DashboardStand, jetztISO: string): VaultD
     { pfad: '_Ansichten/Partner.base', inhalt: partner },
     { pfad: '_Ansichten/Fristen.base', inhalt: fristen },
     { pfad: '_Ansichten/Rechnungen.base', inhalt: rechnungen },
-    { pfad: '_Vorlagen/Neue Aufgabe.md', inhalt: vorlage },
+    { pfad: VORLAGE_PFAD, inhalt: vorlage },
   ];
 }

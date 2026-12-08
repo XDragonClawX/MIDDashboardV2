@@ -90,7 +90,7 @@ import SettingsPage from './components/pages/SettingsPage';
 import ObsidianLeiste from './components/obsidian/ObsidianLeiste';
 import { useObsidian } from './obsidian/useObsidian';
 import type { DashboardStand } from './obsidian/abbildung';
-import type { NeueAufgabe, ProtokollEintrag } from './obsidian/abgleich';
+import { ENTITY_TYP, type NeueAufgabe, type ProtokollEintrag } from './obsidian/abgleich';
 import { AnimatePresence, motion } from 'motion/react';
 import { transitionBase } from './motion';
 import { ModalPanel, OverlayBackdrop } from './components/ui/Overlay';
@@ -824,7 +824,7 @@ export default function App() {
     if (s.tasks !== tasks || angelegt.length) setTasksGestempelt(() => [...s.tasks, ...angelegt]);
     angelegt.forEach((t, i) =>
       writeLog('TASKS', 'CREATE', `Aufgabe "${t.title}" aus Obsidian angelegt (${neu[i].pfad}). Fällig: ${t.dueDate || 'Keine Frist'}`, {
-        entityType: 'aufgabe', entityId: t.id, afterJson: JSON.stringify(t),
+        entityType: ENTITY_TYP.aufgabe, entityId: t.id, afterJson: JSON.stringify(t),
       })
     );
     protokoll.forEach((p) =>

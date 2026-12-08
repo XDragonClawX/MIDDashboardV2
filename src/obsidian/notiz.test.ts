@@ -68,6 +68,21 @@ describe('baueNotiz', () => {
     expect(liesNotiz(neu).fm).toMatchObject({ status: 'kritisch', eigene: 'ja' });
     expect(liesNotiz(neu).notizen).toBe('n2');
   });
+  it('vereinigte Schlüssel: vorhandene Werte bleiben (Reihenfolge, ohne Doppelte), neue kommen dazu', () => {
+    const v = ['mid_uid', 'aliases', 'tags'];
+    const alt = '---\nmid_uid: u\naliases:\n  - Alter Titel\n  - Mein Alias\ntags:\n  - projekt/wichtig\n  - mid-pct/aufgabe\n---\n';
+    const fm = { mid_uid: 'u', aliases: ['Neuer Titel'], tags: ['mid-pct/aufgabe'] };
+    const neu = liesNotiz(baueNotiz({ alt, fm, verwaltet: v, vereinigen: ['aliases', 'tags'], generiert: 'G', notizen: null })).fm;
+    expect(neu.aliases).toEqual(['Alter Titel', 'Mein Alias', 'Neuer Titel']);
+    expect(neu.tags).toEqual(['projekt/wichtig', 'mid-pct/aufgabe']);
+    // Tags als Text (auch mit Komma/Leerzeichen), Alias als Text, leere Werte
+    const alt2 = '---\nmid_uid: u\naliases: Mein Alias\ntags: projekt, wichtig mid-pct/aufgabe\n---\n';
+    const neu2 = liesNotiz(baueNotiz({ alt: alt2, fm, verwaltet: v, vereinigen: ['aliases', 'tags'], generiert: 'G', notizen: null })).fm;
+    expect(neu2.aliases).toEqual(['Mein Alias', 'Neuer Titel']);
+    expect(neu2.tags).toEqual(['projekt', 'wichtig', 'mid-pct/aufgabe']);
+    const neu3 = liesNotiz(baueNotiz({ alt: '---\nmid_uid: u\ntags:\naliases:\n---\n', fm, verwaltet: v, vereinigen: ['aliases', 'tags'], generiert: 'G', notizen: null })).fm;
+    expect(neu3).toMatchObject({ aliases: ['Neuer Titel'], tags: ['mid-pct/aufgabe'] });
+  });
   it('verwaltete Schlüssel stehen zuerst', () => {
     const alt = '---\neigene: ja\nstatus: alt\n---\nText\n';
     const neu = baueNotiz({ alt, fm: { mid_uid: 'u', status: 'neu' }, verwaltet: verw, generiert: 'G', notizen: null });

@@ -83,7 +83,9 @@ Erkannt wird eine Notiz an `mid_uid` im Frontmatter, nicht am Dateinamen; Umbene
    `status`, `prioritaet`, `frist`, `kategorien`, `wiederholung`, bei Use Cases `status`, `reifegrad`, `deadline`,
    `erfolgswahrscheinlichkeit`. Werte aus Auswahllisten werden geprüft, ungültige ignoriert und als Hinweis gezeigt.
    Datumsfelder, `kategorien` und `wiederholung` lassen sich durch Leeren löschen.
-   Die übrigen Eigenschaften überschreibt das Dashboard beim Speichern.
+   `kategorien` werden in Obsidian an Kommas getrennt (`kategorien: Gremien, Bericht` oder als Liste), ein Komma im Namen einer Kategorie geht dort also nicht.
+   Die übrigen Dashboard-Eigenschaften überschreibt das Dashboard beim Speichern. Eigene Eigenschaften, eigene `tags` und
+   `aliases` bleiben erhalten (frühere Titel bleiben als Alias stehen). Erhalten bleiben die Werte, nicht Kommentare oder Formatierung im Frontmatter.
 2. **Vom Dashboard geschriebener Bereich** zwischen `%% mid-pct:anfang … %%` und `%% mid-pct:ende %%`: Steckbrief,
    verlinkte Aufgaben, Verlauf usw. Er wird bei jedem Speichern ersetzt, Änderungen dort gehen verloren.
 3. **Notizen** zwischen `%% mid-pct:notizen-anfang %%` und `%% mid-pct:notizen-ende %%`: in beide Richtungen abgeglichen
@@ -122,7 +124,9 @@ Dashboard-Notiz. Weil die Dateinamen fest bleiben, brechen diese Links nicht, we
 - Geladen wird nur, was schon einmal gespeichert wurde: Fehlt ein Eintrag im Manifest (z. B. vor dem ersten Speichern),
   wird für ihn nichts übernommen. Leere Texte und leere Pflichtfelder (Status, Priorität, Titel) gelten als „nicht geändert“.
 - `00 Übersicht.md` und die Ansichten in `_Ansichten/` werden bei jedem Speichern neu geschrieben. Wer sie anpassen
-  möchte, legt eine Kopie außerhalb von `MiD-PCT/` an.
+  möchte, legt eine Kopie außerhalb von `MiD-PCT/` an. `_Vorlagen/Neue Aufgabe.md` wird nur angelegt, wenn sie fehlt.
+- Ist `_System/abgleich.json` vorhanden, aber unlesbar, zeigt „Aus Obsidian laden“ einen Hinweis, die Automatik pausiert und
+  „In Obsidian speichern“ fragt nach („Abgleichsdatei unlesbar“), weil Speichern dann Änderungen aus Obsidian überschreiben würde.
 
 Logik: `src/obsidian/` (Notiz, Abbildung, Ansichten, Abgleich, Vault; getestet), Bedienung: `src/obsidian/useObsidian.ts`
 und `src/components/obsidian/`.

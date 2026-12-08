@@ -91,10 +91,27 @@ function setzeBereich(rumpf: string, anfang: string, ende: string, inhalt: strin
   return rumpf + trenner + kopf + block;
 }
 
+// Wert als Liste: Liste bleibt, Text wird ein Eintrag (Tags: an Komma/Leerzeichen getrennt), leer → []
+function alsListe(w: unknown, trennen: boolean): string[] {
+  const roh = Array.isArray(w) ? w : w === null || w === undefined ? [] : [w];
+  return roh
+    .filter((x) => x !== null && x !== undefined && typeof x !== 'object')
+    .flatMap((x) => (trennen ? String(x).split(/[\s,]+/) : [String(x)]))
+    .map((x) => x.trim())
+    .filter(Boolean);
+}
+
+/** Vorhandene Werte zuerst (Reihenfolge bleibt), dann neue; ohne Doppelte. */
+function vereinige(alt: unknown, neu: unknown, trennen: boolean): string[] {
+  return [...new Set([...alsListe(alt, trennen), ...alsListe(neu, trennen)])];
+}
+
 export function baueNotiz(a: {
   alt: string | null;
   fm: Record<string, unknown>;
   verwaltet: string[];
+  /** verwaltete Listen, deren Werte aus Obsidian erhalten bleiben (aliases, tags) */
+  vereinigen?: string[];
   generiert: string;
   notizen: string | null;
 }): string {
@@ -104,7 +121,11 @@ export function baueNotiz(a: {
 
   // Reihenfolge: verwaltete zuerst, dann fremde aus alt, dann übrige aus fm
   const fm: Record<string, unknown> = {};
-  for (const k of a.verwaltet) if (a.fm[k] !== undefined) fm[k] = a.fm[k];
+  const vereinigen = a.vereinigen ?? [];
+  for (const k of a.verwaltet) {
+    if (vereinigen.includes(k)) fm[k] = vereinige(alt.fm[k], a.fm[k], k === 'tags');
+    else if (a.fm[k] !== undefined) fm[k] = a.fm[k];
+  }
   for (const k of Object.keys(alt.fm)) if (!a.verwaltet.includes(k)) fm[k] = alt.fm[k];
   for (const k of Object.keys(a.fm)) if (!(k in fm) && !a.verwaltet.includes(k) && a.fm[k] !== undefined) fm[k] = a.fm[k];
 

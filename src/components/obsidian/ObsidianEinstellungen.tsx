@@ -70,8 +70,8 @@ export default function ObsidianEinstellungen({ o }: { o: Obsidian }) {
             <div>
               <div id="obsidian-auto-label" className="text-xs font-bold text-zinc-800">Nach Änderungen automatisch speichern</div>
               <div className="text-xs text-zinc-500">
-                30 Sekunden nach der letzten Änderung, nur mit bestehender Freigabe. Liegen in Obsidian ungeladene Änderungen
-                oder müssten Notizen archiviert werden, pausiert die Automatik.
+                30 Sekunden nach der letzten Änderung, nur mit bestehender Freigabe. Liegen in Obsidian ungeladene Änderungen,
+                müssten Notizen archiviert werden oder ist die Abgleichsdatei unlesbar, pausiert die Automatik.
               </div>
             </div>
             <button

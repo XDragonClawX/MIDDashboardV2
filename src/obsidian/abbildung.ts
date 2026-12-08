@@ -398,7 +398,9 @@ const TEIL = {
   meilenstein: meilensteinTeil, oekoprofit: oekoTeil, rechnung: rechnungTeil,
 } as unknown as Record<MidTyp, (q: object, s: DashboardStand, l: Verlinker) => Teil>;
 
-export function renderNotiz(e: Eintrag, stand: DashboardStand, link: Verlinker): { fm: Record<string, unknown>; verwaltet: string[]; generiert: string; notizen: string | null } {
+export function renderNotiz(e: Eintrag, stand: DashboardStand, link: Verlinker): {
+  fm: Record<string, unknown>; verwaltet: string[]; vereinigen: string[]; generiert: string; notizen: string | null;
+} {
   const t = TEIL[e.typ](e.quelle, stand, link);
   const q = e.quelle as { updatedAt?: string; createdAt?: string };
   const titel = normalisiereText(e.titel);
@@ -409,5 +411,6 @@ export function renderNotiz(e: Eintrag, stand: DashboardStand, link: Verlinker):
   };
   // fester Schlüsselsatz je Typ, damit weggefallene Eigenschaften nicht als fremde stehen bleiben
   const verwaltet = [...Object.keys(fm).filter((k) => k !== 'aktualisiert' && k !== 'tags'), 'aktualisiert', 'tags'];
-  return { fm, verwaltet, generiert: t.generiert.filter(Boolean).join('\n\n'), notizen: t.notizen };
+  // Eigene Tags und Aliasse aus Obsidian bleiben; alte Titel bleiben so als Alias erhalten (§7)
+  return { fm, verwaltet, vereinigen: ['aliases', 'tags'], generiert: t.generiert.filter(Boolean).join('\n\n'), notizen: t.notizen };
 }

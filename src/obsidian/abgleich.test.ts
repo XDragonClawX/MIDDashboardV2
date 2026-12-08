@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  MANIFEST_PFAD, liesManifest, planeLaden, planeSpeichern, wendeLadenAn,
+  ENTITY_TYP, MANIFEST_PFAD, MANIFEST_UNLESBAR, liesManifest, planeLaden, planeSpeichern, wendeLadenAn,
   type Manifest, type SpeicherPlan,
 } from './abgleich';
 import { eintraegeVon, felderAusDashboard, type DashboardStand } from './abbildung';
@@ -41,29 +41,33 @@ const mit = (o: Partial<DashboardStand>): DashboardStand => ({ ...stand, ...o })
 const JETZT = '2026-12-08T14:32:00Z';
 const UC = 'Use Cases/UC-3 Kreislauf-Fasern.md';
 const A42 = 'Aufgaben/A-42 Sachbericht.md';
-const LEER = liesManifest(null);
+const LEER = liesManifest(null).manifest;
 
 // ── Hilfen: Vault im Speicher, wie ihn Task 6 bedienen wird ───────────
 
 const text = (v: VaultDatei[], pfad: string) => v.find((d) => d.pfad === pfad)?.inhalt ?? null;
 const pfade = (v: VaultDatei[]) => v.map((d) => d.pfad).sort();
 
-function anwenden(vault: VaultDatei[], plan: SpeicherPlan): VaultDatei[] {
+// Reihenfolge wie in useObsidian: schreiben (ohne Manifest), verschieben, Manifest; bis = Abbruch nach dieser Phase
+function anwenden(vault: VaultDatei[], plan: SpeicherPlan, bis: 'schreiben' | 'alles' = 'alles'): VaultDatei[] {
   const m = new Map(vault.map((d) => [d.pfad, d.inhalt]));
-  for (const { von, nach } of plan.verschieben) {
-    if (m.has(nach)) throw new Error(`Ziel belegt: ${nach}`);
-    if (!m.has(von)) throw new Error(`Quelle fehlt: ${von}`);
-    m.set(nach, m.get(von)!);
-    m.delete(von);
+  for (const d of plan.schreiben) if (d.pfad !== MANIFEST_PFAD) m.set(d.pfad, d.inhalt);
+  if (bis === 'alles') {
+    for (const { von, nach } of plan.verschieben) {
+      if (m.has(nach)) throw new Error(`Ziel belegt: ${nach}`);
+      if (!m.has(von)) throw new Error(`Quelle fehlt: ${von}`);
+      m.set(nach, m.get(von)!);
+      m.delete(von);
+    }
+    for (const d of plan.schreiben) if (d.pfad === MANIFEST_PFAD) m.set(d.pfad, d.inhalt);
   }
-  for (const d of plan.schreiben) m.set(d.pfad, d.inhalt);
   return [...m].map(([pfad, inhalt]) => ({ pfad, inhalt }));
 }
 
 function speichern(s: DashboardStand, vault: VaultDatei[] = [], manifest: Manifest = LEER, jetzt = JETZT) {
   const plan = planeSpeichern(s, vault, manifest, jetzt);
   const neu = anwenden(vault, plan);
-  return { plan, vault: neu, manifest: liesManifest(text(neu, MANIFEST_PFAD)) };
+  return { plan, vault: neu, manifest: liesManifest(text(neu, MANIFEST_PFAD)).manifest };
 }
 
 const aendere = (v: VaultDatei[], pfad: string, fn: (t: string) => string) => {
@@ -93,19 +97,25 @@ function gespeichertesBasis() {
 // ── Manifest ──────────────────────────────────────────────────────────
 
 describe('liesManifest', () => {
-  it('fehlend oder ungültig → leeres Manifest', () => {
-    for (const t of [null, '', 'kaputt{', '[]', '{"version":2,"eintraege":{}}', '{"version":1}']) {
-      expect(liesManifest(t)).toEqual({ version: 1, gespeichertAm: '', eintraege: {} });
+  it('fehlend → leeres Manifest, Zustand „fehlt“', () => {
+    expect(liesManifest(null)).toEqual({ manifest: { version: 1, gespeichertAm: '', eintraege: {} }, zustand: 'fehlt' });
+  });
+  it('vorhanden, aber unlesbar (abgeschnitten, leer, falsche Version) → leeres Manifest, Zustand „unlesbar“', () => {
+    const echt = text(basis.vault, MANIFEST_PFAD)!;
+    for (const t of ['', '  \n', echt.slice(0, 20), 'kaputt{', '[]', '{"version":2,"eintraege":{}}', '{"version":1}']) {
+      expect(liesManifest(t)).toEqual({ manifest: { version: 1, gespeichertAm: '', eintraege: {} }, zustand: 'unlesbar' });
     }
+    expect(liesManifest(echt).zustand).toBe('lesbar');
   });
   it('verwirft fehlerhafte Einträge, keine Prototyp-Fallen', () => {
-    const m = liesManifest(JSON.stringify({
+    const { manifest: m, zustand } = liesManifest(JSON.stringify({
       version: 1, gespeichertAm: JETZT, eintraege: {
         ok: { typ: 'usecase', pfad: UC, basis: { status: 'aktiv' } },
         falscherTyp: { typ: 'x', pfad: 'a.md', basis: {} },
         ohnePfad: { typ: 'usecase', basis: {} },
       },
     }).replace('"ohnePfad"', '"__proto__"'));
+    expect(zustand).toBe('lesbar');
     expect(Object.keys(m.eintraege)).toEqual(['ok']);
     expect(m.gespeichertAm).toBe(JETZT);
     expect(Object.getPrototypeOf(m.eintraege)).toBe(Object.prototype);
@@ -163,7 +173,7 @@ describe('planeLaden', () => {
 
   it('ohne Manifest wird nichts geladen', () => {
     const vault = aendere(basis.vault, UC, setzeFm('status', 'kritisch'));
-    for (const m of [LEER, liesManifest('kaputt')]) {
+    for (const m of [LEER, liesManifest('kaputt').manifest]) {
       const plan = planeLaden(stand, vault, m);
       expect(plan.aenderungen).toEqual([]);
       expect(plan.konflikte).toEqual([]);
@@ -173,6 +183,16 @@ describe('planeLaden', () => {
     const { ['uc-3']: _, ...rest } = basis.manifest.eintraege;
     const v2 = aendere(vault, A42, setzeFm('status', 'erledigt'));
     expect(planeLaden(stand, v2, { ...basis.manifest, eintraege: rest }).aenderungen.map((x) => x.uid)).toEqual(['a-42']);
+  });
+
+  it('unlesbare Abgleichsdatei: Hinweis in der Vorschau, nichts geladen; fehlende: kein Hinweis', () => {
+    const vault = aendere(basis.vault, A42, (t) => t.replace('Beschreibung', 'Aus Obsidian'));
+    const unlesbar = planeLaden(stand, vault, LEER, 'unlesbar');
+    expect(unlesbar.hinweise).toEqual([MANIFEST_UNLESBAR]);
+    expect(MANIFEST_UNLESBAR).toBe('Abgleichsdatei _System/abgleich.json ist unlesbar – Änderungen in Obsidian können nicht erkannt werden.');
+    expect(unlesbar.aenderungen).toEqual([]);
+    expect(planeLaden(stand, vault, LEER, 'fehlt').hinweise).toEqual([]);
+    expect(planeLaden(stand, vault, LEER).hinweise).toEqual([]);
   });
 
   it('Hinweise zu leeren und ungültigen Werten nur bei Abweichung von der Basis', () => {
@@ -284,12 +304,12 @@ describe('beschädigte Notizen', () => {
     expect(s.schreiben.filter((d) => d.pfad.startsWith('Use Cases/'))).toEqual([]);
     expect(s.verschieben).toEqual([]);
     expect(s.hinweise).toEqual([hinweis]);
-    expect(liesManifest(text(s.schreiben, MANIFEST_PFAD)).eintraege['uc-3']).toEqual(basis.manifest.eintraege['uc-3']);
+    expect(liesManifest(text(s.schreiben, MANIFEST_PFAD)).manifest.eintraege['uc-3']).toEqual(basis.manifest.eintraege['uc-3']);
     // auch nicht archiviert, wenn im Dashboard gelöscht
     const weg = planeSpeichern(mit({ usecases: [] }), vault, basis.manifest, JETZT);
     expect(weg.verschieben).toEqual([]);
     expect(weg.zaehler.archiviert).toBe(0);
-    expect(liesManifest(text(weg.schreiben, MANIFEST_PFAD)).eintraege['uc-3']).toEqual(basis.manifest.eintraege['uc-3']);
+    expect(liesManifest(text(weg.schreiben, MANIFEST_PFAD)).manifest.eintraege['uc-3']).toEqual(basis.manifest.eintraege['uc-3']);
   });
 
   it('Markierungen beschädigt: Eigenschaften geladen, Notizen ignoriert, Speichern überspringt', () => {
@@ -300,7 +320,7 @@ describe('beschädigte Notizen', () => {
     const s = planeSpeichern(mit({ usecases: [uc({ status: 'kritisch' })] }), vault, basis.manifest, JETZT);
     expect(s.schreiben.map((d) => d.pfad)).not.toContain(UC);
     expect(s.hinweise).toEqual(['UC-3 „Kreislauf-Fasern“: Markierungen beschädigt – übersprungen']);
-    expect(liesManifest(text(s.schreiben, MANIFEST_PFAD)).eintraege['uc-3']).toEqual(basis.manifest.eintraege['uc-3']);
+    expect(liesManifest(text(s.schreiben, MANIFEST_PFAD)).manifest.eintraege['uc-3']).toEqual(basis.manifest.eintraege['uc-3']);
   });
 
   it('P4: umbenannte Notiz mit kaputtem YAML gilt als kaputt, nicht als fehlend', () => {
@@ -366,7 +386,7 @@ describe('planeSpeichern', () => {
     expect(plan.manifest.gespeichertAm).toBe(JETZT);
     for (const e of eintraege) expect(plan.manifest.eintraege[e.uid].basis).toEqual(felderAusDashboard(e));
     expect(plan.manifest.eintraege['uc-3']).toMatchObject({ typ: 'usecase', pfad: UC });
-    expect(liesManifest(text(plan.schreiben, MANIFEST_PFAD))).toEqual(plan.manifest);
+    expect(liesManifest(text(plan.schreiben, MANIFEST_PFAD))).toEqual({ manifest: plan.manifest, zustand: 'lesbar' });
     // Links zeigen auf die geplanten Dateinamen
     expect(text(plan.schreiben, UC)).toContain('unternehmen: "[[P-12 Musterfirma GmbH]]"');
     expect(text(plan.schreiben, A42)).toContain('[[UC-3 Kreislauf-Fasern]]');
@@ -410,6 +430,28 @@ describe('planeSpeichern', () => {
     expect(t).toContain('status: kritisch');
     expect(t).toContain('Neue UC-Notiz');
     expect(s.plan.ungeladen).toBe(0);
+  });
+
+  it('eigene Tags und Aliasse bleiben beim Speichern (alte Titel bleiben Alias)', () => {
+    const vault = aendere(basis.vault, A42, (t) =>
+      t.replace('tags:\n  - mid-pct/aufgabe', 'tags:\n  - projekt/wichtig\n  - mid-pct/aufgabe').replace('aliases:\n  - Sachbericht', 'aliases:\n  - Sachbericht\n  - Mein Alias'));
+    const s = speichern(mit({ tasks: [aufgabe(42, 'Sachbericht Kapitel 3', { status: 'erledigt' })] }), vault, basis.manifest);
+    const fm = liesNotiz(text(s.vault, A42)!).fm;
+    expect(fm.tags).toEqual(['projekt/wichtig', 'mid-pct/aufgabe']);
+    expect(fm.aliases).toEqual(['Sachbericht', 'Mein Alias', 'Sachbericht Kapitel 3']);
+    // stabil: erneutes Speichern ändert nichts
+    const s2 = speichern(mit({ tasks: [aufgabe(42, 'Sachbericht Kapitel 3', { status: 'erledigt' })] }), s.vault, s.manifest);
+    expect(s2.plan.schreiben.map((d) => d.pfad)).toEqual([MANIFEST_PFAD]);
+  });
+
+  it('Vorlage wird nur angelegt, wenn sie fehlt; eigene Anpassungen bleiben', () => {
+    const VORLAGE = '_Vorlagen/Neue Aufgabe.md';
+    const eigen = aendere(basis.vault, VORLAGE, (t) => t + '\nMeine Ergänzung\n');
+    const s = speichern(mit({ tasks: [aufgabe(42, 'Sachbericht', { status: 'erledigt' })] }), eigen, basis.manifest);
+    expect(s.plan.schreiben.map((d) => d.pfad)).not.toContain(VORLAGE);
+    expect(text(s.vault, VORLAGE)).toContain('Meine Ergänzung');
+    const weg = speichern(stand, ohne(basis.vault, VORLAGE), basis.manifest);
+    expect(text(weg.vault, VORLAGE)).toBe(vorlage);
   });
 
   it('gelöschter Eintrag wird archiviert', () => {
@@ -537,6 +579,35 @@ describe('neue Aufgaben', () => {
     expect(planeSpeichern(s2, s.vault, s.manifest, JETZT).schreiben.map((d) => d.pfad)).toEqual([MANIFEST_PFAD]);
   });
 
+  it('Übernahme: erst mit Kennung am alten Pfad schreiben, dann verschieben; Abbruch dazwischen verdoppelt nichts', () => {
+    const vault = dazu(basis.vault, PT, neueAufgabeText('Pressetermin', '[]'));
+    const r = wendeLadenAn(stand, planeLaden(stand, vault, basis.manifest), {});
+    const neu: Task = { ...r.neueAufgaben[0].task, id: 43, createdAt: '2026-12-08' };
+    const s2 = { ...r.stand, tasks: [...r.stand.tasks, neu] };
+    const plan = planeSpeichern(s2, vault, basis.manifest, JETZT);
+    expect(plan.verschieben).toEqual([{ von: PT, nach: 'Aufgaben/A-43 Pressetermin.md' }]);
+    expect(plan.schreiben.find((d) => d.pfad === PT)?.inhalt).toContain(`mid_uid: ${neu.uid}`);
+    expect(plan.schreiben.map((d) => d.pfad)).not.toContain('Aufgaben/A-43 Pressetermin.md');
+    // Verschieben schlägt fehl: Datei trägt schon die Kennung → keine neue Aufgabe, keine zweite Notiz
+    const teil = anwenden(vault, plan, 'schreiben');
+    expect(planeLaden(s2, teil, basis.manifest).neu).toEqual([]);
+    const weiter = speichern(s2, teil, basis.manifest);
+    expect(weiter.plan.zaehler.neu).toBe(0);
+    expect(pfade(weiter.vault).filter((p) => p.startsWith('Aufgaben/'))).toEqual([A42, PT].sort());
+  });
+
+  it('Übernahme einer Datei, die schon den festen Namen hat: kein „(2)“', () => {
+    const FEST = 'Aufgaben/A-43 Pressetermin.md';
+    const vault = dazu(basis.vault, FEST, neueAufgabeText('Pressetermin', '[]'));
+    const r = wendeLadenAn(stand, planeLaden(stand, vault, basis.manifest), {});
+    const neu: Task = { ...r.neueAufgaben[0].task, id: 43, createdAt: '2026-12-08' };
+    const s = speichern({ ...r.stand, tasks: [...r.stand.tasks, neu] }, vault, basis.manifest);
+    expect(s.plan.verschieben).toEqual([]);
+    expect(s.manifest.eintraege[neu.uid!].pfad).toBe(FEST);
+    expect(text(s.vault, FEST)).toContain(`mid_uid: ${neu.uid}`);
+    expect(pfade(s.vault).filter((p) => p.startsWith('Aufgaben/'))).toEqual([FEST, A42].sort());
+  });
+
   // Obsidian nennt jede neue Notiz gleich: quelle darf nur bis zum ersten Speichern gelten
   const ersteRunde = () => {
     const UB = 'Aufgaben/Unbenannt.md';
@@ -585,6 +656,15 @@ describe('neue Aufgaben', () => {
 
 // ── Übernehmen ────────────────────────────────────────────────────────
 
+describe('ENTITY_TYP', () => {
+  it('Protokoll-Bezeichnungen wie im übrigen Änderungslog', () => {
+    expect(ENTITY_TYP).toEqual({
+      usecase: 'UseCase', aufgabe: 'Task', vergabe: 'Vergabe', partner: 'Partner',
+      meilenstein: 'Meilenstein', oekoprofit: 'OekoprofitCheckup', rechnung: 'Rechnungsbeleg',
+    });
+  });
+});
+
 describe('wendeLadenAn', () => {
   const vorbereitet = () => {
     let vault = aendere(basis.vault, A42, (t) => setzeFm('frist', '')(setzeFm('status', 'erledigt')(t)));
@@ -606,12 +686,12 @@ describe('wendeLadenAn', () => {
     expect(s.tasks[0].status).toBe('offen'); // Eingabe unverändert
     expect(r.protokoll).toEqual([
       {
-        aktion: 'IMPORT', entityType: 'aufgabe', entityId: 42,
+        aktion: 'IMPORT', entityType: 'Task', entityId: 42,
         details: 'Aus Obsidian übernommen: status offen → erledigt, frist 2026-12-12 → leer',
         beforeJson: JSON.stringify({ status: 'offen', frist: '2026-12-12' }), afterJson: JSON.stringify({ status: 'erledigt', frist: null }),
       },
       {
-        aktion: 'IMPORT', entityType: 'meilenstein', entityId: 4, details: 'Aus Obsidian übernommen: erledigt false → true',
+        aktion: 'IMPORT', entityType: 'Meilenstein', entityId: 4, details: 'Aus Obsidian übernommen: erledigt false → true',
         beforeJson: JSON.stringify({ erledigt: false }), afterJson: JSON.stringify({ erledigt: true }),
       },
     ]);
@@ -621,7 +701,7 @@ describe('wendeLadenAn', () => {
     const { s, plan } = vorbereitet();
     const r = wendeLadenAn(s, plan, { 'uc-3:status': 'obsidian' });
     expect(r.stand.usecases[0].status).toBe('kritisch');
-    expect(r.protokoll.find((p) => p.entityType === 'usecase')).toMatchObject({
+    expect(r.protokoll.find((p) => p.entityType === 'UseCase')).toMatchObject({
       entityId: 3, details: 'Aus Obsidian übernommen: status abgeschlossen → kritisch',
       beforeJson: JSON.stringify({ status: 'abgeschlossen' }), afterJson: JSON.stringify({ status: 'kritisch' }),
     });

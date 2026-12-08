@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  behalteWahl, dashboardEntscheidungen, ohneEntschiedene, gruppiereVorschau, istUnveraendert, ladeAnzahl, ladeProtokoll, liesZuletzt, speicherText, statusZeile,
+  behalteWahl, dashboardEntscheidungen, ohneEntschiedene, gruppiereVorschau, istUnveraendert, ladeAnzahl, ladeProtokoll, liesZuletzt, speicherSchritt, speicherText, statusZeile,
   uebernahmeAnzahl, vorschauFeld, zeigeWert, zeitDE,
 } from './bedienung';
 import type { Aenderung, Konflikt, LadePlan, Manifest, SpeicherPlan } from './abgleich';
@@ -130,17 +130,45 @@ describe('Status', () => {
   });
   it('Statuszeile je Zustand', () => {
     const g = { gespeichert: new Date(2026, 11, 8, 14, 32).toISOString() };
-    expect(statusZeile('bereit', g, false, jetzt)).toBe('Obsidian · gespeichert 14:32');
-    expect(statusZeile('bereit', {}, false, jetzt)).toBe('Obsidian · bereit');
-    expect(statusZeile('bereit', g, true, jetzt)).toBe('Automatik pausiert – bitte manuell speichern');
-    expect(statusZeile('freigabe-noetig', g, false, jetzt)).toBe('Obsidian · Freigabe nötig');
-    expect(statusZeile('nicht-eingerichtet', {}, false, jetzt)).toBe('Obsidian · nicht eingerichtet');
-    expect(statusZeile('nicht-unterstuetzt', {}, false, jetzt)).toBe('Obsidian-Abgleich geht in Chrome oder Edge');
+    expect(statusZeile('bereit', g, null, jetzt)).toBe('Obsidian · gespeichert 14:32');
+    expect(statusZeile('bereit', {}, null, jetzt)).toBe('Obsidian · bereit');
+    expect(statusZeile('bereit', g, 'archiv', jetzt)).toBe('Automatik pausiert – bitte manuell speichern');
+    expect(statusZeile('bereit', g, 'abgleichsdatei', jetzt)).toBe('Automatik pausiert – Abgleichsdatei unlesbar');
+    expect(statusZeile('freigabe-noetig', g, null, jetzt)).toBe('Obsidian · Freigabe nötig');
+    expect(statusZeile('nicht-eingerichtet', {}, null, jetzt)).toBe('Obsidian · nicht eingerichtet');
+    expect(statusZeile('nicht-unterstuetzt', {}, null, jetzt)).toBe('Obsidian-Abgleich geht in Chrome oder Edge');
   });
   it('liest gemerkte Zeitpunkte robust', () => {
     expect(liesZuletzt('{"gespeichert":"2026-12-08T14:32:00Z","geladen":5}')).toEqual({ gespeichert: '2026-12-08T14:32:00Z' });
     expect(liesZuletzt('kaputt')).toEqual({});
     expect(liesZuletzt(null)).toEqual({});
     expect(liesZuletzt('null')).toEqual({});
+  });
+});
+
+describe('speicherSchritt', () => {
+  const basis = { zustand: 'lesbar' as const, ungeladen: 0, archiviert: 0, unveraendert: false };
+  it('Automatik: unlesbare Abgleichsdatei pausiert, vor allem anderen', () => {
+    expect(speicherSchritt({ ...basis, zustand: 'unlesbar', ungeladen: 2 }, { automatisch: true })).toEqual({ art: 'pause', grund: 'abgleichsdatei' });
+    expect(speicherSchritt({ ...basis, zustand: 'fehlt' }, { automatisch: true })).toEqual({ art: 'ausfuehren' });
+  });
+  it('Automatik: ungeladen → warten, archivieren → pausieren, unverändert → aktuell', () => {
+    expect(speicherSchritt({ ...basis, ungeladen: 2, archiviert: 1 }, { automatisch: true })).toEqual({ art: 'warten', anzahl: 2 });
+    expect(speicherSchritt({ ...basis, archiviert: 1 }, { automatisch: true })).toEqual({ art: 'pause', grund: 'archiv' });
+    expect(speicherSchritt({ ...basis, unveraendert: true }, { automatisch: true })).toEqual({ art: 'aktuell' });
+    // Automatik fragt nie, auch nicht nach Bestätigungen aus einem früheren Dialog
+    expect(speicherSchritt({ ...basis, archiviert: 1 }, { automatisch: true, archivOk: 1 })).toEqual({ art: 'pause', grund: 'archiv' });
+  });
+  it('manuell: unlesbare Abgleichsdatei fragt zuerst, danach die übrigen Rückfragen', () => {
+    const x = { ...basis, zustand: 'unlesbar' as const, ungeladen: 1, archiviert: 2 };
+    expect(speicherSchritt(x, {})).toEqual({ art: 'rueckfrage', frage: { art: 'abgleichsdatei', anzahl: 0 } });
+    expect(speicherSchritt(x, { abgleichsdateiOk: true })).toEqual({ art: 'rueckfrage', frage: { art: 'ungeladen', anzahl: 1 } });
+    expect(speicherSchritt(x, { abgleichsdateiOk: true, pruefeUngeladen: false })).toEqual({ art: 'rueckfrage', frage: { art: 'archiv', anzahl: 2 } });
+    expect(speicherSchritt(x, { abgleichsdateiOk: true, pruefeUngeladen: false, archivOk: 2 })).toEqual({ art: 'ausfuehren' });
+  });
+  it('manuell: fehlende Abgleichsdatei fragt nicht; unverändert → aktuell', () => {
+    expect(speicherSchritt({ ...basis, zustand: 'fehlt' }, {})).toEqual({ art: 'ausfuehren' });
+    expect(speicherSchritt({ ...basis, unveraendert: true }, {})).toEqual({ art: 'aktuell' });
+    expect(speicherSchritt({ ...basis, archiviert: 3 }, { archivOk: 2 })).toEqual({ art: 'rueckfrage', frage: { art: 'archiv', anzahl: 3 } });
   });
 });

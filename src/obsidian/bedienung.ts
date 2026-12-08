@@ -3,11 +3,14 @@ import { datumDE } from '../dokument';
 import { RHYTHMUS_LABEL } from '../wiederholung';
 import type { Rhythmus } from '../types';
 import { TYPEN, type MidTyp, type Wert } from './abbildung';
-import type { Aenderung, Konflikt, LadePlan, Manifest, NeueAufgabe, SpeicherPlan } from './abgleich';
+import type { Aenderung, Konflikt, LadePlan, Manifest, ManifestZustand, NeueAufgabe, SpeicherPlan } from './abgleich';
 
 export type ObsidianStatus = 'nicht-unterstuetzt' | 'nicht-eingerichtet' | 'freigabe-noetig' | 'bereit' | 'arbeitet';
 export type Entscheidungen = Record<string, 'dashboard' | 'obsidian'>;
 export interface Zuletzt { gespeichert?: string; geladen?: string }
+/** Warum die Automatik pausiert */
+export type Pause = 'archiv' | 'abgleichsdatei';
+export type Rueckfrage = { art: 'abgleichsdatei' | 'ungeladen' | 'archiv'; anzahl: number };
 
 export const FELD_LABEL: Record<string, string> = {
   status: 'Status', reifegrad: 'Reifegrad', deadline: 'Deadline', erfolgswahrscheinlichkeit: 'Erfolgswahrscheinlichkeit',
@@ -106,6 +109,43 @@ export function istUnveraendert(plan: SpeicherPlan, alt: Manifest): boolean {
     JSON.stringify(plan.manifest.eintraege) === JSON.stringify(alt.eintraege);
 }
 
+export interface SpeicherLage {
+  zustand: ManifestZustand;
+  /** ungeladene Änderungen, wie sie für diese Prüfung zählen */
+  ungeladen: number;
+  archiviert: number;
+  unveraendert: boolean;
+}
+export interface SpeicherFreigaben {
+  automatisch?: boolean;
+  /** „Trotzdem speichern“ trotz unlesbarer Abgleichsdatei */
+  abgleichsdateiOk?: boolean;
+  /** false nach „Trotzdem speichern“ und nach dem Laden */
+  pruefeUngeladen?: boolean;
+  /** bestätigte Zahl zu archivierender Notizen */
+  archivOk?: number;
+}
+export type SpeicherSchritt =
+  | { art: 'pause'; grund: Pause }
+  | { art: 'warten'; anzahl: number }
+  | { art: 'rueckfrage'; frage: Rueckfrage }
+  | { art: 'aktuell' }
+  | { art: 'ausfuehren' };
+
+/** Was Speichern als Nächstes tut. Die Automatik fragt nie, überschreibt nie und archiviert nie. */
+export function speicherSchritt(l: SpeicherLage, f: SpeicherFreigaben): SpeicherSchritt {
+  if (f.automatisch) {
+    if (l.zustand === 'unlesbar') return { art: 'pause', grund: 'abgleichsdatei' };
+    if (l.ungeladen > 0) return { art: 'warten', anzahl: l.ungeladen };
+    if (l.archiviert > 0) return { art: 'pause', grund: 'archiv' };
+  } else {
+    if (l.zustand === 'unlesbar' && !f.abgleichsdateiOk) return { art: 'rueckfrage', frage: { art: 'abgleichsdatei', anzahl: 0 } };
+    if ((f.pruefeUngeladen ?? true) && l.ungeladen > 0) return { art: 'rueckfrage', frage: { art: 'ungeladen', anzahl: l.ungeladen } };
+    if (l.archiviert > (f.archivOk ?? 0)) return { art: 'rueckfrage', frage: { art: 'archiv', anzahl: l.archiviert } };
+  }
+  return l.unveraendert ? { art: 'aktuell' } : { art: 'ausfuehren' };
+}
+
 /** „14:32“ am selben Tag, sonst „07.12. 14:32“. */
 export function zeitDE(iso: string, jetzt: Date = new Date()): string {
   const d = new Date(iso);
@@ -115,14 +155,15 @@ export function zeitDE(iso: string, jetzt: Date = new Date()): string {
   return d.toDateString() === jetzt.toDateString() ? uhr : `${zwei(d.getDate())}.${zwei(d.getMonth() + 1)}. ${uhr}`;
 }
 
-export function statusZeile(status: ObsidianStatus, zuletzt: Zuletzt, pausiert: boolean, jetzt: Date = new Date()): string {
+export function statusZeile(status: ObsidianStatus, zuletzt: Zuletzt, pause: Pause | null, jetzt: Date = new Date()): string {
   switch (status) {
     case 'nicht-unterstuetzt': return 'Obsidian-Abgleich geht in Chrome oder Edge';
     case 'nicht-eingerichtet': return 'Obsidian · nicht eingerichtet';
     case 'freigabe-noetig': return 'Obsidian · Freigabe nötig';
     case 'arbeitet': return 'Obsidian · arbeitet …';
     case 'bereit':
-      if (pausiert) return 'Automatik pausiert – bitte manuell speichern';
+      if (pause === 'abgleichsdatei') return 'Automatik pausiert – Abgleichsdatei unlesbar';
+      if (pause === 'archiv') return 'Automatik pausiert – bitte manuell speichern';
       return zuletzt.gespeichert ? `Obsidian · gespeichert ${zeitDE(zuletzt.gespeichert, jetzt)}` : 'Obsidian · bereit';
   }
 }
