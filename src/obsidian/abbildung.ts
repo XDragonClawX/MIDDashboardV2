@@ -154,28 +154,33 @@ function pruefe(spez: Spez, roh: unknown): Wert | undefined | typeof UNGUELTIG {
   }
 }
 
-const anzeige = (v: unknown) => (Array.isArray(v) ? v.join(', ') : String(v));
+export interface NotizFelder {
+  felder: Felder;
+  /** nur Notiz-Ebene: defekte Eigenschaften oder Marken */
+  hinweise: string[];
+  /** nicht leerbare Felder, deren Vault-Wert leer ist (fehlen in felder) */
+  leer: string[];
+  /** Feld → roher Vault-Wert, der nicht zulässig ist (fehlt in felder) */
+  ungueltig: Record<string, unknown>;
+}
 
-export function felderAusNotiz(typ: MidTyp, teile: NotizTeile): { felder: Felder; hinweise: string[] } {
-  if (teile.fmFehler) return { felder: {}, hinweise: ['Eigenschaften fehlerhaft – Notiz übersprungen'] };
-  const felder: Felder = {};
-  const hinweise: string[] = [];
-  if (teile.markenFehler) hinweise.push('Markierungen beschädigt – Notizen-Bereich ignoriert');
+export function felderAusNotiz(typ: MidTyp, teile: NotizTeile): NotizFelder {
+  const r: NotizFelder = { felder: {}, hinweise: [], leer: [], ungueltig: {} };
+  if (teile.fmFehler) {
+    r.hinweise.push('Eigenschaften fehlerhaft – Notiz übersprungen');
+    return r;
+  }
+  if (teile.markenFehler) r.hinweise.push('Markierungen beschädigt – Notizen-Bereich ignoriert');
   const def = TYPEN[typ];
   for (const f of def.aenderbar) {
     const roh = f === 'notizen' ? (teile.markenFehler ? undefined : teile.notizen ?? undefined) : teile.fm[f];
     const wert = pruefe(SPEZ[typ][f], roh);
-    if (wert === UNGUELTIG) {
-      hinweise.push(`${f}: „${anzeige(roh)}“ ist kein gültiger Wert – ignoriert`);
-    } else if (wert !== undefined) {
-      felder[f] = wert;
-    } else if (def.leerbar.includes(f)) {
-      felder[f] = null;
-    } else if (roh !== undefined) {
-      hinweise.push(`${f} ist leer – bleibt unverändert`);
-    }
+    if (wert === UNGUELTIG) r.ungueltig[f] = roh;
+    else if (wert !== undefined) r.felder[f] = wert;
+    else if (def.leerbar.includes(f)) r.felder[f] = null;
+    else if (roh !== undefined) r.leer.push(f);
   }
-  return { felder, hinweise };
+  return r;
 }
 
 const txt = (s: string | undefined | null) => normalisiereText(s ?? '');
@@ -235,7 +240,7 @@ export function wendeFelderAn<T>(typ: MidTyp, objekt: T, felder: Felder): T {
 // ── Notiz aufbauen ────────────────────────────────────────────────────
 
 // Freitext für den generierten Bereich: einzeilig, ohne Marken-Zeichen
-const z = (s: unknown) => String(s ?? '').replace(/%%/g, '%').replace(/\s+/g, ' ').trim();
+const z = (s: unknown) => String(s ?? '').replace(/%{2,}/g, '%').replace(/\s+/g, ' ').trim();
 const feld = (name: string, v: unknown) => `**${name}:** ${z(v) || '–'}`;
 const zahlDE = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 2 });
 const abschnitt = (titel: string, zeilen: string[]) => (zeilen.length ? `## ${titel}\n${zeilen.join('\n')}` : '');

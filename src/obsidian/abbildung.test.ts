@@ -74,9 +74,33 @@ describe('Hin- und Rückweg', () => {
     const e = beispiel(typ);
     const r = renderNotiz(e, stand, () => null);
     const teile = liesNotiz(baueNotiz({ alt: null, ...r }));
-    const { felder, hinweise } = felderAusNotiz(typ, teile);
+    const { felder, hinweise, leer, ungueltig } = felderAusNotiz(typ, teile);
     expect(felder).toEqual(felderAusDashboard(e));
     expect(hinweise).toEqual([]);
+    expect(leer).toEqual([]);
+    expect(ungueltig).toEqual({});
+  });
+  it('leere Texte und leerer oder alter Reifegrad: Felder fehlen, leer/ungueltig melden', () => {
+    const s = { ...stand, usecases: [uc({ notizen: '', reifegrad: '' })], partners: [partner({ notizen: undefined })], tasks: [aufgabe(1, 'x', { description: '' })] };
+    const fall = (typ: MidTyp) => {
+      const e = eintraegeVon(s).find((x) => x.typ === typ)!;
+      const r = renderNotiz(e, s, () => null);
+      return { e, res: felderAusNotiz(typ, liesNotiz(baueNotiz({ alt: null, ...r }))) };
+    };
+    const u = fall('usecase');
+    const { notizen, reifegrad, ...restU } = felderAusDashboard(u.e);
+    expect(u.res.felder).toEqual(restU);
+    expect(u.res.leer.sort()).toEqual(['notizen', 'reifegrad']);
+    expect(u.res.hinweise).toEqual([]);
+    const p = fall('partner');
+    expect(p.res.felder).toEqual({ status: 'aktiv' });
+    expect(p.res.leer).toEqual(['notizen']);
+    expect(fall('aufgabe').res.leer).toEqual(['notizen']);
+    const alt = { ...stand, usecases: [uc({ reifegrad: 'Alpha' })] };
+    const e = eintraegeVon(alt).find((x) => x.typ === 'usecase')!;
+    const res = felderAusNotiz('usecase', liesNotiz(baueNotiz({ alt: null, ...renderNotiz(e, alt, () => null) })));
+    expect('reifegrad' in res.felder).toBe(false);
+    expect(res.ungueltig).toEqual({ reifegrad: 'Alpha' });
   });
   it('mit Verlinker und geleerten Feldern', () => {
     const e = eintraegeVon({ ...stand, tasks: [aufgabe(1, 'x', { dueDate: null, kategorien: [], wiederholung: undefined })] }).find((x) => x.typ === 'aufgabe')!;
@@ -139,49 +163,52 @@ describe('renderNotiz', () => {
     const s = { ...stand, kontakte: [{ id: 1, partnerId: 12, datum: '2026-11-02', art: 'Termin' as const, notiz: 'Gespräch', naechsterSchritt: 'Angebot', faelligAm: '2026-12-01' }] };
     expect(renderNotiz(beispiel('partner'), s, () => null).generiert).toContain('Gespräch');
   });
-  it('Marken im freien Text können den Block nicht beenden', () => {
-    const s = { ...stand, usecases: [uc({ problemstellung: 'x %% mid-pct:ende %% y' })] };
+  it.each(['x %% mid-pct:ende %% y', 'x %%% mid-pct:ende %%% y', '%%%%%'])('Marken im freien Text können den Block nicht beenden: %s', (text) => {
+    const s = { ...stand, usecases: [uc({ problemstellung: text })] };
     const r = renderNotiz(eintraegeVon(s).find((e) => e.typ === 'usecase')!, s, () => null);
-    expect(liesNotiz(baueNotiz({ alt: null, ...r })).markenFehler).toBe(false);
+    const neu = baueNotiz({ alt: null, ...r });
+    expect(liesNotiz(neu).markenFehler).toBe(false);
+    expect(() => baueNotiz({ alt: neu, ...r })).not.toThrow();
   });
 });
 
 describe('felderAusNotiz', () => {
   it('Regel c', () => {
     const t = teileMit({ mid_typ: 'aufgabe', frist: null, status: '', kategorien: [] }, '');
-    const { felder, hinweise } = felderAusNotiz('aufgabe', t);
+    const { felder, leer } = felderAusNotiz('aufgabe', t);
     expect(felder.frist).toBeNull();
     expect(felder.kategorien).toBeNull();
     expect(felder.wiederholung).toBeNull();
     expect('status' in felder).toBe(false);
     expect('notizen' in felder).toBe(false);
-    expect(hinweise.length).toBeGreaterThan(0);
-    expect(hinweise.join()).toContain('status ist leer – bleibt unverändert');
+    expect(leer).toEqual(['status', 'notizen']);
   });
   it('fehlende Felder: kein Hinweis bei nicht leerbaren', () => {
     const r = felderAusNotiz('vergabe', teileMit({}, null));
     expect(r.felder).toEqual({ abgabefrist: null });
     expect(r.hinweise).toEqual([]);
+    expect(r.leer).toEqual([]);
   });
   it('ungültiger Wert', () => {
     const r = felderAusNotiz('aufgabe', teileMit({ prioritaet: 'dringend', frist: 'morgen', wiederholung: 'täglich' }, null));
     expect('prioritaet' in r.felder).toBe(false);
     expect('frist' in r.felder).toBe(false);
     expect('wiederholung' in r.felder).toBe(false);
-    expect(r.hinweise).toContain('prioritaet: „dringend“ ist kein gültiger Wert – ignoriert');
-    expect(r.hinweise.length).toBe(3);
+    expect(r.ungueltig).toEqual({ prioritaet: 'dringend', frist: 'morgen', wiederholung: 'täglich' });
+    expect(r.hinweise).toEqual([]);
   });
   it('Datum prüft Kalender, Wahrscheinlichkeit 0–100, Reifegrad', () => {
     const r = felderAusNotiz('usecase', teileMit({ deadline: '2026-02-30', erfolgswahrscheinlichkeit: 120, reifegrad: 'Alpha', status: 'aktiv' }, null));
     expect(r.felder).toEqual({ status: 'aktiv' });
-    expect(r.hinweise).toHaveLength(3);
+    expect(Object.keys(r.ungueltig).sort()).toEqual(['deadline', 'erfolgswahrscheinlichkeit', 'reifegrad']);
     expect(felderAusNotiz('usecase', teileMit({ erfolgswahrscheinlichkeit: 0, reifegrad: 'Skalierung' }, null)).felder)
       .toMatchObject({ erfolgswahrscheinlichkeit: 0, reifegrad: 'Skalierung' });
   });
   it('Meilenstein: datum Pflicht, erledigt boolesch', () => {
     const r = felderAusNotiz('meilenstein', teileMit({ datum: null, erledigt: 'ja' }, null));
     expect(r.felder).toEqual({});
-    expect(r.hinweise).toHaveLength(2);
+    expect(r.leer).toEqual(['datum']);
+    expect(r.ungueltig).toEqual({ erledigt: 'ja' });
     expect(felderAusNotiz('meilenstein', teileMit({ datum: '2026-12-01', erledigt: false }, null)).felder).toEqual({ datum: '2026-12-01', erledigt: false });
   });
   it('Texte werden normalisiert', () => {
@@ -189,7 +216,7 @@ describe('felderAusNotiz', () => {
   });
   it('Eigenschaften fehlerhaft', () => {
     const t = { ...teileMit({ status: 'aktiv' }, 'x'), fmFehler: true };
-    expect(felderAusNotiz('partner', t)).toEqual({ felder: {}, hinweise: ['Eigenschaften fehlerhaft – Notiz übersprungen'] });
+    expect(felderAusNotiz('partner', t)).toEqual({ felder: {}, hinweise: ['Eigenschaften fehlerhaft – Notiz übersprungen'], leer: [], ungueltig: {} });
   });
   it('Markierungen beschädigt: Notizen ignoriert', () => {
     const t = { ...teileMit({ status: 'aktiv' }, 'x'), markenFehler: true };
