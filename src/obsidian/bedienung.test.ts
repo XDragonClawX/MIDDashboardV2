@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  gruppiereVorschau, istUnveraendert, ladeAnzahl, ladeProtokoll, liesZuletzt, speicherText, statusZeile,
+  behalteWahl, dashboardEntscheidungen, ohneEntschiedene, gruppiereVorschau, istUnveraendert, ladeAnzahl, ladeProtokoll, liesZuletzt, speicherText, statusZeile,
   uebernahmeAnzahl, vorschauFeld, zeigeWert, zeitDE,
 } from './bedienung';
 import type { Aenderung, Konflikt, LadePlan, Manifest, SpeicherPlan } from './abgleich';
@@ -72,6 +72,35 @@ describe('Vorschau', () => {
       '3 Änderungen aus Obsidian übernommen (2 Felder, 1 neue Aufgabe, 1 Konflikt, davon 1 für Obsidian entschieden)',
     );
     expect(ladeProtokoll(plan({ aenderungen: [aend()] }), {})).toBe('1 Änderung aus Obsidian übernommen (1 Feld, 0 neue Aufgaben)');
+  });
+});
+
+describe('Entscheidungen beim Laden', () => {
+  const k1 = konflikt();
+  const k2 = konflikt({ uid: 'uc-3', typ: 'usecase', id: 3, titel: 'Kreislauf-Fasern', feld: 'reifegrad', neu: 'Pilot', dashboard: 'Konzept' });
+  const p = plan({ aenderungen: [aend()], konflikte: [k1, k2], neu: [neueAufgabe] });
+
+  it('merkt nur die für das Dashboard entschiedenen Konflikte (auch die Voreinstellung) mit Obsidian-Wert', () => {
+    expect(dashboardEntscheidungen(p, { 'uc-3:reifegrad': 'obsidian' })).toEqual({ 'v-7:status': 'Zuschlag' });
+    expect(dashboardEntscheidungen(p, {})).toEqual({ 'v-7:status': 'Zuschlag', 'uc-3:reifegrad': 'Pilot' });
+  });
+  it('blendet entschiedene Felder aus, solange der Obsidian-Wert gleich ist', () => {
+    const rest = ohneEntschiedene(p, { 'v-7:status': 'Zuschlag' });
+    expect(rest.konflikte).toEqual([k2]);
+    expect(rest.aenderungen).toHaveLength(1);
+    expect(rest.neu).toEqual([neueAufgabe]);
+    expect(ladeAnzahl(ohneEntschiedene(plan({ konflikte: [k1] }), { 'v-7:status': 'Zuschlag' }))).toBe(0);
+  });
+  it('zählt ein entschiedenes Feld wieder, wenn es in Obsidian erneut geändert wurde', () => {
+    const neu = plan({ konflikte: [konflikt({ neu: 'Abgeschlossen' })] });
+    expect(ladeAnzahl(ohneEntschiedene(neu, { 'v-7:status': 'Zuschlag' }))).toBe(1);
+  });
+  it('Listenwerte werden nach Inhalt verglichen', () => {
+    const a = aend({ feld: 'kategorien', alt: ['A'], neu: ['A', 'B'] });
+    expect(ohneEntschiedene(plan({ aenderungen: [a] }), { 'a-42:kategorien': ['A', 'B'] }).aenderungen).toEqual([]);
+  });
+  it('behält die Auswahl nur für noch bestehende Konflikte', () => {
+    expect(behalteWahl(plan({ konflikte: [k1] }), { 'v-7:status': 'obsidian', 'uc-3:reifegrad': 'obsidian' })).toEqual({ 'v-7:status': 'obsidian' });
   });
 });
 

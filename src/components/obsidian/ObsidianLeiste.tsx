@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence } from 'motion/react';
 import { Download, Upload, X } from 'lucide-react';
 import type { Obsidian } from '../../obsidian/useObsidian';
@@ -74,6 +75,8 @@ export default function ObsidianLeiste({ o }: { o: Obsidian }) {
           <ObsidianVorschau
             key="vorschau"
             plan={o.vorschau}
+            hinweis={o.vorschauHinweis}
+            arbeitet={arbeitet}
             onBestaetigen={o.bestaetigen}
             onAbbrechen={o.verwerfen}
             rueckfokus={ausloeser}
@@ -132,22 +135,26 @@ export default function ObsidianLeiste({ o }: { o: Obsidian }) {
         )}
       </AnimatePresence>
 
-      <div aria-live="polite" className="fixed bottom-4 right-4 z-50 max-w-sm">
-        {o.meldung && (
-          <div
-            role={o.meldung.fehler ? 'alert' : undefined}
-            className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-xl ${
-              o.meldung.fehler ? 'bg-red-50 border-red-200 text-red-900' : 'bg-white border-zinc-200 text-zs-blau-schwarz'
-            }`}
-            data-testid="obsidian-meldung"
-          >
-            <span className="min-w-0 break-words">{o.meldung.text}</span>
-            <button type="button" onClick={o.meldungSchliessen} className="shrink-0 p-0.5 rounded hover:bg-black/5 cursor-pointer" aria-label="Meldung schließen">
-              <X className="w-4 h-4" aria-hidden="true" />
-            </button>
-          </div>
-        )}
-      </div>
+      {/* Portal: die Kopfleiste wäre sonst Bezugsrahmen für position: fixed */}
+      {createPortal(
+        <div aria-live="polite" className="fixed bottom-4 right-4 z-50 max-w-sm">
+          {o.meldung && (
+            <div
+              role={o.meldung.fehler ? 'alert' : undefined}
+              className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-xl ${
+                o.meldung.fehler ? 'bg-red-50 border-red-200 text-red-900' : 'bg-white border-zinc-200 text-zs-blau-schwarz'
+              }`}
+              data-testid="obsidian-meldung"
+            >
+              <span className="min-w-0 break-words">{o.meldung.text}</span>
+              <button type="button" onClick={o.meldungSchliessen} className="shrink-0 p-0.5 rounded hover:bg-black/5 cursor-pointer" aria-label="Meldung schließen">
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </div>,
+        document.body
+      )}
     </div>
   );
 }

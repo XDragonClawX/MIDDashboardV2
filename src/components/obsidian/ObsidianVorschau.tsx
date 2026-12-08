@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { AlertTriangle, Info, Pencil, Plus } from 'lucide-react';
 import type { LadePlan } from '../../obsidian/abgleich';
 import {
-  FELD_LABEL, anzahl, eintragName, gruppiereVorschau, konfliktSchluessel, ladeAnzahl, uebernahmeAnzahl, zeigeWert,
+  FELD_LABEL, anzahl, behalteWahl, eintragName, gruppiereVorschau, konfliktSchluessel, ladeAnzahl, uebernahmeAnzahl, zeigeWert,
   type Entscheidungen,
 } from '../../obsidian/bedienung';
 import ObsidianDialog, { knopfPrimaer, knopfSekundaer } from './ObsidianDialog';
@@ -13,13 +13,19 @@ export default function ObsidianVorschau({
   onBestaetigen,
   onAbbrechen,
   rueckfokus,
+  hinweis,
+  arbeitet = false,
 }: {
   plan: LadePlan;
+  hinweis?: string | null;
+  arbeitet?: boolean;
   onBestaetigen: (e: Entscheidungen) => void;
   onAbbrechen: () => void;
   rueckfokus?: React.RefObject<HTMLElement | null>;
 }) {
-  const [wahl, setWahl] = useState<Entscheidungen>({});
+  // Auswahl bleibt bei neu berechnetem Plan erhalten, soweit der Konflikt noch besteht
+  const [wahlRoh, setWahl] = useState<Entscheidungen>({});
+  const wahl = useMemo(() => behalteWahl(plan, wahlRoh), [plan, wahlRoh]);
   const gruppen = useMemo(() => gruppiereVorschau(plan), [plan]);
   const gesamt = ladeAnzahl(plan);
   const uebernehmen = uebernahmeAnzahl(plan, wahl);
@@ -33,7 +39,13 @@ export default function ObsidianVorschau({
       <button type="button" className={knopfSekundaer} onClick={onAbbrechen}>
         Abbrechen
       </button>
-      <button type="button" className={knopfPrimaer} onClick={() => onBestaetigen(wahl)} data-autofocus>
+      <button
+        type="button"
+        className={`${knopfPrimaer} aria-disabled:opacity-60 aria-disabled:cursor-wait`}
+        onClick={() => !arbeitet && onBestaetigen(wahl)}
+        aria-disabled={arbeitet || undefined}
+        data-autofocus
+      >
         {uebernehmen > 0 ? `${anzahl(uebernehmen, 'Änderung', 'Änderungen')} übernehmen` : 'Dashboard-Stand behalten'}
       </button>
     </>
@@ -48,6 +60,11 @@ export default function ObsidianVorschau({
       fuss={fuss}
     >
       <div className="space-y-5">
+        {hinweis && (
+          <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900 font-medium">
+            {hinweis}
+          </p>
+        )}
         {gruppen.map((g) => (
           <section key={g.typ} aria-label={g.label}>
             <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-500 mb-2">{g.label}</h3>

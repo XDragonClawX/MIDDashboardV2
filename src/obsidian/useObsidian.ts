@@ -9,9 +9,10 @@ import {
   gespeicherterOrdner, hatBerechtigung, merkeOrdner, vaultAusHandle, waehleOrdner, wirdUnterstuetzt, type VaultZugriff,
 } from './vault';
 import {
-  istUnveraendert, ladeAnzahl, ladeProtokoll, liesZuletzt, speicherText, uebernahmeAnzahl,
-  type Entscheidungen, type ObsidianStatus, type Zuletzt,
+  dashboardEntscheidungen, istUnveraendert, ladeAnzahl, ladeProtokoll, liesZuletzt, ohneEntschiedene, speicherText,
+  uebernahmeAnzahl, type Entscheidungen, type ObsidianStatus, type Zuletzt,
 } from './bedienung';
+import type { Wert } from './abbildung';
 
 const AUTO_KEY = 'midlight_obsidian_auto';
 const ZULETZT_KEY = 'midlight_obsidian_zuletzt';
@@ -39,6 +40,8 @@ export interface Obsidian {
   einrichten(): Promise<void>;
   aufheben(): Promise<void>;
   vorschau: LadePlan | null;
+  /** Hinweis in der Vorschau, z. B. nach Neuberechnung */
+  vorschauHinweis: string | null;
   bestaetigen(e: Entscheidungen): void;
   verwerfen(): void;
   rueckfrage: Rueckfrage | null;
@@ -53,7 +56,11 @@ interface SpeicherOptionen {
   pruefeUngeladen?: boolean;
   /** bestätigte Zahl zu archivierender Notizen */
   archivOk?: number;
+  /** nach dem Laden: für das Dashboard entschiedene Konflikte (Schlüssel → Obsidian-Wert) zählen nicht als ungeladen */
+  ignoriere?: Record<string, Wert>;
 }
+
+const VERAENDERT = 'Daten haben sich geändert – bitte Vorschau erneut prüfen';
 
 const fehlerText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const liesLokal = (k: string) => {
@@ -81,6 +88,7 @@ export function useObsidian(args: ObsidianArgs): Obsidian {
   const [auto, setAutoState] = useState(() => liesLokal(AUTO_KEY) === '1');
   const [zuletzt, setZuletzt] = useState<Zuletzt>(() => liesZuletzt(liesLokal(ZULETZT_KEY)));
   const [vorschau, setVorschau] = useState<LadePlan | null>(null);
+  const [vorschauHinweis, setVorschauHinweis] = useState<string | null>(null);
   const [rueckfrage, setRueckfrage] = useState<Rueckfrage | null>(null);
   const [meldung, setMeldung] = useState<{ text: string; fehler: boolean } | null>(null);
   const [speichernNachLaden, setSpeichernNachLaden] = useState(0);
@@ -92,6 +100,9 @@ export function useObsidian(args: ObsidianArgs): Obsidian {
   const dialogRef = useRef(false);
   const gesichertRef = useRef(args.stand);
   const rueckfrageOpt = useRef<SpeicherOptionen>({});
+  /** Stand, gegen den die offene Vorschau berechnet wurde */
+  const planStandRef = useRef<DashboardStand | null>(null);
+  const nachLadenRef = useRef<Record<string, Wert>>({});
   useEffect(() => {
     argsRef.current = args;
   });
@@ -179,7 +190,7 @@ export function useObsidian(args: ObsidianArgs): Obsidian {
   }
 
   async function speichernIntern(opt: SpeicherOptionen = {}): Promise<void> {
-    const { automatisch = false, pruefeUngeladen = true, archivOk = 0 } = opt;
+    const { automatisch = false, pruefeUngeladen = true, archivOk = 0, ignoriere } = opt;
     if (busyRef.current || (automatisch && dialogRef.current)) return;
     const v = await zugriff(!automatisch);
     if (!v) return;
@@ -201,13 +212,15 @@ export function useObsidian(args: ObsidianArgs): Obsidian {
             return;
           }
         } else {
-          if (pruefeUngeladen && plan.ungeladen > 0) {
-            setWartend(plan.ungeladen);
-            rueckfrageOpt.current = { pruefeUngeladen: false };
-            return setRueckfrage({ art: 'ungeladen', anzahl: plan.ungeladen });
+          const ungeladen = ignoriere ? ladeAnzahl(ohneEntschiedene(planeLaden(stand, dateien, manifest), ignoriere)) : plan.ungeladen;
+          if (pruefeUngeladen && ungeladen > 0) {
+            setWartend(ungeladen);
+            rueckfrageOpt.current = { ...opt, pruefeUngeladen: false };
+            return setRueckfrage({ art: 'ungeladen', anzahl: ungeladen });
           }
           if (plan.zaehler.archiviert > archivOk) {
-            rueckfrageOpt.current = { pruefeUngeladen: false, archivOk: plan.zaehler.archiviert };
+            // Prüfung auf Ungeladenes bleibt, wie der Aufrufer sie wollte
+            rueckfrageOpt.current = { ...opt, archivOk: plan.zaehler.archiviert };
             return setRueckfrage({ art: 'archiv', anzahl: plan.zaehler.archiviert });
           }
           if (istUnveraendert(plan, manifest)) {
@@ -225,16 +238,24 @@ export function useObsidian(args: ObsidianArgs): Obsidian {
     });
   }
 
-  async function laden(): Promise<void> {
+  /** erneut = Vorschau ist offen, Stand hat sich seither geändert: neu planen, Dialog bleibt offen */
+  async function laden(erneut = false): Promise<void> {
     if (busyRef.current) return;
     const v = await zugriff(true);
     if (!v) return;
     await arbeite(async () => {
       try {
         const { dateien, manifest } = await liesVault(v);
-        const plan = planeLaden(argsRef.current.stand, dateien, manifest);
+        const stand = argsRef.current.stand;
+        const plan = planeLaden(stand, dateien, manifest);
         setWartend(ladeAnzahl(plan));
-        if (ladeAnzahl(plan) === 0 && plan.hinweise.length === 0) return melde('Keine Änderungen in Obsidian');
+        if (ladeAnzahl(plan) === 0 && plan.hinweise.length === 0) {
+          setVorschau(null);
+          setVorschauHinweis(null);
+          return melde(erneut ? 'Daten haben sich geändert – keine Änderungen in Obsidian mehr' : 'Keine Änderungen in Obsidian');
+        }
+        planStandRef.current = stand;
+        setVorschauHinweis(erneut ? VERAENDERT : null);
         setVorschau(plan);
       } catch (e) {
         melde(`Laden abgebrochen: ${fehlerText(e)}`, true);
@@ -296,7 +317,8 @@ export function useObsidian(args: ObsidianArgs): Obsidian {
   useEffect(() => {
     if (!speichernNachLaden) return;
     setSpeichernNachLaden(0);
-    void speichernRef.current({ pruefeUngeladen: false });
+    // Für das Dashboard entschiedene Konflikte zählen nicht; alles andere fragt nach
+    void speichernRef.current({ ignoriere: nachLadenRef.current });
   }, [speichernNachLaden, stand]);
 
   const status: ObsidianStatus = !unterstuetzt
@@ -322,7 +344,7 @@ export function useObsidian(args: ObsidianArgs): Obsidian {
       setPausiert(false);
     },
     speichern: () => speichernIntern(),
-    laden,
+    laden: () => laden(),
     async einrichten() {
       if (busyRef.current) return;
       const h = await einrichtenIntern();
@@ -337,18 +359,27 @@ export function useObsidian(args: ObsidianArgs): Obsidian {
       setPausiert(false);
     },
     vorschau,
+    vorschauHinweis,
     bestaetigen(e) {
       const plan = vorschau;
+      if (!plan || busyRef.current) return;
+      // Stand seit der Vorschau geändert: nicht blind anwenden, neu planen und erneut zeigen
+      if (argsRef.current.stand !== planStandRef.current) return void laden(true);
       setVorschau(null);
-      if (!plan || ladeAnzahl(plan) === 0) return;
+      setVorschauHinweis(null);
+      if (ladeAnzahl(plan) === 0) return;
       const r = wendeLadenAn(argsRef.current.stand, plan, e);
       argsRef.current.uebernehmen(r.stand, r.neueAufgaben, r.protokoll);
       if (uebernahmeAnzahl(plan, e) > 0) argsRef.current.protokolliere('IMPORT', ladeProtokoll(plan, e));
       merkeZuletzt({ geladen: new Date().toISOString() });
       setWartend(0);
+      nachLadenRef.current = dashboardEntscheidungen(plan, e);
       setSpeichernNachLaden((n) => n + 1);
     },
-    verwerfen: () => setVorschau(null),
+    verwerfen() {
+      setVorschau(null);
+      setVorschauHinweis(null);
+    },
     rueckfrage,
     rueckfrageAntwort(a) {
       const opt = rueckfrageOpt.current;

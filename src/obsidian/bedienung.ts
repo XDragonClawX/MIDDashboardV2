@@ -69,6 +69,26 @@ export const ladeAnzahl = (p: LadePlan) => p.aenderungen.length + p.konflikte.le
 export const uebernahmeAnzahl = (p: LadePlan, e: Entscheidungen) =>
   p.aenderungen.length + p.neu.length + p.konflikte.filter((k) => e[konfliktSchluessel(k)] === 'obsidian').length;
 
+/** Konflikte, die beim Bestätigen für das Dashboard entschieden wurden: Schlüssel → damaliger Obsidian-Wert. */
+export function dashboardEntscheidungen(p: LadePlan, e: Entscheidungen): Record<string, Wert> {
+  return Object.fromEntries(p.konflikte.filter((k) => e[konfliktSchluessel(k)] !== 'obsidian').map((k) => [konfliktSchluessel(k), k.neu]));
+}
+
+/** Plan ohne bereits entschiedene Felder – nur wenn der Obsidian-Wert seither gleich geblieben ist. */
+export function ohneEntschiedene(p: LadePlan, entschieden: Record<string, Wert>): LadePlan {
+  const offen = (a: Aenderung) => {
+    const key = `${a.uid}:${a.feld}`;
+    return !Object.hasOwn(entschieden, key) || JSON.stringify(entschieden[key]) !== JSON.stringify(a.neu);
+  };
+  return { ...p, aenderungen: p.aenderungen.filter(offen), konflikte: p.konflikte.filter(offen) };
+}
+
+/** Auswahl nur für Konflikte, die es im (neuen) Plan noch gibt. */
+export function behalteWahl(p: LadePlan, e: Entscheidungen): Entscheidungen {
+  const da = new Set(p.konflikte.map(konfliktSchluessel));
+  return Object.fromEntries(Object.entries(e).filter(([k]) => da.has(k)));
+}
+
 export function ladeProtokoll(p: LadePlan, e: Entscheidungen): string {
   const fuerObsidian = p.konflikte.filter((k) => e[konfliktSchluessel(k)] === 'obsidian').length;
   const n = uebernahmeAnzahl(p, e);

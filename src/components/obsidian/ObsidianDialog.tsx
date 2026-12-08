@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { ModalPanel, OverlayBackdrop } from '../ui/Overlay';
 
 const FOKUSSIERBAR = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -6,7 +7,8 @@ const FOKUSSIERBAR = 'button:not([disabled]), [href], input:not([disabled]), sel
 /**
  * Modaler Dialog mit Fokusfalle: Esc bricht ab, Tab bleibt im Dialog,
  * beim Schließen geht der Fokus an den Auslöser zurück.
- * Muss direkt in <AnimatePresence> stehen (Ausblenden).
+ * Muss direkt in <AnimatePresence> stehen (Ausblenden). Portal nach body:
+ * die Kopfleiste (backdrop-filter) wäre sonst Bezugsrahmen für position: fixed.
  */
 export default function ObsidianDialog({
   titel,
@@ -61,7 +63,7 @@ export default function ObsidianDialog({
     }
   };
 
-  return (
+  return createPortal(
     <OverlayBackdrop
       className="fixed inset-0 bg-[#041422]/60 backdrop-blur-xs flex items-center justify-center z-50 p-4"
       onMouseDown={(e) => e.target === e.currentTarget && onAbbrechen()}
@@ -81,7 +83,8 @@ export default function ObsidianDialog({
         <div className="px-6 py-4 overflow-y-auto text-sm text-zinc-700">{children}</div>
         <div className="px-6 py-4 border-t border-zinc-100 flex flex-wrap justify-end gap-2">{fuss}</div>
       </ModalPanel>
-    </OverlayBackdrop>
+    </OverlayBackdrop>,
+    document.body
   );
 }
 
