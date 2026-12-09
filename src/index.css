@@ -53,7 +53,7 @@
   /* Schriften lokal eingebunden (siehe @font-face unten): funktioniert offline und ohne Google-CDN */
   --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
-  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --font-display: "Instrument Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* Zukunftsstoff Corporate Palette */
   --color-zs-blau-schwarz: #041422;
@@ -242,7 +242,7 @@ select.status-pill[data-tone="neutral"] { background-color: #f1f1f2; color: #525
   transform: translateY(-1px);
 }
 
-/* Große Kennzahl in Fraunces: Ziffern mit fester Breite, optische Größe für Display */
+/* Große Kennzahl in der Display-Schrift: Ziffern mit fester Breite, optische Größe für Display */
 .kennzahl {
   font-family: var(--font-display);
   font-optical-sizing: auto;
