@@ -129,10 +129,16 @@ export default function UseCasePage({
 
   // Esc schließt das Formular wie „Abbrechen“. Die Detailseite darunter reagiert nicht,
   // solange das Modal offen ist (sie prüft auf offene aria-modal-Dialoge und defaultPrevented).
+  // Liegt ein anderer modaler Dialog darüber (z. B. die globale Suche, Strg+K), schließt Esc nur jenen:
+  // Das prüfen wir hier ausdrücklich im DOM und verlassen uns nicht auf die Reihenfolge der Listener.
   useEffect(() => {
     if (!showFormModal) return;
     const beiTaste = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
+      const darueber = [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].some(
+        (d) => d.getAttribute('aria-labelledby') !== 'uc-formular-titel' && !d.hasAttribute('data-usecase-detailseite'),
+      );
+      if (darueber) return;
       e.preventDefault();
       setShowFormModal(false);
     };
@@ -453,9 +459,14 @@ export default function UseCasePage({
 
   const handleSteckbriefKopieren = () => {
     if (!activeUc) return;
-    kopiereSteckbrief(activeUc).catch(() => undefined);
-    setSteckbriefCopied(true);
-    setTimeout(() => setSteckbriefCopied(false), 2200);
+    // Hinweis „Kopiert“ nur, wenn die Zwischenablage den Text wirklich angenommen hat.
+    kopiereSteckbrief(activeUc).then(
+      () => {
+        setSteckbriefCopied(true);
+        setTimeout(() => setSteckbriefCopied(false), 2200);
+      },
+      () => undefined,
+    );
   };
 
   // Batch contextual descriptions
@@ -1166,6 +1177,7 @@ export default function UseCasePage({
                         value={ucCo}
                         onChange={(e) => setUcCo(e.target.value)}
                         className="px-3 py-2 bg-white border border-zinc-300 rounded-lg text-xs outline-none focus:border-zs-blau-schwarz"
+                        required
                       />
                     </div>
 

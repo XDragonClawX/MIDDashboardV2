@@ -25,6 +25,8 @@ declare global {
     __anlagenAufbauMs?: number;
     /** Zähler aller gezeichneten Bilder (für E2E: steht die Schleife still?). */
     __anlagenFrames?: number;
+    /** Kameraposition des zuletzt gezeichneten Bildes (für E2E: bewegt das Scrollen die Kamera?). */
+    __anlagenKamera?: [number, number, number];
   }
 }
 
@@ -81,6 +83,7 @@ function bodenschattenTextur(): THREE.CanvasTexture {
 interface Buehne {
   setzeAnlage(typ: AnlagenTyp, ki: boolean): void;
   setzeReduziert(reduziert: boolean): void;
+  setzeVerdeckt(verdeckt: boolean): void;
   beenden(): void;
 }
 
@@ -92,6 +95,7 @@ function starteBuehne(
   host: HTMLDivElement,
   fortschritt: MutableRefObject<number>,
   reduziertAnfang: boolean,
+  verdecktAnfang: boolean,
   beiErsatz: () => void,
 ): Buehne | null {
   const startZeit = performance.now();
@@ -180,6 +184,7 @@ function starteBuehne(
 
   let anlage: AnlagenSzene | null = null;
   let reduziert = reduziertAnfang;
+  let verdeckt = verdecktAnfang;
   let sichtbar = document.visibilityState !== 'hidden';
   let hatGroesse = false;
   let bildGezeichnet = false;
@@ -239,7 +244,7 @@ function starteBuehne(
   }
 
   function soll(): boolean {
-    return !beendet && hatGroesse && sollRendern({ offen: true, sichtbar, reduziert, bildGezeichnet });
+    return !beendet && hatGroesse && sollRendern({ offen: true, sichtbar, reduziert, verdeckt, bildGezeichnet });
   }
 
   function pruefen() {
@@ -276,6 +281,10 @@ function starteBuehne(
 
     renderer.render(szene, kamera);
     window.__anlagenFrames = (window.__anlagenFrames ?? 0) + 1;
+    const kameraMerker = (window.__anlagenKamera ??= [0, 0, 0]);
+    kameraMerker[0] = kamera.position.x;
+    kameraMerker[1] = kamera.position.y;
+    kameraMerker[2] = kamera.position.z;
     if (!aufbauGemessen) {
       aufbauGemessen = true;
       window.__anlagenAufbauMs = performance.now() - startZeit;
@@ -360,6 +369,16 @@ function starteBuehne(
       springen = true;
       pruefen();
     },
+    setzeVerdeckt(wert) {
+      if (beendet || wert === verdeckt) return;
+      verdeckt = wert;
+      // Nach der Pause nicht über die lange Lücke dämpfen, sondern direkt an die Scrollposition springen.
+      if (!verdeckt) {
+        letzteZeit = 0;
+        springen = true;
+      }
+      pruefen();
+    },
     beenden() {
       if (beendet) return;
       beendet = true;
@@ -387,6 +406,11 @@ interface AnlagenBuehneProps {
   /** Fortschritt der Kamerafahrt in [0,1]; wird in jedem Frame gelesen, ohne Rerender. */
   fortschritt: MutableRefObject<number>;
   reduziert: boolean;
+  /**
+   * Szene ist vollständig verdeckt (Arbeitsbereich füllt den Bildschirm oder ein Modal liegt darüber):
+   * ein Bild zeichnen, dann pausieren, bis sie wieder sichtbar ist. Ändert sich nur an der Schwelle, nicht je Scroll.
+   */
+  verdeckt?: boolean;
   className?: string;
 }
 
@@ -395,10 +419,11 @@ interface AnlagenBuehneProps {
  * `typ` und `ki` erhalten; nur die Anlage wird neu gebaut. Ohne WebGL oder nach
  * Kontextverlust zeigt sie das Ersatzbild.
  */
-export function AnlagenBuehne({ typ, ki, fortschritt, reduziert, className }: AnlagenBuehneProps) {
+export function AnlagenBuehne({ typ, ki, fortschritt, reduziert, verdeckt = false, className }: AnlagenBuehneProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const buehneRef = useRef<Buehne | null>(null);
   const reduziertAnfang = useRef(reduziert);
+  const verdecktAnfang = useRef(verdeckt);
   const [ersatz, setErsatz] = useState(false);
 
   // Einrichten und Aufräumen. Läuft je Mount (im StrictMode zweimal, jeweils mit eigener Leinwand).
@@ -406,7 +431,7 @@ export function AnlagenBuehne({ typ, ki, fortschritt, reduziert, className }: An
     if (ersatz) return;
     const host = hostRef.current;
     if (!host) return;
-    const buehne = starteBuehne(host, fortschritt, reduziertAnfang.current, () => setErsatz(true));
+    const buehne = starteBuehne(host, fortschritt, reduziertAnfang.current, verdecktAnfang.current, () => setErsatz(true));
     if (!buehne) {
       setErsatz(true);
       return;
@@ -427,6 +452,11 @@ export function AnlagenBuehne({ typ, ki, fortschritt, reduziert, className }: An
     reduziertAnfang.current = reduziert;
     buehneRef.current?.setzeReduziert(reduziert);
   }, [reduziert]);
+
+  useEffect(() => {
+    verdecktAnfang.current = verdeckt;
+    buehneRef.current?.setzeVerdeckt(verdeckt);
+  }, [verdeckt]);
 
   return (
     <div className={`relative overflow-hidden bg-canvas ${className ?? ''}`}>

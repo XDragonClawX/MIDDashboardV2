@@ -54,4 +54,20 @@ describe('sollRendern', () => {
   it('reduziert und Bild gezeichnet: nicht rendern', () => {
     expect(sollRendern({ ...basis, reduziert: true, bildGezeichnet: true })).toBe(false);
   });
+
+  it.each([
+    // [verdeckt, reduziert, sichtbar, bildGezeichnet, erwartet]
+    [true, false, true, false, true], // verdeckt, noch kein Bild: genau ein Bild
+    [true, false, true, true, false], // verdeckt, Bild steht: Pause
+    [true, true, true, true, false], // verdeckt und reduziert: Pause
+    [true, false, false, false, false], // verdeckt und Tab verborgen: nie
+    [false, false, true, true, true], // wieder sichtbar: Schleife läuft weiter
+    [false, true, true, true, false], // nicht verdeckt, aber reduziert: Pause bleibt
+  ])('verdeckt=%s reduziert=%s sichtbar=%s bildGezeichnet=%s → %s', (verdeckt, reduziert, sichtbar, bildGezeichnet, erwartet) => {
+    expect(sollRendern({ offen: true, sichtbar, reduziert, verdeckt, bildGezeichnet })).toBe(erwartet);
+  });
+
+  it('verdeckt fehlt: wie nicht verdeckt', () => {
+    expect(sollRendern({ ...basis, bildGezeichnet: true })).toBe(true);
+  });
 });

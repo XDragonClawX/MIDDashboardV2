@@ -761,9 +761,10 @@ export default function App() {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
       }
-      // Esc bei offener Suche schließt nur die Suche: preventDefault hält darunterliegende Ebenen
-      // (Use-Case-Formular, Detailseite) davon ab, ebenfalls zu schließen. Dieser Listener ist als
-      // erster registriert und läuft daher vor deren Listenern.
+      // Esc bei offener Suche schließt nur die Suche. preventDefault ist ein zusätzliches Signal an
+      // darunterliegende Ebenen; verlassen müssen sie sich darauf nicht, denn Use-Case-Formular und
+      // Detailseite prüfen selbst, ob ein anderer modaler Dialog (die Suche) über ihnen offen ist.
+      // So hängt das Verhalten nicht von der Reihenfolge ab, in der die Listener registriert wurden.
       if (e.key === 'Escape' && searchOpenRef.current && !e.defaultPrevented) {
         e.preventDefault();
         setSearchOpen(false);

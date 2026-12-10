@@ -162,9 +162,9 @@ export default function ObsidianLeiste({ o }: { o: Obsidian }) {
         )}
       </AnimatePresence>
 
-      {/* Portal: die Kopfleiste wäre sonst Bezugsrahmen für position: fixed */}
+      {/* Portal: die Kopfleiste wäre sonst Bezugsrahmen für position: fixed. z-[70]: Meldungen liegen auch über der Use-Case-Detailseite (z-50). */}
       {createPortal(
-        <div aria-live="polite" className="fixed bottom-4 right-4 z-50 max-w-sm">
+        <div aria-live="polite" className="fixed bottom-4 right-4 z-[70] max-w-sm">
           {o.meldung && (
             <div
               role={o.meldung.fehler ? 'alert' : undefined}

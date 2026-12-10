@@ -5,7 +5,7 @@ import { PartnerBoxen } from './UseCasePartnerBoxen';
 import type { UseCase } from '../../types';
 import { AnlagenBuehne } from '../../usecase3d/AnlagenBuehne';
 import { anlageFuer, hatKiAkzent } from '../../usecase3d/anlagen';
-import { erzaehlAbschnitte, scrollFortschritt } from '../../usecase3d/abschnitte';
+import { PLATZHALTER_UNTERNEHMEN, erzaehlAbschnitte, scrollFortschritt } from '../../usecase3d/abschnitte';
 import { exportiereSteckbriefMarkdown, kopiereSteckbrief } from './steckbriefAktionen';
 
 export interface UseCaseDetailSeiteProps {
@@ -28,6 +28,15 @@ const ANKER_ABSTAND = 80;
 export const UEBERSICHT_UEBERSCHRIFT_ATTR = 'data-usecase-uebersicht';
 
 const REDUZIERT_QUERY = '(prefers-reduced-motion: reduce)';
+
+/** Fokussierbare Elemente für die Fokusfalle (wie im Obsidian-Dialog). */
+const FOKUSSIERBAR =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** Ob über der Seite ein anderer modaler Dialog offen ist (Formular, Suche …). */
+function anderesModalOffen(seite: HTMLElement | null): boolean {
+  return [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].some((d) => d !== seite && !seite?.contains(d));
+}
 
 function bewegungReduziert(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia(REDUZIERT_QUERY).matches;
@@ -68,6 +77,10 @@ export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen,
   const [menueOffen, setMenueOffen] = useState(false);
   const [loeschenFrage, setLoeschenFrage] = useState(false);
   const [kopiertHinweis, setKopiertHinweis] = useState(false);
+  /** Arbeitsbereich füllt den Bildschirm: die Szene ist ganz verdeckt. Ändert sich nur an der Schwelle. */
+  const [arbeitDeckt, setArbeitDeckt] = useState(false);
+  /** Ein Modal (Formular, Suche) liegt über der Seite. */
+  const [modalDarueber, setModalDarueber] = useState(false);
 
   const menueOffenRef = useRef(menueOffen);
   menueOffenRef.current = menueOffen;
@@ -78,7 +91,9 @@ export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen,
   const ki = hatKiAkzent(uc);
   const abschnitte = useMemo(() => erzaehlAbschnitte(uc), [uc]);
   const startup = uc.startupPartner || uc.loesung || '';
-  const partnerZeile = [uc.unternehmen, startup].filter((s) => s && s.trim()).join(' × ');
+  // Der Formular-Platzhalter „Noch nicht definiert“ ist kein Partner und erscheint nicht in der Titelzeile.
+  const unternehmen = uc.unternehmen?.trim() === PLATZHALTER_UNTERNEHMEN ? '' : uc.unternehmen;
+  const partnerZeile = [unternehmen, startup].filter((s) => s && s.trim()).join(' × ');
 
   // Hintergrund sperren und beim Schließen den alten Wert zurückgeben.
   useEffect(() => {
@@ -152,17 +167,53 @@ export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen,
         menueSchliessen(true);
         return;
       }
-      const seite = seiteRef.current;
-      const modalOffen = [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].some(
-        (d) => d !== seite && !seite?.contains(d),
-      );
-      if (modalOffen) return;
+      if (anderesModalOffen(seiteRef.current)) return;
       e.preventDefault();
       onSchliessenRef.current();
     };
     window.addEventListener('keydown', beiTaste);
     return () => window.removeEventListener('keydown', beiTaste);
   }, [menueSchliessen]);
+
+  // Fokusfalle: Tab bleibt in der Seite (aria-modal). Liegt ein Modal oder die Suche darüber, kümmert sich
+  // jenes um den Fokus. Steht der Fokus außerhalb (z. B. auf body, nachdem ein Modal geschlossen wurde),
+  // holt Tab ihn an den Anfang bzw. Shift+Tab ans Ende der Seite zurück. Kein `inert` auf #root,
+  // denn die globale Suche wird dort gerendert.
+  useEffect(() => {
+    const beiTab = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab' || e.defaultPrevented) return;
+      const seite = seiteRef.current;
+      if (!seite || anderesModalOffen(seite)) return;
+      const liste = [...seite.querySelectorAll<HTMLElement>(FOKUSSIERBAR)].filter(
+        (x) => x.getClientRects().length > 0 && getComputedStyle(x).visibility !== 'hidden',
+      );
+      if (!liste.length) return;
+      const erstes = liste[0];
+      const letztes = liste[liste.length - 1];
+      const aktiv = document.activeElement;
+      if (!aktiv || !seite.contains(aktiv)) {
+        e.preventDefault();
+        (e.shiftKey ? letztes : erstes).focus();
+      } else if (e.shiftKey && (aktiv === erstes || aktiv === seite)) {
+        e.preventDefault();
+        letztes.focus();
+      } else if (!e.shiftKey && aktiv === letztes) {
+        e.preventDefault();
+        erstes.focus();
+      }
+    };
+    window.addEventListener('keydown', beiTab);
+    return () => window.removeEventListener('keydown', beiTab);
+  }, []);
+
+  // Modal über der Seite (Formular, Suche): die Szene ist verdeckt, die Bühne pausiert.
+  useEffect(() => {
+    const pruefe = () => setModalDarueber(anderesModalOffen(seiteRef.current));
+    pruefe();
+    const beobachter = new MutationObserver(pruefe);
+    beobachter.observe(document.body, { childList: true, subtree: true });
+    return () => beobachter.disconnect();
+  }, []);
 
   // Menü: Klick daneben schließt, beim Öffnen Fokus auf den ersten Eintrag.
   useEffect(() => {
@@ -187,8 +238,12 @@ export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen,
     const seite = seiteRef.current;
     const arbeit = arbeitsRef.current;
     if (!seite || !arbeit) return;
-    const oberkante = arbeit.getBoundingClientRect().top - seite.getBoundingClientRect().top + seite.scrollTop;
+    const abstand = arbeit.getBoundingClientRect().top - seite.getBoundingClientRect().top;
+    const oberkante = abstand + seite.scrollTop;
     fortschritt.current = scrollFortschritt(seite.scrollTop, 0, oberkante - seite.clientHeight);
+    // Erreicht der Arbeitsbereich die Oberkante, deckt er die Szene ganz ab. setState nur an der Schwelle
+    // (gleicher Wert → React rendert nicht neu).
+    setArbeitDeckt(abstand <= 0);
   };
 
   const menueTasten = (e: React.KeyboardEvent) => {
@@ -231,7 +286,14 @@ export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen,
     >
       {/* Bühne: klebt im Hintergrund, der Inhalt scrollt darüber. */}
       <div className="sticky top-0 h-[100dvh] w-full print:hidden" aria-hidden="true">
-        <AnlagenBuehne typ={typ} ki={ki} fortschritt={fortschritt} reduziert={reduziert} className="h-full w-full" />
+        <AnlagenBuehne
+          typ={typ}
+          ki={ki}
+          fortschritt={fortschritt}
+          reduziert={reduziert}
+          verdeckt={arbeitDeckt || modalDarueber}
+          className="h-full w-full"
+        />
         {/* leichte Aufhellung unten links, damit der Titel auf jeder Szene lesbar bleibt */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#F6F5F2]/90 via-[#F6F5F2]/25 via-40% to-transparent to-75%" />
       </div>
@@ -371,9 +433,9 @@ export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen,
           <section
             key={a.schluessel}
             aria-labelledby={`${titelId}-${a.schluessel}`}
-            className={`min-h-[100dvh] flex items-center px-4 sm:px-10 lg:px-16 py-16 print:min-h-0 print:block print:p-0 print:py-2 print:break-inside-avoid ${i % 2 === 0 ? 'lg:justify-start' : 'lg:justify-end'}`}
+            className={`min-h-[100dvh] flex items-center px-4 sm:px-10 lg:px-16 py-16 print:min-h-0 print:block print:p-0 print:py-2 print:break-inside-avoid ${i % 2 === 0 ? 'lg:justify-start' : 'lg:justify-end'} pointer-coarse:lg:justify-center`}
           >
-            <div className="scroll-mt-20 w-full lg:max-w-xl bg-white/70 backdrop-blur-md rounded-2xl shadow-xl border border-white/60 p-6 sm:p-8 space-y-3 print:max-w-none print:bg-white print:backdrop-blur-none print:shadow-none print:border-zinc-300 print:p-3">
+            <div className="scroll-mt-20 w-full lg:max-w-xl pointer-coarse:lg:max-w-none bg-white/70 backdrop-blur-md rounded-2xl shadow-xl border border-white/60 p-6 sm:p-8 space-y-3 print:max-w-none print:bg-white print:backdrop-blur-none print:shadow-none print:border-zinc-300 print:p-3">
               <div className="text-xs font-medium text-zinc-500 tabular-nums">
                 {String(i + 1).padStart(2, '0')} / {String(abschnitte.length).padStart(2, '0')}
               </div>

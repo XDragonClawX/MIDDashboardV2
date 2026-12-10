@@ -21,11 +21,19 @@ export function qualitaet(e: { breite: number; grobZeiger: boolean; dpr: number 
 }
 
 /**
- * Ob die Bühne ein Bild zeichnen soll. Nur bei offener Seite und sichtbarem Tab;
- * bei reduzierter Bewegung nur, bis das erste Bild gezeichnet ist (die Bühne setzt
- * `bildGezeichnet` bei Größen- oder Szenenwechsel zurück).
+ * Ob die Bühne ein Bild zeichnen soll. Nur bei offener Seite und sichtbarem Tab.
+ * Bei reduzierter Bewegung oder verdeckter Szene (Arbeitsbereich füllt den Bildschirm,
+ * Modal darüber) nur, bis ein Bild gezeichnet ist; die Bühne setzt `bildGezeichnet`
+ * bei Größen- oder Szenenwechsel zurück. `verdeckt` fehlt = nicht verdeckt.
  */
-export function sollRendern(e: { offen: boolean; sichtbar: boolean; reduziert: boolean; bildGezeichnet: boolean }): boolean {
+export function sollRendern(e: {
+  offen: boolean;
+  sichtbar: boolean;
+  reduziert: boolean;
+  verdeckt?: boolean;
+  bildGezeichnet: boolean;
+}): boolean {
   if (!e.offen || !e.sichtbar) return false;
-  return !e.reduziert || !e.bildGezeichnet;
+  if (e.reduziert || e.verdeckt) return !e.bildGezeichnet;
+  return true;
 }
