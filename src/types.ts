@@ -1,3 +1,5 @@
+import type { AnlagenTyp } from './usecase3d/anlagen';
+
 export type ProfiPositionCode = '0812' | '0817' | '0820' | '0831' | '0835' | '0843';
 
 export type ProfiPositionAmounts = Record<ProfiPositionCode, number>;
@@ -186,6 +188,8 @@ export interface UseCase {
   reifegrad: string; // Idee | Konzept | Prototyp | Pilotbetrieb | Produktiv | Skalierung
   batch: string; // Batch 1 | Batch 2 | Batch 3 | Batch 4
   thema: string;
+  /** manuell gewählte 3D-Anlage; fehlt sie, wird sie automatisch zugeordnet */
+  anlage?: AnlagenTyp;
   risiken: string;
   politischeRelevanz: number; // 1-5
   deadline: string; // YYYY-MM-DD
