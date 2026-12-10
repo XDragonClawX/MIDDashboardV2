@@ -341,6 +341,9 @@ export default function App() {
   }, [activePage]);
   const [activeYear] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
+  /** Aktueller Stand für den einmal registrierten Tasten-Listener (Esc schließt nur die oberste Ebene). */
+  const searchOpenRef = useRef(searchOpen);
+  searchOpenRef.current = searchOpen;
   const [searchQuery, setSearchQuery] = useState('');
 
   // Server Hybrid Persistence status
@@ -758,7 +761,11 @@ export default function App() {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
       }
-      if (e.key === 'Escape') {
+      // Esc bei offener Suche schließt nur die Suche: preventDefault hält darunterliegende Ebenen
+      // (Use-Case-Formular, Detailseite) davon ab, ebenfalls zu schließen. Dieser Listener ist als
+      // erster registriert und läuft daher vor deren Listenern.
+      if (e.key === 'Escape' && searchOpenRef.current && !e.defaultPrevented) {
+        e.preventDefault();
         setSearchOpen(false);
       }
     };

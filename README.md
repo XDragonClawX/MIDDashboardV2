@@ -67,7 +67,7 @@ Problemstellung, Lösungsansatz, Partner, Stand & nächste Schritte und Standort
 entfallen). Darunter folgt der Arbeitsbereich mit To-dos, Rechnungen, Links, Notizen und dem 6-Felder-Steckbrief.
 Die feste Leiste oben hat „Zurück“, „Bearbeiten“ und ⋯ (Steckbrief kopieren, Als Markdown exportieren, Löschen).
 Esc oder „Zurück“ schließen die Seite, der Fokus kehrt zur auslösenden Kachel zurück. Ist ein Modal oder die Suche (Strg+K) offen,
-schließt Esc nur dieses. Drucken gibt den Steckbrief ohne Szene aus.
+schließt Esc nur dieses – liegen mehrere übereinander (Suche über dem Formular), jeweils nur die oberste Ebene. Drucken gibt den Steckbrief ohne Szene aus.
 
 **Die acht Anlagen und ihre Zuordnung** (`src/usecase3d/anlagen.ts`, getestet). Die Zuordnung prüft Stichworte in Titel und Thema
 in dieser Reihenfolge, der erste Treffer gilt (auch als Wortteil, Groß-/Kleinschreibung egal):

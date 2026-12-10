@@ -1166,7 +1166,6 @@ export default function UseCasePage({
                         value={ucCo}
                         onChange={(e) => setUcCo(e.target.value)}
                         className="px-3 py-2 bg-white border border-zinc-300 rounded-lg text-xs outline-none focus:border-zs-blau-schwarz"
-                        required
                       />
                     </div>
 
