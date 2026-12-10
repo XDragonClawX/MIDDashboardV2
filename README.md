@@ -58,6 +58,59 @@ Diagramme: Cockpit (Fristen je Monat, Aufgaben nach Fälligkeit), Fristen & Term
   Beim Löschen einer Rechnung bleibt die Server-Kopie als Revisionsstand erhalten.
 - Förderfähigkeit, Kostenkategorie und Abrechnung pflegt das Finanzteam. Die Ablage setzt nur Status und Übergabedatum.
 
+## Use-Case-Detailseite und 3D-Anlagen
+
+**Öffnen und Schließen.** Ein Klick auf eine Use-Case-Kachel (oder Enter auf der fokussierten Kachel, ein Sprung aus
+Cockpit oder Tech-Tree) öffnet die Detailseite im Vollbild. Der Knopf „Steckbrief“ auf der Kachel öffnet sie direkt am Steckbrief.
+Den Hintergrund füllt eine 3D-Anlage, die zum Use Case passt; beim Scrollen fährt die Kamera durch die Anlage, die Abschnitte
+Problemstellung, Lösungsansatz, Partner, Stand & nächste Schritte und Standort-Mehrwert laufen als Textkarten darüber (leere Felder
+entfallen). Darunter folgt der Arbeitsbereich mit To-dos, Rechnungen, Links, Notizen und dem 6-Felder-Steckbrief.
+Die feste Leiste oben hat „Zurück“, „Bearbeiten“ und ⋯ (Steckbrief kopieren, Als Markdown exportieren, Löschen).
+Esc oder „Zurück“ schließen die Seite, der Fokus kehrt zur auslösenden Kachel zurück. Ist ein Modal oder die Suche (Strg+K) offen,
+schließt Esc nur dieses. Drucken gibt den Steckbrief ohne Szene aus.
+
+**Die acht Anlagen und ihre Zuordnung** (`src/usecase3d/anlagen.ts`, getestet). Die Zuordnung prüft Stichworte in Titel und Thema
+in dieser Reihenfolge, der erste Treffer gilt (auch als Wortteil, Groß-/Kleinschreibung egal):
+
+| Anlage | Stichworte | Seed-Use-Cases |
+|---|---|---|
+| Recycling-Reaktor | Recycling | Chemisches Recycling |
+| Wasserstoff-Kessel | Wasserstoff, H2, H₂ | Wasserstoffbasierte Prozesswärme |
+| Wärmespeicher | Abwärme, Wärmespeicher, Hochtemperatur, Prozesswärme | Abwärmespeicherung, Zirkuläre Abwärmenutzung |
+| Batteriespeicher | Batterie, Peak-Shaving, Stromnetz | Starke Netze – Peak-Shaving |
+| Beschichtungsanlage | Beschichtung, Barriere | beide Barrierebeschichtungen |
+| Roboterzelle an Großwalze | Roboter, Robotik, Walzenbearbeitung, Automation | Autonome KI-Fertigungsautomation |
+| Webmaschine mit Inspektion | Inspektion, Qualitätsprüfung, Qualitätsüberwachung, Gewebe, Vlies | Gewebeinspektion, Filtrationsvliese |
+| Papiermaschine | – (Rückfall) | KI-basierter Chatbot |
+
+Ohne Stichwort entscheidet die Branche: Papier → Papiermaschine, Textil → Webmaschine, Chemie → Recycling-Reaktor,
+Energie → Batteriespeicher, sonst Papiermaschine. Nennt der Use Case KI (eigenes Wort wie „KI-gestützt“, „künstliche Intelligenz“,
+„Chatbot“, „Computer Vision“), schwebt zusätzlich eine leuchtende Glasscheibe über der Anlage.
+
+**Auswahl im Formular.** Im Formular „Neuer Use Case“/„Bearbeiten“ wählt das Feld „Anlage“ eine der acht Anlagen fest.
+„Automatisch (…)“ zeigt live die Anlage, die sich aus Titel, Thema und Branche ergibt, und speichert kein Feld `anlage`.
+Bei offener Detailseite wechselt nach dem Speichern nur die Szene, die Seite bleibt offen. `anlage` wird nicht mit Obsidian abgeglichen.
+
+**Sparmodus.** Unter 768 px Breite oder bei Touch-Bedienung (`pointer: coarse`) rendert die Szene mit höchstens 1,5-facher
+Pixeldichte und ohne Schattenkarte (nur weicher Bodenschatten); die Textkarten stehen einspaltig über die volle Breite.
+Sonst gelten höchstens 2-fache Pixeldichte und eine Schattenkarte von 1024². Gezeichnet wird nur bei offener Seite und sichtbarem Tab.
+
+**Reduzierte Bewegung.** Bei `prefers-reduced-motion: reduce` steht die Anlage still in der ersten Kameraposition, es gibt weder
+Leerlauf-Animation noch Kamerafahrt; die Texte scrollen normal darüber.
+
+**Ersatzbild.** Lässt sich kein WebGL-Kontext anlegen oder geht er verloren, zeigt die Seite statt der Szene eine ruhige Fläche mit
+Symbol und Namen der Anlage. Alles andere funktioniert unverändert; in der Konsole erscheint nur einmal die Warnung
+„3D-Ansicht nicht verfügbar – zeige Ersatzbild“.
+
+**Grenzen.**
+- Die Szenen sind dekorativ (`aria-hidden`) und nicht bedienbar: keine klickbaren Maschinenteile, keine Kamera-Steuerung mit der Maus.
+- Die Anlagen sind stilisierte Modelle aus Grundformen (three.js, `src/usecase3d/szenen/`), keine maßstäblichen Abbilder.
+- three.js liegt im Haupt-Bundle (keine Nachlade-Dateien), damit die Offline-HTML ohne Netz funktioniert; das Bundle ist dadurch
+  rund 0,6 MB größer.
+- Flüssigkeit (≈ 60 fps) und Aufbau unter 300 ms sind Ziele für echte Hardware. Die automatischen Prüfungen laufen mit
+  Software-Rendering (SwiftShader) und messen dort nur, dass der Aufbau unter 1,5 s bleibt und die Schleife bei verstecktem Tab steht.
+- Die Browser-Zurück-Taste schließt die Seite nicht (kein Router).
+
 ## Obsidian-Abgleich
 
 Das Dashboard legt seine Einträge als Markdown-Notizen in einem Obsidian-Vault ab und liest dort gemachte Änderungen

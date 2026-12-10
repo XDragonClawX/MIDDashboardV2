@@ -127,6 +127,19 @@ export default function UseCasePage({
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
+  // Esc schließt das Formular wie „Abbrechen“. Die Detailseite darunter reagiert nicht,
+  // solange das Modal offen ist (sie prüft auf offene aria-modal-Dialoge und defaultPrevented).
+  useEffect(() => {
+    if (!showFormModal) return;
+    const beiTaste = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      e.preventDefault();
+      setShowFormModal(false);
+    };
+    window.addEventListener('keydown', beiTaste);
+    return () => window.removeEventListener('keydown', beiTaste);
+  }, [showFormModal]);
+
   // Form fields
   const [ucTitel, setUcTitel] = useState('');
   const [ucCo, setUcCo] = useState(''); // Industrieunternehmen
@@ -759,11 +772,23 @@ export default function UseCasePage({
             return (
               <div
                 key={u.id}
+                // Fokussierbar, damit die Detailseite beim Schließen den Fokus an die Kachel zurückgeben kann;
+                // Enter/Leertaste öffnen wie der Klick.
+                data-usecase-kachel={u.id}
+                role="group"
+                aria-label={`Use Case: ${u.titel}`}
+                tabIndex={0}
                 onClick={() => {
                   setStartAnker(undefined);
                   setSelectedUcId(u.id);
                 }}
-                className="bg-white rounded-xl border border-zinc-200/80 hover:shadow-lg hover:border-zs-blau-schwarz transition cursor-pointer flex flex-col justify-between overflow-hidden group"
+                onKeyDown={(e) => {
+                  if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
+                  e.preventDefault();
+                  setStartAnker(undefined);
+                  setSelectedUcId(u.id);
+                }}
+                className="bg-white rounded-xl border border-zinc-200/80 hover:shadow-lg hover:border-zs-blau-schwarz transition cursor-pointer flex flex-col justify-between overflow-hidden group outline-none focus-visible:ring-2 focus-visible:ring-zs-blau-schwarz focus-visible:ring-offset-2"
               >
                 <div className="p-5">
                   {/* Top Header: Clean metadata & Controls */}

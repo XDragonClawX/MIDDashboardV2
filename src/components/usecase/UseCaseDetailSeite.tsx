@@ -334,7 +334,8 @@ export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen,
         </div>
 
         {/* ── Titelblock: erster Bildschirm, unten links ── */}
-        <div className="min-h-[calc(100dvh-3.5rem)] flex flex-col justify-end px-5 sm:px-10 lg:px-16 pb-10 sm:pb-14 print:min-h-0 print:p-0 print:pb-4">
+        {/* overflow-x-clip: der Schleier ragt seitlich über den Rand, darf aber keine waagrechte Scrollleiste erzeugen (Telefon). */}
+        <div className="min-h-[calc(100dvh-3.5rem)] overflow-x-clip flex flex-col justify-end px-5 sm:px-10 lg:px-16 pb-10 sm:pb-14 print:min-h-0 print:p-0 print:pb-4">
           <div className="relative isolate max-w-4xl space-y-4">
             {/* weicher, heller Schleier nur hinter dem Titelblock: hält den Titel auch über dunklen Anlagenteilen lesbar */}
             <div
@@ -372,7 +373,7 @@ export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen,
             aria-labelledby={`${titelId}-${a.schluessel}`}
             className={`min-h-[100dvh] flex items-center px-4 sm:px-10 lg:px-16 py-16 print:min-h-0 print:block print:p-0 print:py-2 print:break-inside-avoid ${i % 2 === 0 ? 'lg:justify-start' : 'lg:justify-end'}`}
           >
-            <div className="w-full lg:max-w-xl bg-white/70 backdrop-blur-md rounded-2xl shadow-xl border border-white/60 p-6 sm:p-8 space-y-3 print:max-w-none print:bg-white print:backdrop-blur-none print:shadow-none print:border-zinc-300 print:p-3">
+            <div className="scroll-mt-20 w-full lg:max-w-xl bg-white/70 backdrop-blur-md rounded-2xl shadow-xl border border-white/60 p-6 sm:p-8 space-y-3 print:max-w-none print:bg-white print:backdrop-blur-none print:shadow-none print:border-zinc-300 print:p-3">
               <div className="text-xs font-medium text-zinc-500 tabular-nums">
                 {String(i + 1).padStart(2, '0')} / {String(abschnitte.length).padStart(2, '0')}
               </div>
