@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FARBE, gibFrei, mattMaterial, rohr, rundKoerper, zylinder, type AnlagenSzene } from '../szene';
+import { FARBE, gibFrei, markiereFluechtig, mattMaterial, rohr, rundKoerper, zylinder, type AnlagenSzene } from '../szene';
 
 /** Liegender Behälter (Achse X) mit gewölbten Böden, mittig um den Ursprung. */
 function liegenderBehaelter(r: number, laenge: number, mat: THREE.Material, boden = 0.55): THREE.Group {
@@ -191,7 +191,8 @@ export function baueH2Kessel(): AnlagenSzene {
   const dampfGeo = new THREE.SphereGeometry(1, 24, 16);
   const dampf: THREE.Mesh[] = [];
   for (let i = 0; i < DAMPF_ANZAHL; i++) {
-    const kugel = new THREE.Mesh(dampfGeo, dampfMat);
+    // Dampf ist nicht fest: zählt weder für den Schattenausschnitt noch für die Höhe der KI-Scheibe.
+    const kugel = markiereFluechtig(new THREE.Mesh(dampfGeo, dampfMat));
     kugel.castShadow = false;
     gruppe.add(kugel);
     dampf.push(kugel);
@@ -201,7 +202,7 @@ export function baueH2Kessel(): AnlagenSzene {
     gruppe,
     kamera: [
       { position: [0, 5.8, 13], ziel: [0.2, 1.7, 0] },
-      { position: [-3.0, 2.5, 4.6], ziel: [-1.5, 1.3, 0.5] },
+      { position: [-4.4, 3.6, 8.4], ziel: [-1.4, 1.4, 0.3] },
       { position: [8.6, 6.2, 8.4], ziel: [0.3, 1.6, 0] },
     ],
     tick(sekunden: number) {

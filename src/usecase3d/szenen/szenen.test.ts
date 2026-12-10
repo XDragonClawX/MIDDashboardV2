@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { baueSzene } from './index';
 import { ANLAGEN_TYPEN, type AnlagenTyp } from '../anlagen';
+import { BEZUG_SEITENVERHAELTNIS, KAMERA_FOV, festeBox, mitKiAkzent, type KameraPunkt } from '../szene';
 
 function meshAnzahl(o: THREE.Object3D): number {
   let n = 0;
@@ -118,5 +119,54 @@ describe('baueSzene', () => {
       a.dispose();
       b.dispose();
     }
+  });
+});
+
+/** Liegen alle Ecken der Box bei Station `k` im Bezugsbild (1440 × 900)? */
+function ganzImBild(k: KameraPunkt, box: THREE.Box3): boolean {
+  const kamera = new THREE.PerspectiveCamera(KAMERA_FOV, BEZUG_SEITENVERHAELTNIS, 0.1, 200);
+  kamera.position.set(...k.position);
+  kamera.lookAt(new THREE.Vector3(...k.ziel));
+  kamera.updateMatrixWorld(true);
+  for (const x of [box.min.x, box.max.x]) {
+    for (const y of [box.min.y, box.max.y]) {
+      for (const z of [box.min.z, box.max.z]) {
+        const p = new THREE.Vector3(x, y, z).project(kamera);
+        if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || p.z > 1) return false;
+      }
+    }
+  }
+  return true;
+}
+
+describe.each(ANLAGEN_TYPEN)('KI-Scheibe in %s', typ => {
+  it('liegt in Station 0 (reduzierter Modus) ganz im Bild, auch beim Schweben', () => {
+    const s = mitKiAkzent(baueSzene(typ));
+    const scheibe = s.gruppe.getObjectByName('ki-akzent')!;
+    for (const t of [0, Math.PI / 1.8, Math.PI / 0.6]) {
+      s.tick(t);
+      const box = new THREE.Box3().setFromObject(scheibe);
+      expect(ganzImBild(s.kamera[0], box)).toBe(true);
+    }
+    s.dispose();
+  });
+
+  it('schwebt über den festen Teilen darunter', () => {
+    const s = mitKiAkzent(baueSzene(typ));
+    s.tick(0);
+    const scheibe = s.gruppe.getObjectByName('ki-akzent')!;
+    const box = new THREE.Box3().setFromObject(scheibe);
+    const darunter = festeBox(s.gruppe, t => t.max.x > box.min.x && t.min.x < box.max.x);
+    expect(box.min.y).toBeGreaterThan(darunter.max.y);
+    s.dispose();
+  });
+});
+
+describe('feste Teile', () => {
+  it('Dampf des H2-Kessels zählt nicht zur festen Box', () => {
+    const s = baueSzene('h2-kessel');
+    s.tick(2);
+    expect(festeBox(s.gruppe).max.y).toBeLessThan(new THREE.Box3().setFromObject(s.gruppe).max.y - 0.5);
+    s.dispose();
   });
 });

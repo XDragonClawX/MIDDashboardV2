@@ -271,7 +271,7 @@ export function baueRecyclingReaktor(): AnlagenSzene {
     gruppe,
     kamera: [
       { position: [0.5, 6.4, 13], ziel: [0, 1.8, 0] },
-      { position: [-4.8, 3.8, 5.6], ziel: [-1.4, 1.9, 0] },
+      { position: [-5.8, 4.4, 7.3], ziel: [-1.2, 2.0, 0] },
       { position: [9.6, 7.2, 9.4], ziel: [0.5, 1.6, 0] },
     ],
     tick(sekunden: number) {

@@ -150,6 +150,12 @@ export function kameraBei(punkte: KameraPunkt[], t: number): { position: THREE.V
   };
 }
 
+/** Maße der KI-Scheibe (Breite, Höhe) und ihr Schwebe-Hub. */
+const SCHEIBE_B = 3.2;
+const SCHEIBE_H = 1.9;
+const SCHEIBE_HUB = 0.14;
+const SCHEIBE_ABSTAND = 0.45;
+
 /** Schwebendes Assistenz-Panel aus Glas mit leichtem Cyan-Leuchten. */
 function baueKiScheibe(): THREE.Group {
   const scheibe = new THREE.Group();
@@ -167,7 +173,7 @@ function baueKiScheibe(): THREE.Group {
     opacity: 0.42,
     depthWrite: false,
   });
-  const platte = rundKoerper(3.2, 1.9, 0.08, 0.04, glas);
+  const platte = rundKoerper(SCHEIBE_B, SCHEIBE_H, 0.08, 0.04, glas);
   platte.castShadow = false;
   scheibe.add(platte);
 
@@ -199,19 +205,187 @@ function baueKiScheibe(): THREE.Group {
   return scheibe;
 }
 
+/** Senkrechter Öffnungswinkel der Bühnenkamera in Grad (bei Querformat). */
+export const KAMERA_FOV = 35;
+
+/**
+ * Bezugs-Seitenverhältnis der Kamerastationen (1440 × 900). Schmalere Bilder
+ * zeigen durch `kameraAnpassung` mindestens dieselbe Breite.
+ */
+export const BEZUG_SEITENVERHAELTNIS = 1.6;
+
+/** Markiert einen Teilbaum als nicht fest (Dampf, Rauch, Lichtschein, KI-Scheibe). */
+export function markiereFluechtig<T extends THREE.Object3D>(o: T): T {
+  o.userData.fluechtig = true;
+  return o;
+}
+
+/**
+ * Bounding-Box der festen Teile in Weltkoordinaten: nur sichtbare, schattenwerfende
+ * Meshes außerhalb von Teilbäumen mit `userData.fluechtig`. Dampf, Rauch und
+ * Glas blähen sie so nicht auf. Ist `auswahl` gesetzt, zählen nur Teile, deren
+ * Box sie erfüllt.
+ */
+export function festeBox(wurzel: THREE.Object3D, auswahl?: (teil: THREE.Box3) => boolean): THREE.Box3 {
+  wurzel.updateWorldMatrix(true, true);
+  const box = new THREE.Box3();
+  const teil = new THREE.Box3();
+  const besuche = (o: THREE.Object3D) => {
+    if (!o.visible || o.userData.fluechtig) return;
+    const m = o as THREE.Mesh;
+    if (m.isMesh && m.castShadow && m.geometry) {
+      if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+      teil.copy(m.geometry.boundingBox!).applyMatrix4(m.matrixWorld);
+      if (!auswahl || auswahl(teil)) box.union(teil);
+    }
+    for (const k of o.children) besuche(k);
+  };
+  besuche(wurzel);
+  return box;
+}
+
+/**
+ * Ausschnitt einer gerichteten Schattenkamera (Licht an `lichtPos`, blickt auf `ziel`),
+ * der die feste Box und ihren Schattenwurf auf den Boden (y = 0) knapp umschließt:
+ * Die Ecken der Box und ihre Projektion entlang des Lichts auf den Boden werden in
+ * den Lichtraum abgebildet; `rand` kommt rundum dazu (für den weichen Rand).
+ */
+export function schattenAusschnitt(
+  lichtPos: THREE.Vector3,
+  ziel: THREE.Vector3,
+  box: THREE.Box3,
+  rand = 0.6,
+): { left: number; right: number; top: number; bottom: number; near: number; far: number } {
+  // Eine Kamera (blickt entlang −Z), genau wie die Schattenkamera des Lichts.
+  const blick = new THREE.OrthographicCamera();
+  blick.position.copy(lichtPos);
+  blick.lookAt(ziel);
+  blick.updateMatrixWorld(true);
+  const inLicht = blick.matrixWorld.clone().invert();
+  const richtung = ziel.clone().sub(lichtPos).normalize();
+
+  const punkte: THREE.Vector3[] = [];
+  for (const x of [box.min.x, box.max.x]) {
+    for (const y of [box.min.y, box.max.y]) {
+      for (const z of [box.min.z, box.max.z]) {
+        const ecke = new THREE.Vector3(x, y, z);
+        punkte.push(ecke);
+        // Wohin der Schatten dieser Ecke auf den Boden fällt.
+        if (richtung.y < -1e-3 && y > 0) {
+          punkte.push(ecke.clone().addScaledVector(richtung, -y / richtung.y));
+        }
+      }
+    }
+  }
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (const p of punkte) {
+    p.applyMatrix4(inLicht);
+    minX = Math.min(minX, p.x);
+    maxX = Math.max(maxX, p.x);
+    minY = Math.min(minY, p.y);
+    maxY = Math.max(maxY, p.y);
+    minZ = Math.min(minZ, p.z);
+    maxZ = Math.max(maxZ, p.z);
+  }
+  // Die Kamera blickt entlang −Z: Abstand = −z.
+  return {
+    left: minX - rand,
+    right: maxX + rand,
+    bottom: minY - rand,
+    top: maxY + rand,
+    near: Math.max(0.1, -maxZ - rand),
+    far: -minZ + rand,
+  };
+}
+
+/**
+ * Anpassung der Kamera an schmale Bilder (Hochformat): Unterhalb des Bezugs-Seitenverhältnisses
+ * weitet sich zuerst der Öffnungswinkel (bis 46°), dann rückt die Kamera entlang ihrer
+ * Blickachse zurück, sodass die Anlage nicht seitlich abgeschnitten wird.
+ */
+export function kameraAnpassung(seitenverhaeltnis: number): { fov: number; abstand: number } {
+  const a = Number.isFinite(seitenverhaeltnis) && seitenverhaeltnis > 0 ? seitenverhaeltnis : BEZUG_SEITENVERHAELTNIS;
+  if (a >= BEZUG_SEITENVERHAELTNIS) return { fov: KAMERA_FOV, abstand: 1 };
+  // Gewünschte Vergrößerung der sichtbaren Breite; leicht gedämpft, damit die Anlage auf dem Telefon nicht winzig wird.
+  const noetig = Math.pow(BEZUG_SEITENVERHAELTNIS / a, 0.88);
+  const halb = (KAMERA_FOV / 2) * (Math.PI / 180);
+  const maxHalb = (46 / 2) * (Math.PI / 180);
+  const fovGewinn = Math.min(noetig, Math.tan(maxHalb) / Math.tan(halb));
+  const fov = (2 * Math.atan(Math.tan(halb) * fovGewinn) * 180) / Math.PI;
+  return { fov, abstand: noetig / fovGewinn };
+}
+
+/** Liegt eine Box (mit Randabstand) bei Station `k` im Bezugsbild? */
+function imBild(k: KameraPunkt, box: THREE.Box3, rand = 0.06): boolean {
+  const kamera = new THREE.PerspectiveCamera(KAMERA_FOV, BEZUG_SEITENVERHAELTNIS, 0.1, 200);
+  kamera.position.set(...k.position);
+  kamera.lookAt(new THREE.Vector3(...k.ziel));
+  kamera.updateMatrixWorld(true);
+  const grenze = 1 - rand;
+  for (const x of [box.min.x, box.max.x]) {
+    for (const y of [box.min.y, box.max.y]) {
+      for (const z of [box.min.z, box.max.z]) {
+        const p = new THREE.Vector3(x, y, z);
+        const vorn = p.clone().applyMatrix4(kamera.matrixWorldInverse).z < -0.1;
+        p.project(kamera);
+        if (!vorn || Math.abs(p.x) > grenze || Math.abs(p.y) > grenze) return false;
+      }
+    }
+  }
+  return true;
+}
+
+/**
+ * Platz der KI-Scheibe: über einem Abschnitt der Anlage, knapp über dessen festen Teilen.
+ * Geprüft werden mehrere Stellen entlang X; gewählt wird die, an der die Scheibe in Station 0
+ * (reduzierter Modus) und in möglichst vielen weiteren Stationen ganz im Bild liegt.
+ * Bei Gleichstand gewinnt die Stelle näher an der Mitte.
+ */
+export function kiScheibenPlatz(gruppe: THREE.Object3D, kamera: KameraPunkt[]): THREE.Vector3 {
+  const fest = festeBox(gruppe);
+  if (fest.isEmpty()) return new THREE.Vector3(0, SCHEIBE_ABSTAND + SCHEIBE_H / 2, 0);
+  const mitteX = (fest.min.x + fest.max.x) / 2;
+  const mitteZ = (fest.min.z + fest.max.z) / 2;
+  const halbB = SCHEIBE_B / 2 + 0.15;
+  const vonX = Math.min(mitteX, fest.min.x + halbB);
+  const bisX = Math.max(mitteX, fest.max.x - halbB);
+
+  let bester = new THREE.Vector3(mitteX, fest.max.y + SCHEIBE_ABSTAND + SCHEIBE_H / 2, mitteZ);
+  let besteWertung = -Infinity;
+  const STELLEN = 11;
+  for (let i = 0; i < STELLEN; i++) {
+    const x = vonX + ((bisX - vonX) * i) / (STELLEN - 1);
+    const darunter = festeBox(gruppe, t => t.max.x > x - halbB && t.min.x < x + halbB);
+    const y = (darunter.isEmpty() ? 0 : darunter.max.y) + SCHEIBE_ABSTAND + SCHEIBE_H / 2;
+    // Box der Scheibe samt Schwebehub und leichter Drehung.
+    const huelle = new THREE.Box3(
+      new THREE.Vector3(x - SCHEIBE_B / 2, y - SCHEIBE_H / 2 - SCHEIBE_HUB, mitteZ - 0.3),
+      new THREE.Vector3(x + SCHEIBE_B / 2, y + SCHEIBE_H / 2 + SCHEIBE_HUB, mitteZ + 0.3),
+    );
+    let wertung = 0;
+    kamera.forEach((k, j) => {
+      if (imBild(k, huelle)) wertung += j === 0 ? 100 : 10;
+    });
+    wertung -= Math.abs(x - mitteX) * 0.5;
+    if (wertung > besteWertung) {
+      besteWertung = wertung;
+      bester = new THREE.Vector3(x, y, mitteZ);
+    }
+  }
+  return bester;
+}
+
 /**
  * Ergänzt eine Szene um den KI-Akzent: eine Glasscheibe, die über der Anlage
- * schwebt. Die Szene behält ihre Kamerastationen; `dispose` gibt die Scheibe mit frei.
+ * schwebt (Platz aus `kiScheibenPlatz`, nur aus festen Teilen abgeleitet). Die Szene
+ * behält ihre Kamerastationen; `dispose` gibt die Scheibe mit frei.
  */
 export function mitKiAkzent(szene: AnlagenSzene): AnlagenSzene {
-  const box = new THREE.Box3().setFromObject(szene.gruppe);
-  const leer = box.isEmpty();
-  const mitteX = leer ? 0 : (box.min.x + box.max.x) / 2;
-  const mitteZ = leer ? 0 : (box.min.z + box.max.z) / 2;
-  const basisY = (leer ? 0 : box.max.y) + 1.6;
+  const platz = kiScheibenPlatz(szene.gruppe, szene.kamera);
+  const basisY = platz.y;
 
-  const scheibe = baueKiScheibe();
-  scheibe.position.set(mitteX, basisY, mitteZ);
+  const scheibe = markiereFluechtig(baueKiScheibe());
+  scheibe.position.copy(platz);
   szene.gruppe.add(scheibe);
 
   return {
@@ -219,7 +393,7 @@ export function mitKiAkzent(szene: AnlagenSzene): AnlagenSzene {
     kamera: szene.kamera,
     tick(sekunden: number) {
       szene.tick(sekunden);
-      scheibe.position.y = basisY + Math.sin(sekunden * 0.9) * 0.14;
+      scheibe.position.y = basisY + Math.sin(sekunden * 0.9) * SCHEIBE_HUB;
       scheibe.rotation.y = Math.sin(sekunden * 0.35) * 0.12;
     },
     dispose() {

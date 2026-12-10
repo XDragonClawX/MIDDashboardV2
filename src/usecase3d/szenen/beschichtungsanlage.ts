@@ -180,7 +180,7 @@ export function baueBeschichtungsanlage(): AnlagenSzene {
     gruppe,
     kamera: [
       { position: [0.4, 6.2, 12.8], ziel: [0, 1.3, 0] },
-      { position: [-0.6, 3.0, 4.6], ziel: [-2.6, 1.2, 0.2] },
+      { position: [1.2, 4.3, 7.8], ziel: [-2.0, 1.2, 0.2] },
       { position: [9.4, 5.6, 7.6], ziel: [0, 1.3, 0] },
     ],
     tick(sekunden: number) {

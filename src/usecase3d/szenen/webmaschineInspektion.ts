@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FARBE, gibFrei, mattMaterial, rundKoerper, walze, zylinder, type AnlagenSzene } from '../szene';
+import { FARBE, gibFrei, markiereFluechtig, mattMaterial, rundKoerper, walze, zylinder, type AnlagenSzene } from '../szene';
 
 /** Höhe der Oberkante der Gewebebahn. */
 const BAHN_Y = 1.35;
@@ -192,11 +192,11 @@ export function baueWebmaschineInspektion(): AnlagenSzene {
   const scanLinie = rundKoerper(0.08, 0.016, BAHN_TIEFE * 0.98, 0.007, scanMat);
   scanLinie.castShadow = false;
   gruppe.add(scanLinie);
-  const scanSchein = new THREE.Mesh(new THREE.PlaneGeometry(0.45, BAHN_TIEFE * 0.98), lichtMat);
+  const scanSchein = markiereFluechtig(new THREE.Mesh(new THREE.PlaneGeometry(0.45, BAHN_TIEFE * 0.98), lichtMat));
   scanSchein.rotation.x = -Math.PI / 2;
   gruppe.add(scanSchein);
   const faecherHoehe = BRUECKE_Y - 0.17 - BAHN_Y;
-  const faecher = new THREE.Group();
+  const faecher = markiereFluechtig(new THREE.Group());
   faecher.position.set(BRUECKE_X, BRUECKE_Y - 0.17, 0);
   gruppe.add(faecher);
   const faecherFlaeche = new THREE.Mesh(new THREE.PlaneGeometry(BAHN_TIEFE * 0.98, faecherHoehe), lichtMat);
@@ -208,7 +208,7 @@ export function baueWebmaschineInspektion(): AnlagenSzene {
     gruppe,
     kamera: [
       { position: [-1.6, 6.4, 12.6], ziel: [0, 1.3, 0] },
-      { position: [3.2, 3.5, 4.8], ziel: [0.8, 1.5, 0] },
+      { position: [4.2, 4.3, 6.7], ziel: [0.8, 1.5, 0] },
       { position: [-9.4, 5.4, 7.6], ziel: [0.3, 1.2, 0] },
     ],
     tick(sekunden: number) {

@@ -5,7 +5,17 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import type { AnlagenTyp } from './anlagen';
 import { AnlagenErsatz } from './AnlagenErsatz';
 import { qualitaet, sollRendern } from './qualitaet';
-import { FARBE, gibFrei, kameraBei, mattMaterial, mitKiAkzent } from './szene';
+import {
+  FARBE,
+  KAMERA_FOV,
+  festeBox,
+  gibFrei,
+  kameraAnpassung,
+  kameraBei,
+  mattMaterial,
+  mitKiAkzent,
+  schattenAusschnitt,
+} from './szene';
 import type { AnlagenSzene } from './szene';
 import { baueSzene } from './szenen';
 
@@ -29,6 +39,18 @@ function warneEinmal() {
 
 /** Dämpfung der Kamera: Anteil des Restwegs je Sekunde (exponentiell). */
 const KAMERA_DAEMPFUNG = 6;
+
+/** Richtung zur Sonne (von der Anlage aus): von links oben vorn, Schatten fallen nach rechts hinten. */
+const SONNE_RICHTUNG = new THREE.Vector3(-7, 10, 2.5).normalize();
+const SONNE_ABSTAND = 22;
+
+/** Nebel: der Boden läuft ohne Horizontkante in den Hintergrund aus (bei Abstandsfaktor 1). */
+const NEBEL_NAH = 26;
+const NEBEL_FERN = 70;
+
+/** Deckkraft des weichen Kontaktschattens: mit Schattenkarte nur als Andeutung, im Sparmodus kräftig. */
+const KONTAKT_MIT_KARTE = 0.22;
+const KONTAKT_OHNE_KARTE = 0.5;
 
 function aktuelleQualitaet() {
   const grobZeiger = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
@@ -108,33 +130,36 @@ function starteBuehne(
     return null;
   }
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  // PCFSoftShadowMap gibt es seit r18x nicht mehr; PCFShadowMap filtert mit `shadow.radius` weich.
   renderer.shadowMap.type = THREE.PCFShadowMap;
   host.appendChild(leinwand);
 
   const szene = new THREE.Scene();
   szene.background = new THREE.Color(FARBE.canvas);
   // Der beige Boden läuft in den Canvas-Hintergrund aus: Verlauf ohne Horizontkante.
-  szene.fog = new THREE.Fog(FARBE.canvas, 26, 70);
+  szene.fog = new THREE.Fog(FARBE.canvas, NEBEL_NAH, NEBEL_FERN);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   const raum = new RoomEnvironment();
   const umgebung = pmrem.fromScene(raum, 0.04);
   raum.dispose();
   szene.environment = umgebung.texture;
-  szene.environmentIntensity = 0.8;
+  szene.environmentIntensity = 0.5;
 
-  const kamera = new THREE.PerspectiveCamera(35, 1, 0.1, 200);
+  const kamera = new THREE.PerspectiveCamera(KAMERA_FOV, 1, 0.1, 400);
+  let abstandFaktor = 1;
 
-  const sonne = new THREE.DirectionalLight(0xffffff, 1.5);
-  sonne.position.set(6, 12, 8);
+  const sonne = new THREE.DirectionalLight(0xffffff, 2.4);
+  sonne.position.copy(SONNE_RICHTUNG).multiplyScalar(SONNE_ABSTAND);
   sonne.shadow.mapSize.set(1024, 1024);
-  sonne.shadow.bias = -0.0004;
-  sonne.shadow.normalBias = 0.02;
-  sonne.shadow.radius = 3;
+  sonne.shadow.bias = -0.0005;
+  sonne.shadow.normalBias = 0.03;
+  sonne.shadow.radius = 4;
   szene.add(sonne, sonne.target);
 
-  const boden = new THREE.Mesh(new THREE.CircleGeometry(80, 64), mattMaterial(FARBE.beige, 1));
+  const boden = new THREE.Mesh(new THREE.CircleGeometry(200, 64), mattMaterial(FARBE.beige, 1));
   boden.rotation.x = -Math.PI / 2;
   szene.add(boden);
 
@@ -144,7 +169,7 @@ function starteBuehne(
       color: FARBE.slate,
       map: bodenschattenTextur(),
       transparent: true,
-      opacity: 0.32,
+      opacity: KONTAKT_OHNE_KARTE,
       depthWrite: false,
     }),
   );
@@ -176,7 +201,8 @@ function starteBuehne(
     renderer.shadowMap.enabled = q.schatten;
     sonne.castShadow = q.schatten;
     boden.receiveShadow = q.schatten;
-    weichSchatten.visible = !q.schatten;
+    // Der weiche Kontaktschatten bleibt immer: er setzt die Anlage vom Boden ab.
+    (weichSchatten.material as THREE.MeshBasicMaterial).opacity = q.schatten ? KONTAKT_MIT_KARTE : KONTAKT_OHNE_KARTE;
     // Schattenkarte an/aus ändert die Shader: Materialien neu übersetzen lassen.
     szene.traverse(o => {
       const m = (o as Partial<THREE.Mesh>).material;
@@ -200,7 +226,15 @@ function starteBuehne(
     wendeQualitaetAn(q);
     renderer.setSize(breite, hoehe, false);
     kamera.aspect = breite / hoehe;
+    const anpassung = kameraAnpassung(kamera.aspect);
+    kamera.fov = anpassung.fov;
+    abstandFaktor = anpassung.abstand;
+    if (szene.fog instanceof THREE.Fog) {
+      szene.fog.near = NEBEL_NAH * abstandFaktor;
+      szene.fog.far = NEBEL_FERN * abstandFaktor;
+    }
     kamera.updateProjectionMatrix();
+    springen = true;
     bildGezeichnet = false;
   }
 
@@ -235,7 +269,8 @@ function starteBuehne(
         kameraPos.lerp(ziel.position, k);
         kameraZiel.lerp(ziel.ziel, k);
       }
-      kamera.position.copy(kameraPos);
+      // Schmale Bilder: entlang der Blickachse zurückrücken (siehe kameraAnpassung).
+      kamera.position.copy(kameraPos).sub(kameraZiel).multiplyScalar(abstandFaktor).add(kameraZiel);
       kamera.lookAt(kameraZiel);
     }
 
@@ -290,24 +325,26 @@ function starteBuehne(
       szene.add(anlage.gruppe);
       if (reduziert) anlage.tick(0);
 
-      // Bodenschatten und Schattenkamera an die Größe der Anlage anpassen.
-      const box = new THREE.Box3().setFromObject(anlage.gruppe);
+      // Kontaktschatten und Schattenkamera an die festen Teile der Anlage anpassen
+      // (ohne Dampf, Rauch und KI-Scheibe, die den Ausschnitt nur aufblähen würden).
+      const box = festeBox(anlage.gruppe);
       if (!box.isEmpty()) {
         const mitte = box.getCenter(new THREE.Vector3());
         const groesse = box.getSize(new THREE.Vector3());
         weichSchatten.position.x = mitte.x;
         weichSchatten.position.z = mitte.z;
-        weichSchatten.scale.set(groesse.x * 0.62 + 0.6, groesse.z * 0.62 + 0.6, 1);
-        const r = Math.max(groesse.x, groesse.y, groesse.z) / 2 + 1.5;
-        sonne.target.position.set(mitte.x, 0, mitte.z);
-        sonne.position.set(mitte.x + 6, 12, mitte.z + 8);
+        weichSchatten.scale.set(groesse.x * 0.6 + 0.8, groesse.z * 0.75 + 0.8, 1);
+        const ziel = new THREE.Vector3(mitte.x, 0, mitte.z);
+        sonne.target.position.copy(ziel);
+        sonne.position.copy(SONNE_RICHTUNG).multiplyScalar(SONNE_ABSTAND).add(ziel);
+        const a = schattenAusschnitt(sonne.position, ziel, box);
         const sk = sonne.shadow.camera;
-        sk.left = -r;
-        sk.right = r;
-        sk.top = r;
-        sk.bottom = -r;
-        sk.near = 0.5;
-        sk.far = 40;
+        sk.left = a.left;
+        sk.right = a.right;
+        sk.top = a.top;
+        sk.bottom = a.bottom;
+        sk.near = a.near;
+        sk.far = a.far;
         sk.updateProjectionMatrix();
       }
 
