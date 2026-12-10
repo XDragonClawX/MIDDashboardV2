@@ -233,7 +233,7 @@ export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen,
       <div className="sticky top-0 h-[100dvh] w-full print:hidden" aria-hidden="true">
         <AnlagenBuehne typ={typ} ki={ki} fortschritt={fortschritt} reduziert={reduziert} className="h-full w-full" />
         {/* leichte Aufhellung unten links, damit der Titel auf jeder Szene lesbar bleibt */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#F6F5F2]/90 via-[#F6F5F2]/25 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#F6F5F2]/90 via-[#F6F5F2]/25 via-40% to-transparent to-75%" />
       </div>
 
       <div className="relative -mt-[100dvh] print:mt-0">
@@ -335,7 +335,12 @@ export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen,
 
         {/* ── Titelblock: erster Bildschirm, unten links ── */}
         <div className="min-h-[calc(100dvh-3.5rem)] flex flex-col justify-end px-5 sm:px-10 lg:px-16 pb-10 sm:pb-14 print:min-h-0 print:p-0 print:pb-4">
-          <div className="max-w-4xl space-y-4">
+          <div className="relative isolate max-w-4xl space-y-4">
+            {/* weicher, heller Schleier nur hinter dem Titelblock: hält den Titel auch über dunklen Anlagenteilen lesbar */}
+            <div
+              className="pointer-events-none absolute -inset-x-10 -inset-y-8 -z-10 rounded-[3rem] bg-[#F6F5F2]/60 blur-2xl print:hidden"
+              aria-hidden="true"
+            />
             <div className="flex flex-wrap gap-2">
               {uc.branche && <Chip>{uc.branche}</Chip>}
               {uc.batch && <Chip>{uc.batch}</Chip>}
