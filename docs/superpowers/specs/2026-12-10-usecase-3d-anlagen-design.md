@@ -55,7 +55,7 @@ Vorbild sind die 3D-Websites der Agentur Felvra (felvra.com.br/portfolio, z. B. 
   - three.js kommt ins Haupt-Bundle, **kein `import()`-Nachladen**,
   - keine Worker-Dateien, keine separaten Assets.
 - **Abhängigkeit:** nur `three` (plus `@types/three` als Dev-Abhängigkeit). Erlaubt sind Zusatzmodule aus `three/examples/jsm/...` (z. B. `RoundedBoxGeometry`, `RoomEnvironment`), weil sie im Paket liegen und nichts nachladen. Kein react-three-fiber, kein drei.
-- **Größe:** Das Haupt-Bundle darf um höchstens etwa 0,7 MB (minifiziert) wachsen, heute 1,5 MB.
+- **Größe:** Zielwert: Das Haupt-Bundle wächst um höchstens etwa 0,7 MB (minifiziert, heute 1,5 MB). Der Zuwachs wird als erster Schritt gemessen, direkt nach dem Einbinden von three.js. Bis 1,0 MB ist er hinnehmbar; darüber werden zuerst verzichtbare Zusatzmodule gestrichen, bevor Funktionen wegfallen. *(Meine Entscheidung.)*
 - **Kein Netzwerkzugriff** zur Laufzeit: keine HDR-Dateien, keine Schriften oder Bilder von außen.
 - **Schrift:** Überschriften in Instrument Sans (Display-Schrift ist seit `914a239` serifenlos).
 - **Farben** aus dem Zukunftsstoff-Design (`src/index.css`):
@@ -138,10 +138,19 @@ Ein Stichwort trifft auch als Teil eines Wortes, z. B. „Barrierebeschichtung�
 - „Automatisch“ speichert `anlage` als `undefined`.
 - Bestehende Daten ohne `anlage` funktionieren unverändert.
 - Gespeichert wird über die vorhandene Use-Case-Speicherung (localStorage und Server-Snapshot); das Protokoll läuft wie bei jeder Use-Case-Änderung.
+- Das Auswahlfeld steht im gemeinsamen Formular für „Neuer Use Case“ und „Bearbeiten“. „Automatisch (…)“ zeigt live den Typ, der sich aus den gerade eingegebenen Titel-, Themen- und Branchenwerten ergibt. *(Meine Entscheidung.)*
 
 ### 5.2 Aufbau der Detailseite
 
-Die Detailseite **ersetzt die heutige Seitenleiste** (`DrawerPanel` in `UseCasePage.tsx`). Sie ist eine Vollbild-Ebene (`fixed inset-0`, über App-Rahmen und Kopfleiste).
+Die Detailseite **ersetzt die heutige Seitenleiste** (`DrawerPanel` in `UseCasePage.tsx`) vollständig, auch auf kleinen Bildschirmen und ohne WebGL. Sie ist eine Vollbild-Ebene (`fixed inset-0`, über App-Rahmen und Kopfleiste), gerendert per Portal in `document.body`. *(Meine Entscheidung: Die Kopfleiste hat `backdrop-filter`; ohne Portal wäre `fixed` falsch verankert, wie beim Obsidian-Dialog.)*
+
+**Alle Einstiege** öffnen die neue Seite, weil sie denselben Zustand (`selectedUcId`) nutzen:
+
+- Kachel- und Listenklick in der Use-Case-Übersicht,
+- Sprung aus dem Cockpit (`initialUseCaseId`),
+- Tech-Tree (`onSelectUseCase`).
+
+*(Meine Entscheidung.)*
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
@@ -252,6 +261,13 @@ Der KI-Akzent wird von außen ergänzt (`mitKiAkzent(szene)`), nicht in jedem Mo
 - Kein Rendern hinter geschlossener Seite.
 - Ziel: flüssige Bewegung (≈ 60 fps) auf einem normalen Laptop mit integrierter Grafik.
 - Öffnen der Detailseite bis zum ersten Bild unter 300 ms (Szenenaufbau ohne Ladezeiten).
+- Beide Werte sind **Gestaltungsziele, keine automatischen Abnahmetests**: Der Testbrowser rendert per Software (SwiftShader), dort sind sie nicht aussagekräftig. Geprüft wird die Laufzeit stattdessen mit einem Zählwert. Szenenaufbau (`new` bis erster `render`) im E2E protokollieren; unter SwiftShader soll er < 1,5 s bleiben. Die Abnahme auf echter Hardware macht der Nutzer.
+- **Telefone und Tablets** werden unterstützt, mit Sparmodus bei Bildschirmbreite < 768 px oder grobem Zeiger (`pointer: coarse`):
+  - Pixeldichte höchstens 1,5,
+  - keine Schattenkarte (nur weicher Bodenschatten),
+  - Textkarten einspaltig über die volle Breite.
+
+  *(Meine Entscheidung: Die alte Seitenleiste ging auf dem Telefon; das darf nicht verloren gehen.)*
 - Mehrfaches Öffnen und Schließen darf keinen Speicher anhäufen. Prüfen: 20× öffnen und schließen, danach keine verwaisten WebGL-Kontexte (Konsolenwarnung „Too many active WebGL contexts“ darf nicht auftreten).
 
 ### 5.5 Reduzierte Bewegung und Ausweichlösung
@@ -291,6 +307,23 @@ Unverändert. `anlage` gehört nicht zu den abgeglichenen Feldern von `usecase` 
 - Kamera-Interpolation: Fortschritt 0 → erste Station, 1 → letzte; Werte außerhalb werden begrenzt.
 
 **E2E (Playwright, Chromium headless; WebGL per SwiftShader)**
+
+Die E2E-Skripte liegen bewusst nicht im Repo. Sie stehen im Scratchpad dieser Arbeitssitzung:
+
+- `/tmp/claude-0/s/707371929853/scratchpad/review/raster.js`,
+- `…/review/charts.js`,
+- `…/review/opt.js`,
+- `…/review/obsidian.js`,
+- `/tmp/claude-0/s/707371929853/scratchpad/light/ablage.js`.
+
+Es sind einfache Node-Skripte (`require('playwright')`, Chromium ist vorinstalliert, nichts zu installieren). Sie laufen gegen den Produktions-Build:
+
+1. `npm run build`,
+2. Datenordner löschen (`rm -rf data`, eigener Befehl),
+3. `NODE_ENV=production PORT=3101 node dist/server.cjs` starten,
+4. `node <skript>` ausführen.
+
+`opt.js` und `obsidian.js` brauchen jeweils einen frischen Server. Das neue Skript dieser Funktion kommt als `…/review/anlagen.js` dazu, im selben Stil.
 
 - Kachel anklicken → Vollbild-Detailseite, Canvas vorhanden, Titel fokussiert.
 - Scrollen ändert die Kamera: Canvas-Bildschirmfoto vorher und nachher unterscheidet sich.
