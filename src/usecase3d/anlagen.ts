@@ -74,3 +74,10 @@ export function hatKiAkzent(u: Pick<UseCase, 'titel' | 'thema'>): boolean {
   const klein = original.toLowerCase();
   return ['künstliche intelligenz', 'chatbot', 'computer vision'].some(w => klein.includes(w));
 }
+
+export function anlagenOptionen(automatisch: AnlagenTyp): { wert: AnlagenTyp | ''; label: string }[] {
+  return [
+    { wert: '', label: 'Automatisch (' + ANLAGEN_NAME[automatisch] + ')' },
+    ...ANLAGEN_TYPEN.map(a => ({ wert: a, label: ANLAGEN_NAME[a] })),
+  ];
+}

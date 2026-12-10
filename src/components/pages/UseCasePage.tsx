@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { anlageAutomatisch, anlagenOptionen, istAnlagenTyp, type AnlagenTyp } from '../../usecase3d/anlagen';
 import { UseCase, UseCaseTodo, Rechnungsbeleg, Task, Vergabe, OekoprofitCheckup, SystemSettings } from '../../types';
 import UseCaseTechTree from '../UseCaseTechTree';
 import {
@@ -132,6 +133,8 @@ export default function UseCasePage({
   const [ucStartup, setUcStartup] = useState(''); // Startup / Lösungspartner
   const [ucAp, setUcAp] = useState('');
   const [ucBranche, setUcBranche] = useState('Papier');
+  const [ucAnlage, setUcAnlage] = useState<AnlagenTyp | ''>('');
+  const [ucThema, setUcThema] = useState(''); // nur zur Vorschau der automatischen Anlage
   const [ucReife, setUcReife] = useState('Idee');
   const [ucBatch, setUcBatch] = useState('Batch 1');
   const [ucStatus, setUcStatus] = useState<UseCase['status']>('Pipeline');
@@ -299,6 +302,8 @@ export default function UseCasePage({
     setUcStartup('');
     setUcAp('');
     setUcBranche('Papier');
+    setUcAnlage('');
+    setUcThema('');
     setUcReife(selectedBatch === 'Batch 1' ? 'Pilotbetrieb' : selectedBatch === 'Batch 2' ? 'Konzept' : 'Idee');
     setUcBatch(selectedBatch === 'all' ? 'Batch 2' : selectedBatch);
     setUcStatus(selectedBatch === 'Batch 1' ? 'aktiv' : 'in Prüfung');
@@ -326,6 +331,8 @@ export default function UseCasePage({
     setUcStartup(u.startupPartner || u.loesung || '');
     setUcAp(u.ansprechpartner || '');
     setUcBranche(u.branche);
+    setUcAnlage(istAnlagenTyp(u.anlage) ? u.anlage : '');
+    setUcThema(u.thema || '');
     setUcReife(u.reifegrad);
     setUcBatch(u.batch);
     setUcStatus(u.status);
@@ -364,6 +371,7 @@ export default function UseCasePage({
       loesung: ucStartup.trim(),
       ansprechpartner: ucAp.trim(),
       branche: ucBranche,
+      anlage: ucAnlage || undefined,
       reifegrad: ucReife,
       batch: ucBatch,
       status: ucStatus,
@@ -1181,6 +1189,22 @@ export default function UseCasePage({
                       <option value="Textil">Textil</option>
                       <option value="Energie">Energie</option>
                       <option value="Übergreifend">Übergreifend</option>
+                    </select>
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="uc-anlage" className="text-xs font-medium text-zinc-500">
+                      Anlage
+                    </label>
+                    <select
+                      id="uc-anlage"
+                      value={ucAnlage}
+                      onChange={(e) => setUcAnlage(e.target.value as AnlagenTyp | '')}
+                      className="px-3 py-2 bg-white border border-zinc-300 rounded-lg text-xs outline-none focus:border-zs-blau-schwarz"
+                    >
+                      {anlagenOptionen(anlageAutomatisch({ titel: ucTitel, thema: ucThema, branche: ucBranche })).map(o => (
+                        <option key={o.wert || 'auto'} value={o.wert}>{o.label}</option>
+                      ))}
                     </select>
                   </div>
 

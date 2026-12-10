@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { SEED_USECASES } from '../data';
-import { anlageAutomatisch, anlageFuer, hatKiAkzent, istAnlagenTyp, ANLAGEN_TYPEN, ANLAGEN_NAME } from './anlagen';
+import { anlageAutomatisch, anlageFuer, hatKiAkzent, istAnlagenTyp, ANLAGEN_TYPEN, ANLAGEN_NAME, anlagenOptionen } from './anlagen';
 
 const t = (titel: string, thema = '', branche = '') => ({ titel, thema, branche });
 
@@ -67,5 +67,13 @@ describe('Anlagen-Zuordnung', () => {
     for (const a of ANLAGEN_TYPEN) { expect(istAnlagenTyp(a)).toBe(true); expect(ANLAGEN_NAME[a]).toBeTruthy(); }
     expect(istAnlagenTyp('quatsch')).toBe(false);
     expect(istAnlagenTyp(undefined)).toBe(false);
+  });
+
+  it('Auswahloptionen für das Formular', () => {
+    const o = anlagenOptionen('h2-kessel');
+    expect(o).toHaveLength(9);
+    expect(o[0]).toEqual({ wert: '', label: 'Automatisch (Wasserstoff-Kessel)' });
+    expect(o[1].wert).toBe('recycling-reaktor');
+    expect(o[8].label).toBe('Batteriespeicher');
   });
 });
