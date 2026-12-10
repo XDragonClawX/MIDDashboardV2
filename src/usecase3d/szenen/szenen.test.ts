@@ -3,8 +3,6 @@ import * as THREE from 'three';
 import { baueSzene } from './index';
 import { ANLAGEN_TYPEN, type AnlagenTyp } from '../anlagen';
 
-const TYPEN: AnlagenTyp[] = ['papiermaschine', 'h2-kessel'];
-
 function meshAnzahl(o: THREE.Object3D): number {
   let n = 0;
   o.traverse(k => {
@@ -22,7 +20,13 @@ function zustand(o: THREE.Object3D): number[] {
   return werte;
 }
 
-describe.each(TYPEN)('Szene %s', typ => {
+describe.each(ANLAGEN_TYPEN)('Szene %s', typ => {
+  it('Gruppe trägt den Typ als Namen', () => {
+    const s = baueSzene(typ);
+    expect(s.gruppe.name).toBe(typ);
+    s.dispose();
+  });
+
   it('enthält mindestens 5 Meshes', () => {
     const s = baueSzene(typ);
     expect(meshAnzahl(s.gruppe)).toBeGreaterThanOrEqual(5);
@@ -84,12 +88,35 @@ describe.each(TYPEN)('Szene %s', typ => {
   });
 });
 
+/** Kennwerte einer Szene: Mesh-Anzahl und Größe der Bounding Box (gerundet). */
+function kennung(typ: AnlagenTyp): string {
+  const s = baueSzene(typ);
+  const groesse = new THREE.Box3().setFromObject(s.gruppe).getSize(new THREE.Vector3());
+  const k = [meshAnzahl(s.gruppe), groesse.x.toFixed(3), groesse.y.toFixed(3), groesse.z.toFixed(3)].join('|');
+  s.dispose();
+  return k;
+}
+
 describe('baueSzene', () => {
   it('liefert für jeden Typ eine Szene', () => {
     for (const typ of ANLAGEN_TYPEN) {
       const s = baueSzene(typ);
       expect(s.gruppe).toBeInstanceOf(THREE.Group);
       s.dispose();
+    }
+  });
+
+  it('jede Szene ist eigen', () => {
+    // Mesh-Anzahl und Bounding-Box-Größe unterscheiden sich paarweise: kein versehentlicher Rückfall.
+    const kennungen = ANLAGEN_TYPEN.map(kennung);
+    expect(new Set(kennungen).size).toBe(ANLAGEN_TYPEN.length);
+    // Jeder Aufruf baut eine neue Gruppe.
+    for (const typ of ANLAGEN_TYPEN) {
+      const a = baueSzene(typ);
+      const b = baueSzene(typ);
+      expect(a.gruppe).not.toBe(b.gruppe);
+      a.dispose();
+      b.dispose();
     }
   });
 });

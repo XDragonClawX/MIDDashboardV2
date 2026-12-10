@@ -54,6 +54,16 @@ export function zylinder(r: number, h: number, mat: THREE.Material, segmente = 4
   return mitSchatten(new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, segmente), mat));
 }
 
+/** Walze mit Achse entlang Z; eine Markierungsleiste macht das Drehen sichtbar. */
+export function walze(r: number, laenge: number, mat: THREE.Material, markierung: THREE.Material): THREE.Mesh {
+  const w = zylinder(r, laenge, mat);
+  w.rotation.x = Math.PI / 2;
+  const leiste = new THREE.Mesh(new THREE.BoxGeometry(r * 0.32, laenge * 1.002, r * 0.18), markierung);
+  leiste.position.x = r * 0.93;
+  w.add(leiste);
+  return w;
+}
+
 /** Rohr als weiche Kurve durch die Punkte. */
 export function rohr(punkte: [number, number, number][], r: number, mat: THREE.Material): THREE.Mesh {
   const kurve = new THREE.CatmullRomCurve3(

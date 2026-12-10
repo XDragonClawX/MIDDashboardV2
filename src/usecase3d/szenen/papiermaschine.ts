@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FARBE, gibFrei, mattMaterial, rundKoerper, zylinder, type AnlagenSzene } from '../szene';
+import { FARBE, gibFrei, mattMaterial, rundKoerper, walze, zylinder, type AnlagenSzene } from '../szene';
 
 /** Höhe der Oberkante der Papierbahn. */
 const BAHN_Y = 1.1;
@@ -10,16 +10,6 @@ const BAHN_TIEFE = 2.2;
 const BAHN_TEMPO = 0.9;
 /** Dauer, bis die Aufrollung voll ist und neu beginnt. */
 const ROLLE_ZYKLUS = 14;
-
-/** Walze mit Achse entlang Z; eine Markierungsleiste macht das Drehen sichtbar. */
-function walze(r: number, laenge: number, mat: THREE.Material, markierung: THREE.Material): THREE.Mesh {
-  const w = zylinder(r, laenge, mat);
-  w.rotation.x = Math.PI / 2;
-  const leiste = new THREE.Mesh(new THREE.BoxGeometry(r * 0.32, laenge * 1.002, r * 0.18), markierung);
-  leiste.position.x = r * 0.93;
-  w.add(leiste);
-  return w;
-}
 
 export function bauePapiermaschine(): AnlagenSzene {
   const gruppe = new THREE.Group();
