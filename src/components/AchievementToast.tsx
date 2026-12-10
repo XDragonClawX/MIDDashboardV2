@@ -41,7 +41,7 @@ export default function AchievementToastStack({ items, onDismiss }: Props) {
     <div
       aria-live="polite"
       aria-label="Neu freigeschaltete Abzeichen"
-      className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 w-[min(22rem,calc(100vw-2rem))] print:hidden"
+      className="fixed bottom-4 right-4 z-[70] flex flex-col gap-2 w-[min(22rem,calc(100vw-2rem))] print:hidden"
     >
       <AnimatePresence initial={false}>
         {items.slice(0, MAX_VISIBLE).map((item) => {

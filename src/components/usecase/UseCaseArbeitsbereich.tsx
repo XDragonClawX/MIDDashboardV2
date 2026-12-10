@@ -1,8 +1,10 @@
 import React from 'react';
-import { CheckSquare, Square, Trash2, FileText, Copy, Download, Printer, Check, Receipt, FolderOpen, NotebookPen } from 'lucide-react';
+import { CheckSquare, Square, Trash2, FileText, Copy, Download, Printer, Check, Receipt, FolderOpen, NotebookPen, Building2 } from 'lucide-react';
 import type { UseCase, Rechnungsbeleg } from '../../types';
 import { formatEuro, formatDate, getUseCaseSteckbrief } from '../../utils';
 import { exportiereSteckbriefMarkdown } from './steckbriefAktionen';
+import { PartnerBoxen } from './UseCasePartnerBoxen';
+import { hatPartnerAbschnitt } from '../../usecase3d/abschnitte';
 
 export type NotizTyp = 'update' | 'meilenstein' | 'problem' | 'meeting';
 
@@ -48,7 +50,7 @@ export interface UseCaseArbeitsbereichProps {
   onSteckbriefKopieren: () => void;
 }
 
-const karte = 'bg-white rounded-xl border border-zinc-200/80 shadow-sm p-5 space-y-3';
+const karte = 'bg-white rounded-xl border border-zinc-200/80 shadow-sm p-5 space-y-3 print:shadow-none print:break-inside-avoid';
 const kartenTitel = 'font-display text-sm font-semibold text-zs-blau-schwarz flex items-center gap-2';
 
 /**
@@ -163,7 +165,7 @@ export function UseCaseArbeitsbereich(props: UseCaseArbeitsbereichProps) {
             </div>
 
             {/* To-do anlegen */}
-            <div className="bg-zinc-50 p-3 rounded-xl border border-zinc-200/80 space-y-2">
+            <div className="bg-zinc-50 p-3 rounded-xl border border-zinc-200/80 space-y-2 print:hidden">
               <div className="text-xs font-medium text-zinc-500">+ Neues To-Do hinzufügen</div>
               <div className="flex flex-wrap gap-2">
                 <input
@@ -235,7 +237,7 @@ export function UseCaseArbeitsbereich(props: UseCaseArbeitsbereichProps) {
             </div>
 
             {assignableInvoices.length > 0 && (
-              <div className="flex gap-2 pt-1">
+              <div className="flex gap-2 pt-1 print:hidden">
                 <select
                   value={assocInvoiceId}
                   onChange={(e) => onAssocInvoiceIdChange(e.target.value)}
@@ -294,6 +296,17 @@ export function UseCaseArbeitsbereich(props: UseCaseArbeitsbereichProps) {
 
         {/* ── Rechte Spalte ── */}
         <div className="space-y-6 min-w-0">
+          {/* ── PARTNER (nur wenn es keinen Partner-Erzählabschnitt gibt, damit die Links erreichbar bleiben) ── */}
+          {!hatPartnerAbschnitt(uc) && (
+            <section className={karte} aria-label="Beteiligte Partner & Stakeholder">
+              <h3 className={kartenTitel}>
+                <Building2 className="w-4 h-4 text-zinc-600" aria-hidden="true" />
+                Beteiligte Partner &amp; Stakeholder
+              </h3>
+              <PartnerBoxen uc={uc} />
+            </section>
+          )}
+
           {/* ── TIMELINE NOTES ── */}
           <section className={karte} aria-label="Fortschrittsverlauf & Notizen">
             <h3 className={kartenTitel}>
@@ -301,7 +314,7 @@ export function UseCaseArbeitsbereich(props: UseCaseArbeitsbereichProps) {
               Fortschrittsverlauf &amp; Notizen
             </h3>
 
-            <form onSubmit={onAddNoteSubmit} className="bg-zinc-50 p-3 rounded-xl border border-zinc-200/80 space-y-2.5">
+            <form onSubmit={onAddNoteSubmit} className="bg-zinc-50 p-3 rounded-xl border border-zinc-200/80 space-y-2.5 print:hidden">
               <div className="flex gap-1.5 flex-wrap">
                 {(['update', 'meilenstein', 'meeting', 'problem'] as const).map((type) => (
                   <button
@@ -384,9 +397,9 @@ export function UseCaseArbeitsbereich(props: UseCaseArbeitsbereichProps) {
       </div>
 
       {/* ── 6-FELDER-STECKBRIEF & EXPORT ── */}
-      <section className={karte} aria-label="6-Felder-Steckbrief & Export">
+      <section className={`${karte} scroll-mt-20`} aria-label="6-Felder-Steckbrief & Export" data-anker="steckbrief">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className={kartenTitel}>6-Felder-Steckbrief &amp; Export</h3>
+          <h3 tabIndex={-1} className={`${kartenTitel} outline-none`}>6-Felder-Steckbrief &amp; Export</h3>
           <div className="flex flex-wrap gap-1.5">
             <button
               type="button"

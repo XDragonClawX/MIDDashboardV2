@@ -2065,13 +2065,18 @@ export default function App() {
       )}
 
       {/* ── MODAL: GLOBAL SEARCH MODAL (Ctrl+K overlay) ── */}
+      {/* z-[70]: über der Use-Case-Detailseite (Portal, z-50) und ihrem Bearbeiten-Modal (z-[60]).
+          aria-modal, damit Esc nur die Suche schließt und nicht zugleich die Detailseite. */}
       <AnimatePresence>
       {searchOpen && (
         <OverlayBackdrop
-          className="fixed inset-0 bg-[#041422]/60 backdrop-blur-xs flex items-center justify-center z-50 p-4"
+          className="fixed inset-0 bg-[#041422]/60 backdrop-blur-xs flex items-center justify-center z-[70] p-4"
           onClick={() => setSearchOpen(false)}
         >
           <ModalPanel
+            role="dialog"
+            aria-modal="true"
+            aria-label="Globale Suche"
             className="bg-white rounded-xl border border-zinc-200 shadow-2xl max-w-lg w-full overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >

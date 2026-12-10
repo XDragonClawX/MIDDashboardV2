@@ -48,8 +48,7 @@ export function erzaehlAbschnitte(uc: UseCase): ErzaehlAbschnitt[] {
     liste.push({ schluessel: 'loesung', titel: 'Lösungsansatz', text: uc.projektbeschreibung.trim() });
   }
 
-  const unternehmen = eigenerText(uc.unternehmen, PLATZHALTER_UNTERNEHMEN);
-  if (unternehmen || gefuellt(uc.startupPartner) || gefuellt(uc.loesung)) {
+  if (hatPartnerAbschnitt(uc)) {
     liste.push({ schluessel: 'partner', titel: 'Partner' });
   }
 
@@ -62,6 +61,14 @@ export function erzaehlAbschnitte(uc: UseCase): ErzaehlAbschnitt[] {
   }
 
   return liste;
+}
+
+/**
+ * Gibt es einen Partner-Erzählabschnitt? Wenn nicht, zeigt der Arbeitsbereich die Partnerboxen,
+ * damit Website-Links nicht verloren gehen.
+ */
+export function hatPartnerAbschnitt(uc: UseCase): boolean {
+  return eigenerText(uc.unternehmen, PLATZHALTER_UNTERNEHMEN) || gefuellt(uc.startupPartner) || gefuellt(uc.loesung);
 }
 
 /**

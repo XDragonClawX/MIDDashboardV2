@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { SEED_USECASES } from '../data';
 import type { UseCase } from '../types';
 import { getUseCaseSteckbrief } from '../utils';
-import { erzaehlAbschnitte, scrollFortschritt } from './abschnitte';
+import { erzaehlAbschnitte, hatPartnerAbschnitt, scrollFortschritt } from './abschnitte';
 
 /**
  * Platzhalter aus `getUseCaseSteckbrief` (src/utils.ts): Die Funktion füllt leere Felder
@@ -130,6 +130,17 @@ describe('erzaehlAbschnitte', () => {
     expect(erzaehlAbschnitte({ ...nurTitel(), startupPartner: 'S' }).map(a => a.schluessel)).toEqual(['partner']);
     expect(erzaehlAbschnitte({ ...nurTitel(), loesung: 'L' }).map(a => a.schluessel)).toEqual(['partner']);
     expect(erzaehlAbschnitte({ ...nurTitel(), unternehmen: 'U' }).map(a => a.schluessel)).toEqual(['partner']);
+  });
+});
+
+describe('hatPartnerAbschnitt', () => {
+  it('stimmt mit den Erzählabschnitten überein (sonst zeigt der Arbeitsbereich die Partnerboxen)', () => {
+    for (const uc of SEED_USECASES) {
+      expect(hatPartnerAbschnitt(uc), uc.titel).toBe(erzaehlAbschnitte(uc).some(a => a.schluessel === 'partner'));
+    }
+    expect(hatPartnerAbschnitt(nurTitel())).toBe(false);
+    expect(hatPartnerAbschnitt({ ...nurTitel(), unternehmen: PLATZHALTER_UNTERNEHMEN, loesungWebsite: 'https://x.de' })).toBe(false);
+    expect(hatPartnerAbschnitt({ ...nurTitel(), unternehmen: 'U GmbH' })).toBe(true);
   });
 });
 

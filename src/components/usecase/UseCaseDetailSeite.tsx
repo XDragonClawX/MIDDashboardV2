@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ExternalLink, MoreHorizontal, Pencil, Rocket, Copy, Download, Trash2 } from 'lucide-react';
+import { ArrowLeft, MoreHorizontal, Pencil, Copy, Download, Trash2 } from 'lucide-react';
+import { PartnerBoxen } from './UseCasePartnerBoxen';
 import type { UseCase } from '../../types';
 import { AnlagenBuehne } from '../../usecase3d/AnlagenBuehne';
 import { anlageFuer, hatKiAkzent } from '../../usecase3d/anlagen';
@@ -13,7 +14,15 @@ export interface UseCaseDetailSeiteProps {
   onBearbeiten(e: React.MouseEvent): void;
   onLoeschen(): void;
   arbeitsbereich: React.ReactNode;
+  /** Beim Öffnen direkt an diese Stelle springen statt an den Anfang (Kachel-Knopf „Steckbrief“). */
+  startAnker?: 'steckbrief';
 }
+
+/** Markiert Sprungziele im Arbeitsbereich, z. B. `data-anker="steckbrief"`. */
+export const ANKER_ATTR = 'data-anker';
+
+/** Abstand eines Sprungziels zur Oberkante: Höhe der festen Leiste plus Luft. */
+const ANKER_ABSTAND = 80;
 
 /** Fallback für den Rückfokus: die Überschrift der Use-Case-Übersicht. */
 export const UEBERSICHT_UEBERSCHRIFT_ATTR = 'data-usecase-uebersicht';
@@ -26,61 +35,9 @@ function bewegungReduziert(): boolean {
 
 function Chip({ children, className = 'text-zs-blau-schwarz' }: { children: React.ReactNode; className?: string }) {
   return (
-    <span className={`px-2.5 py-1 rounded-md text-xs font-semibold bg-white/80 backdrop-blur-sm border border-zinc-200/80 ${className}`}>
+    <span className={`px-2.5 py-1 rounded-md text-xs font-semibold bg-white/80 backdrop-blur-sm print:backdrop-blur-none border border-zinc-200/80 ${className}`}>
       {children}
     </span>
-  );
-}
-
-/** Die zwei Partnerboxen, Markup aus der früheren Seitenleiste. */
-function PartnerBoxen({ uc }: { uc: UseCase }) {
-  return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {/* Industrieunternehmen */}
-        <div className="p-3.5 bg-zinc-50 rounded-xl border border-zinc-200/80 space-y-1 min-w-0">
-          <div className="text-xs font-medium text-zinc-500">Industrieunternehmen</div>
-          <div className="font-bold text-sm text-zs-blau-schwarz break-words">{uc.unternehmen}</div>
-          {uc.industrieWebsite && (
-            <a
-              href={uc.industrieWebsite}
-              target="_blank"
-              rel="noreferrer"
-              className="text-xs font-mono text-zs-textil-gruen-text hover:underline flex items-center gap-1"
-            >
-              <ExternalLink className="w-2.5 h-2.5" /> Website öffnen
-            </a>
-          )}
-        </div>
-
-        {/* Startup / Lösungspartner */}
-        <div className="p-3.5 bg-[#58B49D]/5 rounded-xl border border-[#58B49D]/20 space-y-1 min-w-0">
-          <div className="text-xs font-medium text-[#2a7060] flex items-center gap-1">
-            <Rocket className="w-3 h-3 text-zs-textil-gruen-text" />
-            Startup-Partner
-          </div>
-          <div className="font-bold text-sm text-zs-blau-schwarz break-words">
-            {uc.startupPartner || uc.loesung || <span className="text-zinc-500 italic font-normal">In Vorbereitung</span>}
-          </div>
-          {uc.loesungWebsite && (
-            <a
-              href={uc.loesungWebsite}
-              target="_blank"
-              rel="noreferrer"
-              className="text-xs font-mono text-[#2a7060] hover:underline flex items-center gap-1"
-            >
-              <ExternalLink className="w-2.5 h-2.5" /> Startup Website
-            </a>
-          )}
-        </div>
-      </div>
-
-      {uc.ansprechpartner && (
-        <div className="text-xs font-mono text-zinc-600 bg-zinc-50/80 p-2.5 rounded-lg border border-zinc-150 break-words">
-          <strong>Ansprechpartner:</strong> {uc.ansprechpartner}
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -89,7 +46,7 @@ function PartnerBoxen({ uc }: { uc: UseCase }) {
  * und darunter der Arbeitsbereich. Wechselt `uc` bei offener Seite, bleibt die Bühne bestehen;
  * die Seite springt dann nach oben und setzt ihren eigenen Zustand zurück.
  */
-export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen, arbeitsbereich }: UseCaseDetailSeiteProps) {
+export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen, arbeitsbereich, startAnker }: UseCaseDetailSeiteProps) {
   const titelId = useId();
   const menueId = useId();
   const arbeitsTitelId = useId();
@@ -152,15 +109,26 @@ export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen,
     return () => mq.removeEventListener?.('change', beiAenderung);
   }, []);
 
-  // Beim Öffnen und bei jedem Wechsel des Use Case: nach oben, Fahrt auf Anfang, Menü zu, Fokus auf die Überschrift.
+  // Beim Öffnen und bei jedem Wechsel des Use Case: nach oben (oder zum Start-Anker), Fahrt auf Anfang,
+  // Menü zu, Fokus auf die Überschrift (bzw. auf die Überschrift am Anker).
   useEffect(() => {
-    if (seiteRef.current) seiteRef.current.scrollTop = 0;
+    const seite = seiteRef.current;
     fortschritt.current = 0;
     setMenueOffen(false);
     setLoeschenFrage(false);
     setKopiertHinweis(false);
+    const anker = startAnker ? seite?.querySelector<HTMLElement>(`[${ANKER_ATTR}="${startAnker}"]`) : null;
+    if (seite && anker) {
+      seite.scrollTop = anker.getBoundingClientRect().top - seite.getBoundingClientRect().top + seite.scrollTop - ANKER_ABSTAND;
+      beiScroll();
+      (anker.querySelector<HTMLElement>('[tabindex="-1"]') ?? anker).focus({ preventScroll: true });
+      return;
+    }
+    if (seite) seite.scrollTop = 0;
     ueberschriftRef.current?.focus({ preventScroll: true });
-  }, [uc.id]);
+    // beiScroll liest nur Refs; der Effekt soll nur bei neuem Use Case oder Anker laufen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [uc.id, startAnker]);
 
   // Hinweis „kopiert“ nach kurzer Zeit ausblenden.
   useEffect(() => {
@@ -254,22 +222,23 @@ export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen,
   return createPortal(
     <div
       ref={seiteRef}
+      data-usecase-detailseite=""
       role="dialog"
       aria-modal="true"
       aria-labelledby={titelId}
       onScroll={beiScroll}
-      className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-canvas text-zs-blau-schwarz"
+      className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-canvas text-zs-blau-schwarz print:static print:overflow-visible print:bg-white"
     >
       {/* Bühne: klebt im Hintergrund, der Inhalt scrollt darüber. */}
-      <div className="sticky top-0 h-[100dvh] w-full" aria-hidden="true">
+      <div className="sticky top-0 h-[100dvh] w-full print:hidden" aria-hidden="true">
         <AnlagenBuehne typ={typ} ki={ki} fortschritt={fortschritt} reduziert={reduziert} className="h-full w-full" />
         {/* leichte Aufhellung unten links, damit der Titel auf jeder Szene lesbar bleibt */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#F6F5F2]/90 via-[#F6F5F2]/25 to-transparent" />
       </div>
 
-      <div className="relative -mt-[100dvh]">
+      <div className="relative -mt-[100dvh] print:mt-0">
         {/* ── Feste Leiste ── */}
-        <div className="sticky top-0 z-20 h-14 flex items-center gap-3 px-3 sm:px-5 bg-white/75 backdrop-blur-md border-b border-zinc-200/70">
+        <div className="print:hidden sticky top-0 z-20 h-14 flex items-center gap-3 px-3 sm:px-5 bg-white/75 backdrop-blur-md border-b border-zinc-200/70">
           <button
             type="button"
             onClick={onSchliessen}
@@ -365,7 +334,7 @@ export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen,
         </div>
 
         {/* ── Titelblock: erster Bildschirm, unten links ── */}
-        <header className="min-h-[calc(100dvh-3.5rem)] flex flex-col justify-end px-5 sm:px-10 lg:px-16 pb-10 sm:pb-14">
+        <div className="min-h-[calc(100dvh-3.5rem)] flex flex-col justify-end px-5 sm:px-10 lg:px-16 pb-10 sm:pb-14 print:min-h-0 print:p-0 print:pb-4">
           <div className="max-w-4xl space-y-4">
             <div className="flex flex-wrap gap-2">
               {uc.branche && <Chip>{uc.branche}</Chip>}
@@ -377,7 +346,7 @@ export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen,
               id={titelId}
               ref={ueberschriftRef}
               tabIndex={-1}
-              className="font-display font-semibold text-3xl sm:text-5xl lg:text-6xl leading-[1.05] tracking-tight text-zs-blau-schwarz break-words hyphens-auto outline-none [text-shadow:0_0_24px_rgba(246,245,242,0.95),0_0_6px_rgba(246,245,242,0.8)]"
+              className="font-display font-semibold text-3xl sm:text-5xl lg:text-6xl print:text-2xl leading-[1.05] tracking-tight text-zs-blau-schwarz break-words hyphens-auto outline-none [text-shadow:0_0_24px_rgba(246,245,242,0.95),0_0_6px_rgba(246,245,242,0.8)]"
             >
               {uc.titel}
             </h1>
@@ -386,19 +355,19 @@ export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen,
               <span className="tabular-nums">Erfolg {uc.erfolgswahrscheinlichkeit} %</span>
             </p>
           </div>
-          <div className="mt-8 text-xs font-medium text-zinc-500 self-end" aria-hidden="true">
+          <div className="mt-8 text-xs font-medium text-zinc-500 self-end print:hidden" aria-hidden="true">
             ↓ scrollen
           </div>
-        </header>
+        </div>
 
         {/* ── Erzählabschnitte ── */}
         {abschnitte.map((a, i) => (
           <section
             key={a.schluessel}
             aria-labelledby={`${titelId}-${a.schluessel}`}
-            className={`min-h-[100dvh] flex items-center px-4 sm:px-10 lg:px-16 py-16 ${i % 2 === 0 ? 'lg:justify-start' : 'lg:justify-end'}`}
+            className={`min-h-[100dvh] flex items-center px-4 sm:px-10 lg:px-16 py-16 print:min-h-0 print:block print:p-0 print:py-2 print:break-inside-avoid ${i % 2 === 0 ? 'lg:justify-start' : 'lg:justify-end'}`}
           >
-            <div className="w-full lg:max-w-xl bg-white/70 backdrop-blur-md rounded-2xl shadow-xl border border-white/60 p-6 sm:p-8 space-y-3">
+            <div className="w-full lg:max-w-xl bg-white/70 backdrop-blur-md rounded-2xl shadow-xl border border-white/60 p-6 sm:p-8 space-y-3 print:max-w-none print:bg-white print:backdrop-blur-none print:shadow-none print:border-zinc-300 print:p-3">
               <div className="text-xs font-medium text-zinc-500 tabular-nums">
                 {String(i + 1).padStart(2, '0')} / {String(abschnitte.length).padStart(2, '0')}
               </div>
@@ -418,7 +387,7 @@ export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen,
         <section
           ref={arbeitsRef}
           aria-labelledby={arbeitsTitelId}
-          className="relative min-h-[100dvh] bg-[#F6F5F2]/85 backdrop-blur-xl border-t border-white/60 shadow-[0_-12px_40px_rgba(4,20,34,0.08)] px-4 sm:px-10 lg:px-16 py-10 sm:py-14"
+          className="relative min-h-[100dvh] bg-[#F6F5F2]/85 backdrop-blur-xl border-t border-white/60 shadow-[0_-12px_40px_rgba(4,20,34,0.08)] px-4 sm:px-10 lg:px-16 py-10 sm:py-14 print:min-h-0 print:bg-white print:backdrop-blur-none print:shadow-none print:border-0 print:p-0 print:pt-4"
         >
           <div className="max-w-6xl mx-auto space-y-6">
             <h2 id={arbeitsTitelId} className="scroll-mt-20 font-display font-semibold text-2xl text-zs-blau-schwarz">

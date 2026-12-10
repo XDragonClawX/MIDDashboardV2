@@ -92,6 +92,8 @@ export default function UseCasePage({
 
   // Detailseite (Vollbild)
   const [selectedUcId, setSelectedUcId] = useState<number | null>(initialUseCaseId);
+  // Sprungziel beim Öffnen: Kachel-Knopf „Steckbrief“ springt zum Steckbrief, alles andere an den Anfang
+  const [startAnker, setStartAnker] = useState<'steckbrief' | undefined>(undefined);
   const [steckbriefCopied, setSteckbriefCopied] = useState(false);
   const appliedInitialIdRef = useRef<number | null>(null);
 
@@ -113,6 +115,7 @@ export default function UseCasePage({
       } else {
         setSelectedBatch('all');
       }
+      setStartAnker(undefined);
       setSelectedUcId(matched.id);
     }
   }, [initialUseCaseId, usecases]);
@@ -535,7 +538,10 @@ export default function UseCasePage({
           usecases={usecases}
           vergaben={vergaben}
           oekoprofitCheckups={oekoprofitCheckups}
-          onSelectUseCase={(id) => setSelectedUcId(id)}
+          onSelectUseCase={(id) => {
+            setStartAnker(undefined);
+            setSelectedUcId(id);
+          }}
           onUpdateUseCase={onUpdateUseCase}
           onAddUseCase={onAddUseCase}
         />
@@ -745,7 +751,10 @@ export default function UseCasePage({
             return (
               <div
                 key={u.id}
-                onClick={() => setSelectedUcId(u.id)}
+                onClick={() => {
+                  setStartAnker(undefined);
+                  setSelectedUcId(u.id);
+                }}
                 className="bg-white rounded-xl border border-zinc-200/80 hover:shadow-lg hover:border-zs-blau-schwarz transition cursor-pointer flex flex-col justify-between overflow-hidden group"
               >
                 <div className="p-5">
@@ -967,6 +976,7 @@ export default function UseCasePage({
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
+                        setStartAnker('steckbrief');
                         setSelectedUcId(u.id);
                       }}
                       className="text-xs text-zinc-500 hover:text-zs-blau-schwarz underline cursor-pointer"
@@ -988,6 +998,7 @@ export default function UseCasePage({
       {selectedUcId && activeUc && (
         <UseCaseDetailSeite
           uc={activeUc}
+          startAnker={startAnker}
           onSchliessen={() => setSelectedUcId(null)}
           onBearbeiten={(e) => handleEditClick(activeUc, e)}
           onLoeschen={() => {
