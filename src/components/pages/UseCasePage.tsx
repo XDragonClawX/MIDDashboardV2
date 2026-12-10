@@ -1,32 +1,29 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { UseCase, UseCaseTodo, Rechnungsbeleg, Task, Vergabe, OekoprofitCheckup, SystemSettings } from '../../types';
 import UseCaseTechTree from '../UseCaseTechTree';
 import {
-  formatEuro,
   formatDate,
   getUseCaseSteckbrief,
-  formatUseCaseSteckbriefPlainText,
   formatUseCaseSteckbriefMarkdown,
 } from '../../utils';
-import { 
-  Building2, 
-  Rocket, 
-  CheckSquare, 
-  Square, 
-  Plus, 
-  Trash2, 
-  Layers, 
-  FileText, 
-  ExternalLink,
+import {
+  Building2,
+  Rocket,
+  CheckSquare,
+  Square,
+  Plus,
+  Layers,
+  FileText,
   CheckCircle2,
-  Copy,
   Download,
-  Printer,
-  Check,
   Briefcase
 } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
-import { DrawerPanel, ModalPanel, OverlayBackdrop } from '../ui/Overlay';
+import { ModalPanel, OverlayBackdrop } from '../ui/Overlay';
+import { UseCaseDetailSeite } from '../usecase/UseCaseDetailSeite';
+import { UseCaseArbeitsbereich } from '../usecase/UseCaseArbeitsbereich';
+import { downloadMarkdownFile, kopiereSteckbrief } from '../usecase/steckbriefAktionen';
 
 interface UseCasePageProps {
   usecases: UseCase[];
@@ -93,9 +90,8 @@ export default function UseCasePage({
   const [selectedBatch, setSelectedBatch] = useState<BatchTab>('Batch 1');
   const [pageView, setPageView] = useState<'batches' | 'techtree'>('techtree');
 
-  // Detail Drawer state & view mode
+  // Detailseite (Vollbild)
   const [selectedUcId, setSelectedUcId] = useState<number | null>(initialUseCaseId);
-  const [drawerMode, setDrawerMode] = useState<'operativ' | 'steckbrief'>('operativ');
   const [steckbriefCopied, setSteckbriefCopied] = useState(false);
   const appliedInitialIdRef = useRef<number | null>(null);
 
@@ -399,18 +395,6 @@ export default function UseCasePage({
     setShowFormModal(false);
   };
 
-  const downloadMarkdownFile = (filename: string, content: string) => {
-    const blob = new Blob([content], { type: 'text/markdown;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
-
   const handleExportBatchMarkdown = () => {
     if (filteredUcs.length === 0) return;
     const header = `# Use-Case Steckbriefe · ${selectedBatch === 'all' ? 'Alle Batches' : selectedBatch}\n\nProjekt: Zukunftsstoff – Made in Düren / MiD-PTC (FKZ 46SK0267X) · Exportiert am ${new Date().toLocaleDateString('de-DE')}\n\n---\n\n`;
@@ -441,6 +425,13 @@ export default function UseCasePage({
     if (!selectedUcId || !assocInvoiceId) return;
     onLinkInvoice(selectedUcId, Number(assocInvoiceId));
     setAssocInvoiceId('');
+  };
+
+  const handleSteckbriefKopieren = () => {
+    if (!activeUc) return;
+    kopiereSteckbrief(activeUc).catch(() => undefined);
+    setSteckbriefCopied(true);
+    setTimeout(() => setSteckbriefCopied(false), 2200);
   };
 
   // Batch contextual descriptions
@@ -485,7 +476,7 @@ export default function UseCasePage({
       {/* ── PAGE HEADER ── */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-semibold text-zs-blau-schwarz tracking-tight">
+          <h1 data-usecase-uebersicht="" tabIndex={-1} className="font-display text-3xl font-semibold text-zs-blau-schwarz tracking-tight outline-none">
             Use-Case <span className="bg-zs-signal-gelb px-2 py-0.5 rounded-md">Management</span>
           </h1>
           <p className="text-xs text-zinc-500 mt-1">
@@ -754,10 +745,7 @@ export default function UseCasePage({
             return (
               <div
                 key={u.id}
-                onClick={() => {
-                  setDrawerMode('operativ');
-                  setSelectedUcId(u.id);
-                }}
+                onClick={() => setSelectedUcId(u.id)}
                 className="bg-white rounded-xl border border-zinc-200/80 hover:shadow-lg hover:border-zs-blau-schwarz transition cursor-pointer flex flex-col justify-between overflow-hidden group"
               >
                 <div className="p-5">
@@ -979,7 +967,6 @@ export default function UseCasePage({
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setDrawerMode('steckbrief');
                         setSelectedUcId(u.id);
                       }}
                       className="text-xs text-zinc-500 hover:text-zs-blau-schwarz underline cursor-pointer"
@@ -997,520 +984,58 @@ export default function UseCasePage({
         </div>
       )}
 
-      {/* ── DETAIL DRAWER (SLIDES IN FROM RIGHT) ── */}
-      <AnimatePresence>
+      {/* ── DETAILSEITE (VOLLBILD MIT 3D-ANLAGE) ── */}
       {selectedUcId && activeUc && (
-        <>
-          <OverlayBackdrop
-            key="uc-backdrop"
-            className="fixed inset-0 bg-[#041422]/30 z-40 backdrop-blur-xs"
-            onClick={() => setSelectedUcId(null)}
-          />
-          <DrawerPanel key="uc-drawer" className="fixed top-0 right-0 w-full sm:max-w-xl h-full bg-white border-l border-zinc-200 shadow-2xl z-50 flex flex-col justify-between">
-            {/* Drawer Header */}
-            <div className="p-5 border-b border-zinc-100 bg-zinc-50/60 flex justify-between items-start">
-              <div className="space-y-1.5 max-w-[85%]">
-                <div className="flex items-center gap-2">
-                  <span className={`px-2.5 py-0.5 rounded-md text-xs font-medium ${
-                    activeUc.batch === 'Batch 1' ? 'bg-teal-100 text-teal-800' :
-                    activeUc.batch === 'Batch 2' ? 'bg-amber-100 text-amber-900 border border-amber-300' :
-                    'bg-blue-100 text-blue-800'
-                  }`}>
-                    {activeUc.batch}
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-md bg-[#58B49D]/15 text-[#2a7060] text-xs font-medium">
-                    {activeUc.status}
-                  </span>
-                  <span className="px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-600 text-xs font-mono">
-                    {activeUc.reifegrad}
-                  </span>
-                </div>
-                <h2 className="font-display font-semibold text-xl text-zs-blau-schwarz leading-tight">
-                  {activeUc.titel}
-                </h2>
-                <div className="text-xs text-zinc-500">
-                  Branche: <strong>{activeUc.branche}</strong> &middot; Erfolg: <strong>{activeUc.erfolgswahrscheinlichkeit}%</strong>
-                </div>
-              </div>
-              <button
-                onClick={() => setSelectedUcId(null)}
-                className="p-1 px-2.5 border border-zinc-200 rounded-lg hover:bg-zinc-100 text-zinc-500 font-bold transition cursor-pointer"
-              >
-                ✕
-              </button>
-            </div>
-
-            {/* Drawer Segmented Switch: Operativ & To-Dos vs 6-Felder-Steckbrief */}
-            <div className="px-5 pt-3 pb-2 border-b border-zinc-100 bg-white flex items-center justify-between gap-2">
-              <div className="inline-flex p-1 rounded-lg bg-zinc-100 border border-zinc-200">
-                <button
-                  type="button"
-                  onClick={() => setDrawerMode('operativ')}
-                  className={`px-3 py-1.5 rounded-md text-xs  font-bold transition cursor-pointer ${
-                    drawerMode === 'operativ' ? 'bg-zs-blau-schwarz text-zs-signal-gelb' : 'text-zinc-600 hover:text-zs-blau-schwarz'
-                  }`}
-                >
-                  Operativ &amp; To-Dos
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDrawerMode('steckbrief')}
-                  className={`px-3 py-1.5 rounded-md text-xs  font-bold transition cursor-pointer ${
-                    drawerMode === 'steckbrief' ? 'bg-zs-blau-schwarz text-zs-signal-gelb' : 'text-zinc-600 hover:text-zs-blau-schwarz'
-                  }`}
-                >
-                  6-Felder-Steckbrief &amp; Export
-                </button>
-              </div>
-            </div>
-
-            {/* Scrollable Drawer Body */}
-            <div className="flex-1 overflow-y-auto p-5 space-y-6 scrollbar-thin">
-              {drawerMode === 'steckbrief' && (() => {
-                const sb = getUseCaseSteckbrief(activeUc);
-                return (
-                  <div className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 bg-zinc-50 p-3 rounded-xl border border-zinc-200">
-                      <span className="text-xs font-medium text-zs-blau-schwarz">
-                        Steckbrief-Schema (6 Pflichtfelder)
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            navigator.clipboard.writeText(formatUseCaseSteckbriefPlainText(activeUc));
-                            setSteckbriefCopied(true);
-                            setTimeout(() => setSteckbriefCopied(false), 2200);
-                          }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-zinc-300 bg-white text-xs font-bold text-zinc-700 hover:bg-zinc-100 cursor-pointer"
-                        >
-                          {steckbriefCopied ? <Check className="w-3 h-3 text-emerald-700" /> : <Copy className="w-3 h-3" />}
-                          {steckbriefCopied ? 'Kopiert' : 'Text kopieren'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const slug = activeUc.titel.toLowerCase().replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
-                            downloadMarkdownFile(`Steckbrief_${slug || activeUc.id}.md`, formatUseCaseSteckbriefMarkdown(activeUc));
-                          }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-zinc-300 bg-white text-xs font-bold text-zinc-700 hover:bg-zinc-100 cursor-pointer"
-                        >
-                          <Download className="w-3 h-3" /> .md Export
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => window.print()}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-zinc-300 bg-white text-xs font-bold text-zinc-700 hover:bg-zinc-100 cursor-pointer"
-                        >
-                          <Printer className="w-3 h-3" /> Drucken
-                        </button>
-                      </div>
-                    </div>
-
-                    {[
-                      { nr: '1. Titel', val: sb.titel },
-                      { nr: '2. Partner', val: sb.partner },
-                      { nr: '3. Problemstellung', val: sb.problemstellung },
-                      { nr: '4. Lösungsansatz', val: sb.loesungsansatz },
-                      { nr: '5. Status & Next Steps', val: sb.statusNextSteps },
-                      { nr: '6. Standort-Mehrwert', val: sb.standortMehrwert },
-                    ].map((field) => (
-                      <div key={field.nr} className="p-3.5 rounded-xl border border-zinc-200 bg-white space-y-1">
-                        <div className="text-xs font-medium text-zinc-500">
-                          {field.nr}
-                        </div>
-                        <div className="text-xs text-zs-blau-schwarz leading-relaxed whitespace-pre-line">
-                          {field.val}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                );
-              })()}
-
-              {drawerMode === 'operativ' && (
-              <>
-              {/* ── BETEILIGTE PARTNER (ZWEI GETRENNTE BOXEN) ── */}
-              <div className="space-y-2">
-                <h4 className="text-xs font-medium text-zinc-500 flex items-center gap-1.5">
-                  <Building2 className="w-3.5 h-3.5 text-zinc-600" />
-                  Beteiligte Partner &amp; Stakeholder
-                </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {/* Industrieunternehmen */}
-                  <div className="p-3.5 bg-zinc-50 rounded-xl border border-zinc-200/80 space-y-1">
-                    <div className="text-xs font-medium text-zinc-500">
-                      Industrieunternehmen
-                    </div>
-                    <div className="font-bold text-sm text-zs-blau-schwarz">
-                      {activeUc.unternehmen}
-                    </div>
-                    {activeUc.industrieWebsite && (
-                      <a
-                        href={activeUc.industrieWebsite}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-xs font-mono text-zs-textil-gruen-text hover:underline flex items-center gap-1"
-                      >
-                        <ExternalLink className="w-2.5 h-2.5" /> Website öffnen
-                      </a>
-                    )}
-                  </div>
-
-                  {/* Startup / Lösungspartner */}
-                  <div className="p-3.5 bg-[#58B49D]/5 rounded-xl border border-[#58B49D]/20 space-y-1">
-                    <div className="text-xs font-medium text-[#2a7060] flex items-center gap-1">
-                      <Rocket className="w-3 h-3 text-zs-textil-gruen-text" />
-                      Startup-Partner
-                    </div>
-                    <div className="font-bold text-sm text-zs-blau-schwarz">
-                      {activeUc.startupPartner || activeUc.loesung || (
-                        <span className="text-zinc-500 italic font-normal">In Vorbereitung</span>
-                      )}
-                    </div>
-                    {activeUc.loesungWebsite && (
-                      <a
-                        href={activeUc.loesungWebsite}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-xs font-mono text-[#2a7060] hover:underline flex items-center gap-1"
-                      >
-                        <ExternalLink className="w-2.5 h-2.5" /> Startup Website
-                      </a>
-                    )}
-                  </div>
-                </div>
-
-                {activeUc.ansprechpartner && (
-                  <div className="text-xs font-mono text-zinc-500 bg-zinc-50/50 p-2.5 rounded-lg border border-zinc-150">
-                    <strong>Ansprechpartner:</strong> {activeUc.ansprechpartner}
-                  </div>
-                )}
-              </div>
-
-              {/* ── PROJEKTBESCHREIBUNG ── */}
-              <div className="space-y-2 pt-2 border-t border-zinc-100">
-                <h4 className="text-xs font-medium text-zinc-500 flex items-center gap-1.5">
-                  <FileText className="w-3.5 h-3.5 text-zinc-600" />
-                  Projektbeschreibung
-                </h4>
-                <div className="p-3.5 bg-zinc-50 rounded-xl border border-zinc-200/70 text-xs font-sans text-zinc-700 leading-relaxed space-y-2">
-                  <p>{activeUc.projektbeschreibung || 'Keine detaillierte Projektbeschreibung hinterlegt.'}</p>
-                  {activeUc.risiken && (
-                    <div className="mt-2 pt-2 border-t border-zinc-200/60 text-xs text-zinc-600">
-                      <strong className="text-amber-800">Risiken &amp; Auflagen:</strong> {activeUc.risiken}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* ── INTERAKTIVE TO-DOS & NÄCHSTE SCHRITTE ── */}
-              <div className="space-y-3 pt-2 border-t border-zinc-100">
-                <div className="flex justify-between items-baseline">
-                  <h4 className="text-xs font-medium text-zinc-500 flex items-center gap-1.5">
-                    <CheckSquare className="w-3.5 h-3.5 text-zs-textil-gruen-text" />
-                    Nächste To-Dos &amp; Aufgaben
-                  </h4>
-                  {activeUc.todos && activeUc.todos.length > 0 && (
-                    <span className="text-xs font-bold text-[#2a7060] bg-[#58B49D]/10 px-2 py-0.5 rounded-md">
-                      {activeUc.todos.filter((t) => t.completed).length} von {activeUc.todos.length} erledigt
-                    </span>
-                  )}
-                </div>
-
-                {/* Checklist items */}
-                <div className="space-y-2">
-                  {(!activeUc.todos || activeUc.todos.length === 0) ? (
-                    <div className="text-zinc-500 text-xs italic bg-zinc-50 p-3 rounded-lg border border-dashed border-zinc-200">
-                      Noch keine To-Dos hinterlegt. Nutzen Sie das Formular unten, um nächste Schritte anzulegen.
-                    </div>
-                  ) : (
-                    activeUc.todos.map((todo) => (
-                      <div
-                        key={todo.id}
-                        className={`flex items-center justify-between p-2.5 rounded-xl border text-xs transition ${
-                          todo.completed
-                            ? 'bg-zinc-50 border-zinc-200/60 text-zinc-500'
-                            : 'bg-white border-zinc-200 hover:border-zs-blau-schwarz text-zinc-800'
-                        }`}
-                      >
-                        <div
-                          className="flex items-center gap-2.5 flex-1 cursor-pointer"
-                          onClick={() => handleToggleTodo(activeUc.id, todo.id)}
-                        >
-                          <button type="button" className="text-zinc-500 hover:text-zs-blau-schwarz">
-                            {todo.completed ? (
-                              <CheckSquare className="w-4 h-4 text-zs-textil-gruen-text" />
-                            ) : (
-                              <Square className="w-4 h-4 text-zinc-500" />
-                            )}
-                          </button>
-                          <span className={`${todo.completed ? 'line-through text-zinc-500' : 'font-medium'}`}>
-                            {todo.text}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          {todo.dueDate && (
-                            <span className="text-xs font-mono text-zinc-500 bg-zinc-100 px-2 py-0.5 rounded-md">
-                              {formatDate(todo.dueDate)}
-                            </span>
-                          )}
-                          <button
-                            onClick={() => handleDeleteTodo(activeUc.id, todo.id)}
-                            className="text-red-600 hover:text-red-600 hover:bg-red-50 p-1 rounded-md cursor-pointer"
-                            title="Löschen"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-
-                {/* Add To-Do in Drawer */}
-                <div className="bg-zinc-50 p-3 rounded-xl border border-zinc-200/80 space-y-2">
-                  <div className="text-xs font-medium text-zinc-500">
-                    + Neues To-Do hinzufügen
-                  </div>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      placeholder="z.B. Machbarkeitsanalyse mit Startup abstimmen..."
-                      value={drawerTodoText}
-                      onChange={(e) => setDrawerTodoText(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                          if (drawerTodoText.trim()) {
-                            handleAddTodo(activeUc.id, drawerTodoText, drawerTodoDueDate);
-                            setDrawerTodoText('');
-                            setDrawerTodoDueDate('');
-                          }
-                        }
-                      }}
-                      className="flex-1 px-3 py-1.5 text-xs bg-white border border-zinc-250 rounded-lg outline-none focus:border-zs-blau-schwarz"
-                    />
-                    <input
-                      type="date"
-                      value={drawerTodoDueDate}
-                      onChange={(e) => setDrawerTodoDueDate(e.target.value)}
-                      className="px-2 py-1.5 text-xs bg-white border border-zinc-250 rounded-lg outline-none focus:border-zs-blau-schwarz tabular-nums text-zinc-600"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (drawerTodoText.trim()) {
-                          handleAddTodo(activeUc.id, drawerTodoText, drawerTodoDueDate);
-                          setDrawerTodoText('');
-                          setDrawerTodoDueDate('');
-                        }
-                      }}
-                      className="px-4 py-1.5 bg-zs-blau-schwarz text-zs-signal-gelb font-bold text-xs rounded-lg hover:opacity-90 transition cursor-pointer"
-                    >
-                      Hinzufügen
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* ── EXTERNE LINKS & DOKUMENTATION ── */}
-              <div className="space-y-2 pt-2 border-t border-zinc-100">
-                <h4 className="text-xs font-medium text-zinc-500">
-                  Dokumentation &amp; Cloud-Speicher
-                </h4>
-                <div className="flex gap-2 flex-wrap">
-                  {activeUc.sharepointUrl ? (
-                    <a
-                      href={activeUc.sharepointUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 font-mono text-xs font-semibold text-zinc-700 bg-zinc-50 hover:bg-zs-blau-schwarz hover:text-zs-signal-gelb border border-zinc-200 rounded-full transition"
-                    >
-                      📂 SharePoint-Ordner öffnen
-                    </a>
-                  ) : (
-                    <span className="text-xs text-zinc-500 italic">Kein SharePoint Link definiert.</span>
-                  )}
-                  {activeUc.websiteUrl && (
-                    <a
-                      href={activeUc.websiteUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 font-mono text-xs font-semibold text-[#2a7060] bg-[#58B49D]/10 hover:bg-zs-textil-gruen hover:text-white border border-[#58B49D]/20 rounded-full transition"
-                    >
-                      🌐 zukunftsstoff.de Pilotsteckbrief
-                    </a>
-                  )}
-                </div>
-              </div>
-
-              {/* ── VERKNÜPFTE RECHNUNGEN ── */}
-              <div className="space-y-3 pt-2 border-t border-zinc-100">
-                <div className="flex justify-between items-baseline">
-                  <h4 className="text-xs font-medium text-zinc-500">
-                    Verknüpfte Sachmittel-Belege
-                  </h4>
-                  <span className="text-xs font-bold text-zs-textil-gruen-text bg-zs-textil-gruen/10 px-2 py-0.5 rounded-md">
-                    {formatEuro(activeInvoicesSum)} netto
-                  </span>
-                </div>
-
-                <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
-                  {activeInvoices.length === 0 ? (
-                    <div className="text-zinc-500 text-xs italic bg-zinc-50 p-2.5 rounded-lg border border-dashed border-zinc-200">
-                      Noch keine Sachmittelrechnungen verknüpft.
-                    </div>
-                  ) : (
-                    activeInvoices.map((r) => (
-                      <div key={r.id} className="flex justify-between items-center bg-zinc-50 p-2.5 rounded-lg border border-zinc-150 text-xs">
-                        <div className="truncate max-w-[70%] font-semibold text-zinc-800">
-                          {r.rechnungsnummer} &middot; {r.rechnungssteller}
-                        </div>
-                        <div className="flex items-center gap-2 tabular-nums">
-                          <strong>{formatEuro(r.betragNetto)}</strong>
-                          <button
-                            onClick={() => onUnlinkInvoice(activeUc.id, r.id)}
-                            className="text-red-600 font-bold hover:bg-red-50 p-1 rounded-md cursor-pointer"
-                            title="Zuordnung entfernen"
-                          >
-                            ✕
-                          </button>
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-
-                {assignableInvoices.length > 0 && (
-                  <div className="flex gap-2 pt-1">
-                    <select
-                      value={assocInvoiceId}
-                      onChange={(e) => setAssocInvoiceId(e.target.value)}
-                      className="flex-grow px-2 py-1.5 bg-zinc-50 border border-zinc-300 rounded-lg text-xs outline-none focus:border-zs-blau-schwarz text-left"
-                    >
-                      <option value="">-- Neue Rechnung zuordnen --</option>
-                      {assignableInvoices.map((r) => (
-                        <option key={r.id} value={r.id}>
-                          {r.rechnungsnummer} ({r.rechnungssteller}) &middot; {formatEuro(r.betragNetto)}
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      onClick={handleAddInvoiceAssociation}
-                      className="px-3.5 py-1.5 rounded-full bg-zs-blau-schwarz text-zs-signal-gelb text-xs font-bold transition hover:opacity-90 cursor-pointer"
-                    >
-                      Verknüpfen
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {/* ── TIMELINE NOTES ── */}
-              <div className="space-y-4 pt-2 border-t border-zinc-100">
-                <h4 className="text-xs font-medium text-zinc-500">
-                  Fortschrittsverlauf &amp; Notizen
-                </h4>
-
-                <form onSubmit={handleAddNoteSubmit} className="bg-zinc-50 p-3 rounded-xl border border-zinc-200/80 space-y-2.5">
-                  <div className="flex gap-1.5 flex-wrap">
-                    {(['update', 'meilenstein', 'meeting', 'problem'] as const).map((type) => (
-                      <button
-                        key={type}
-                        type="button"
-                        onClick={() => setNewNoteType(type)}
-                        className={`px-2.5 py-0.5 rounded-full text-xs  font-bold cursor-pointer transition border ${
-                          newNoteType === type
-                            ? 'bg-zs-blau-schwarz border-zs-blau-schwarz text-zs-signal-gelb'
-                            : 'bg-white border-zinc-200 text-zinc-500 hover:border-zinc-300'
-                        }`}
-                      >
-                        {type === 'meilenstein' ? '★ ' : type === 'problem' ? '⚠ ' : ''}{type}
-                      </button>
-                    ))}
-                  </div>
-                  <input
-                    type="text"
-                    placeholder="Statusupdate oder Notiz eingeben..."
-                    value={newNoteText}
-                    onChange={(e) => setNewNoteText(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-zinc-200 outline-none focus:border-zs-blau-schwarz rounded-lg text-xs"
-                    required
-                  />
-                  <div className="flex justify-between items-center text-xs text-zinc-500 tabular-nums">
-                    <span>Revisionssicher protokolliert</span>
-                    <button
-                      type="submit"
-                      className="px-3 py-1 bg-zs-blau-schwarz text-zs-signal-gelb rounded-full font-bold cursor-pointer hover:bg-zs-blau-schwarz/90"
-                    >
-                      Speichern
-                    </button>
-                  </div>
-                </form>
-
-                <div className="relative pl-4 space-y-4 before:content-[''] before:absolute before:left-1.5 before:top-1.5 before:bottom-1.5 before:w-0.5 before:bg-zinc-200">
-                  {activeNotes.length === 0 ? (
-                    <div className="text-zinc-500 text-xs italic pl-1">Noch keine Statusnotizen vorhanden.</div>
-                  ) : (
-                    activeNotes.map((n) => (
-                      <div key={n.id} className="relative text-xs leading-normal">
-                        <div className={`absolute -left-[18.5px] top-1 w-2.5 h-2.5 rounded-full border-2 border-white ${
-                          n.type === 'meilenstein' ? 'bg-zs-signal-gelb shadow-[0_0_0_1px_#041422/20]' :
-                          n.type === 'problem' ? 'bg-red-500' :
-                          n.type === 'meeting' ? 'bg-zs-textil-gruen' :
-                          'bg-zs-blau-schwarz'
-                        }`} />
-                        <div className="flex justify-between items-baseline text-xs text-zinc-500 mb-0.5 tabular-nums">
-                          <span className="font-semibold uppercase text-zinc-500">{n.type} &middot; {formatDate(n.date)}</span>
-                          <button
-                            onClick={() => onDeleteUcNote(activeUc.id, n.id)}
-                            className="text-red-600 opacity-40 hover:opacity-100 hover:text-red-600 font-bold ml-2 cursor-pointer"
-                          >
-                            Löschen
-                          </button>
-                        </div>
-                        <p className="text-zinc-700 font-sans">{n.text}</p>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-              </>
-              )}
-            </div>
-
-            {/* Drawer Bottom Actions */}
-            <div className="p-4 border-t border-zinc-100 bg-zinc-50/60 flex justify-between items-center">
-              <button
-                onClick={(e) => {
-                  setSelectedUcId(null);
-                  handleEditClick(activeUc, e);
-                }}
-                className="px-4 py-2 rounded-full border border-zinc-300 text-zinc-700 text-xs font-bold hover:bg-zinc-100 transition cursor-pointer"
-              >
-                ✏️ Use-Case bearbeiten
-              </button>
-              <button
-                onClick={() => setSelectedUcId(null)}
-                className="px-5 py-2 rounded-full bg-zs-blau-schwarz text-zs-signal-gelb text-xs font-bold transition hover:opacity-90 cursor-pointer"
-              >
-                Schließen
-              </button>
-            </div>
-          </DrawerPanel>
-        </>
+        <UseCaseDetailSeite
+          uc={activeUc}
+          onSchliessen={() => setSelectedUcId(null)}
+          onBearbeiten={(e) => handleEditClick(activeUc, e)}
+          onLoeschen={() => {
+            onDeleteUseCase(activeUc.id);
+            setSelectedUcId(null);
+            setDeleteConfirmId(null);
+          }}
+          arbeitsbereich={
+            <UseCaseArbeitsbereich
+              uc={activeUc}
+              todoText={drawerTodoText}
+              onTodoTextChange={setDrawerTodoText}
+              todoDueDate={drawerTodoDueDate}
+              onTodoDueDateChange={setDrawerTodoDueDate}
+              onToggleTodo={handleToggleTodo}
+              onAddTodo={handleAddTodo}
+              onDeleteTodo={handleDeleteTodo}
+              invoices={activeInvoices}
+              invoicesSum={activeInvoicesSum}
+              assignableInvoices={assignableInvoices}
+              assocInvoiceId={assocInvoiceId}
+              onAssocInvoiceIdChange={setAssocInvoiceId}
+              onAddInvoiceAssociation={handleAddInvoiceAssociation}
+              onUnlinkInvoice={onUnlinkInvoice}
+              notes={activeNotes}
+              newNoteText={newNoteText}
+              onNewNoteTextChange={setNewNoteText}
+              newNoteType={newNoteType}
+              onNewNoteTypeChange={setNewNoteType}
+              onAddNoteSubmit={handleAddNoteSubmit}
+              onDeleteNote={onDeleteUcNote}
+              steckbriefCopied={steckbriefCopied}
+              onSteckbriefKopieren={handleSteckbriefKopieren}
+            />
+          }
+        />
       )}
-      </AnimatePresence>
 
       {/* ── MODAL: CREATE / EDIT USE CASES ── */}
+      {/* Per Portal und z-[60]: liegt so auch über der Detailseite (ebenfalls Portal, z-50). */}
+      {createPortal(
       <AnimatePresence>
       {showFormModal && (
-        <OverlayBackdrop className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <ModalPanel className="bg-white rounded-xl border border-zinc-200 shadow-2xl max-w-xl w-full overflow-hidden">
+        <OverlayBackdrop className="fixed inset-0 bg-zs-blau-schwarz/60 backdrop-blur-xs flex items-center justify-center z-[60] p-4">
+          <ModalPanel role="dialog" aria-modal="true" aria-labelledby="uc-formular-titel" className="bg-white rounded-xl border border-zinc-200 shadow-2xl max-w-xl w-full overflow-hidden">
             <div className="p-5 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/50">
               <div>
-                <h3 className="font-display font-semibold text-lg text-zs-blau-schwarz">
+                <h3 id="uc-formular-titel" className="font-display font-semibold text-lg text-zs-blau-schwarz">
                   {editingId ? 'Use-Case bearbeiten' : 'Neuen Use-Case registrieren'}
                 </h3>
                 <p className="text-xs text-zinc-500">
@@ -1857,7 +1382,9 @@ export default function UseCasePage({
           </ModalPanel>
         </OverlayBackdrop>
       )}
-      </AnimatePresence>
+      </AnimatePresence>,
+      document.body,
+      )}
     </div>
   );
 }
