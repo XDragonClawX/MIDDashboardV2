@@ -51,6 +51,17 @@ describe('kameraBei', () => {
     }
   });
 
+  it('wiederholte Aufrufe liefern gleiche Werte und eigene Vektoren', () => {
+    const a = kameraBei(STATIONEN, 0.4);
+    const erwartet: [number, number, number] = [a.position.x, a.position.y, a.position.z];
+    a.position.set(99, 99, 99);
+    a.ziel.set(99, 99, 99);
+    const b = kameraBei(STATIONEN, 0.4);
+    erwarteNahe(b.position, erwartet);
+    expect(b.position).not.toBe(a.position);
+    expect(b.ziel.x).not.toBe(99);
+  });
+
   it('bei genau einer Station deren Werte', () => {
     const k = kameraBei([STATIONEN[1]], 0.6);
     erwarteNahe(k.position, STATIONEN[1].position);

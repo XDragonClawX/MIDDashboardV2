@@ -104,6 +104,33 @@ export function gibFrei(o: THREE.Object3D): void {
   });
 }
 
+interface KameraKurven {
+  anzahl: number;
+  position: THREE.CatmullRomCurve3;
+  ziel: THREE.CatmullRomCurve3;
+}
+
+/**
+ * Kurven je Stationsliste. `kameraBei` läuft in jedem Frame; so entstehen die beiden
+ * Kurven nur einmal je Szene. Stationslisten gelten als unveränderlich; ändert sich
+ * die Länge doch, wird neu gebaut.
+ */
+const kameraKurven = new WeakMap<KameraPunkt[], KameraKurven>();
+
+function kurvenFuer(punkte: KameraPunkt[]): KameraKurven {
+  const vorhanden = kameraKurven.get(punkte);
+  if (vorhanden && vorhanden.anzahl === punkte.length) return vorhanden;
+  const kurve = (werte: [number, number, number][]) =>
+    new THREE.CatmullRomCurve3(werte.map(w => new THREE.Vector3(...w)), false, 'centripetal');
+  const neu: KameraKurven = {
+    anzahl: punkte.length,
+    position: kurve(punkte.map(p => p.position)),
+    ziel: kurve(punkte.map(p => p.ziel)),
+  };
+  kameraKurven.set(punkte, neu);
+  return neu;
+}
+
 /**
  * Kameraposition und -ziel entlang der Stationen (Catmull-Rom).
  * `t` wird auf [0,1] begrenzt; `NaN` gilt als 0. Station i liegt bei t = i / (n − 1).
@@ -116,11 +143,10 @@ export function kameraBei(punkte: KameraPunkt[], t: number): { position: THREE.V
     return { position: new THREE.Vector3(...punkte[0].position), ziel: new THREE.Vector3(...punkte[0].ziel) };
   }
   const u = Number.isNaN(t) ? 0 : Math.min(1, Math.max(0, t));
-  const kurve = (werte: [number, number, number][]) =>
-    new THREE.CatmullRomCurve3(werte.map(w => new THREE.Vector3(...w)), false, 'centripetal');
+  const kurven = kurvenFuer(punkte);
   return {
-    position: kurve(punkte.map(p => p.position)).getPoint(u),
-    ziel: kurve(punkte.map(p => p.ziel)).getPoint(u),
+    position: kurven.position.getPoint(u),
+    ziel: kurven.ziel.getPoint(u),
   };
 }
 
