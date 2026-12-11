@@ -18,11 +18,13 @@ import {
   FileText,
   CheckCircle2,
   Download,
-  Briefcase
+  Briefcase,
+  Box
 } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { ModalPanel, OverlayBackdrop } from '../ui/Overlay';
 import { UseCaseDetailSeite } from '../usecase/UseCaseDetailSeite';
+import { UseCaseKartenSzene, ladeVorschauIds, speichereVorschauIds } from '../usecase/UseCaseKartenSzene';
 import { UseCaseArbeitsbereich } from '../usecase/UseCaseArbeitsbereich';
 import { downloadMarkdownFile, kopiereSteckbrief } from '../usecase/steckbriefAktionen';
 
@@ -125,6 +127,16 @@ export default function UseCasePage({
   const [showFormModal, setShowFormModal] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  // Kacheln mit aktiver 3D-Vorschau (Standard: keine, Übersicht wie bisher).
+  const [vorschauIds, setVorschauIds] = useState<number[]>(ladeVorschauIds);
+  const vorschauAktiv = (id: number) => vorschauIds.includes(id);
+  const vorschauUmschalten = (id: number) => {
+    setVorschauIds((alt) => {
+      const neu = alt.includes(id) ? alt.filter((x) => x !== id) : [...alt, id];
+      speichereVorschauIds(neu);
+      return neu;
+    });
+  };
   const [formError, setFormError] = useState<string | null>(null);
 
   // Esc schließt das Formular wie „Abbrechen“. Die Detailseite darunter reagiert nicht,
@@ -801,6 +813,7 @@ export default function UseCasePage({
                 }}
                 className="bg-white rounded-xl border border-zinc-200/80 hover:shadow-lg hover:border-zs-blau-schwarz transition cursor-pointer flex flex-col justify-between overflow-hidden group outline-none focus-visible:ring-2 focus-visible:ring-zs-blau-schwarz focus-visible:ring-offset-2"
               >
+                {vorschauAktiv(u.id) && <UseCaseKartenSzene uc={u} />}
                 <div className="p-5">
                   {/* Top Header: Clean metadata & Controls */}
                   <div className="flex justify-between items-start gap-2">
@@ -841,6 +854,29 @@ export default function UseCasePage({
                         </div>
                       ) : (
                         <>
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={vorschauAktiv(u.id)}
+                            aria-label={`3D-Vorschau für ${u.titel}`}
+                            title={vorschauAktiv(u.id) ? '3D-Vorschau ausschalten' : '3D-Vorschau einschalten'}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              vorschauUmschalten(u.id);
+                            }}
+                            className="inline-flex items-center gap-1.5 h-7 px-1.5 rounded-md border border-zinc-200 text-zinc-600 hover:bg-zinc-50 text-xs font-semibold transition cursor-pointer"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={`relative inline-block w-7 h-4 rounded-full transition-colors ${vorschauAktiv(u.id) ? 'bg-zs-textil-gruen' : 'bg-zinc-300'}`}
+                            >
+                              <span
+                                className={`absolute top-0.5 left-0.5 w-3 h-3 rounded-full bg-white shadow transition-transform ${vorschauAktiv(u.id) ? 'translate-x-3' : ''}`}
+                              />
+                            </span>
+                            <Box className="w-3 h-3" aria-hidden="true" />
+                            <span>3D</span>
+                          </button>
                           <button
                             onClick={(e) => handleEditClick(u, e)}
                             className="p-1 px-1.5 rounded-md border border-zinc-200 text-zinc-500 hover:bg-zs-blau-schwarz hover:text-white transition text-xs cursor-pointer"
