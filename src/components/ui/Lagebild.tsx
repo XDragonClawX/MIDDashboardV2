@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { AnimierteZahl } from './AnimierteZahl';
 import { ArrowRight, CircleCheck } from 'lucide-react';
 import { begruessung, datumskopf, jahresmarken, projektuhr } from '../../lagebild';
 import { achsenPosition, LAUFZEIT } from '../../steuerung';
@@ -78,7 +79,7 @@ export default function Lagebild({
                     className="group/chip inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] pl-2.5 pr-3 py-1.5 text-sm text-white/90 cursor-pointer transition hover:bg-white/[0.14] hover:border-white/30 focus-visible:outline-2 focus-visible:outline-zs-signal-gelb focus-visible:outline-offset-2"
                   >
                     <span aria-hidden="true" className={`w-2 h-2 rounded-full ${p.ton === 'kritisch' ? 'bg-[#ff8a7a] shadow-[0_0_0_3px_rgba(255,138,122,0.18)]' : 'bg-zs-signal-gelb shadow-[0_0_0_3px_rgba(249,255,0,0.15)]'}`} />
-                    <span className="kennzahl text-[17px] font-semibold text-white">{p.anzahl}</span>
+                    <span className="kennzahl text-[17px] font-semibold text-white"><AnimierteZahl wert={p.anzahl} kennung={`lagebild-${p.key}`} flaeche="dunkel" /></span>
                     <span>{p.anzahl === 1 ? p.text[0] : p.text[1]}</span>
                     <span className="sr-only">{p.ton === 'kritisch' ? '(dringend)' : '(prüfen)'}</span>
                     <ArrowRight aria-hidden="true" className="w-3.5 h-3.5 text-white/50 transition group-hover/chip:translate-x-0.5 group-hover/chip:text-white" />

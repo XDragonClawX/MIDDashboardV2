@@ -21,6 +21,9 @@ interface UseCaseTechTreeProps {
   onAddUseCase: (uc: Omit<UseCase, 'id'>) => void;
 }
 
+/** Verbindungslinien zeichnen sich nur beim ersten Anzeigen in der Sitzung. */
+let linienGezeichnet = false;
+
 type InnovationPathId = 'ki-retrofit' | 'energie-waerme' | 'wasser-chemie' | 'biooekonomie';
 
 interface PathMeta {
@@ -126,6 +129,13 @@ export default function UseCaseTechTree({
   const { synergies, hubs } = useMemo(() => computeClusterSynergies(usecases), [usecases]);
 
   // Tier 1 unlock check: at least one Batch 1 milestone or 0835 vergabe exists
+  // Pfad unter Maus oder Tastaturfokus: wird hervorgehoben, die übrigen treten zurück.
+  const [hoverPfad, setHoverPfad] = useState<InnovationPathId | null>(null);
+  const [linienZeichnen] = useState(() => !linienGezeichnet);
+  React.useEffect(() => {
+    linienGezeichnet = true;
+  }, []);
+
   const tier1Progress = useMemo(() => {
     const b1 = usecases.filter((u) => u.batch === 'Batch 1');
     const doneTodos = b1.reduce(
@@ -327,10 +337,36 @@ export default function UseCaseTechTree({
                   );
                 };
 
+                const istHover = hoverPfad === path.id;
+                const gedimmt = hoverPfad !== null && !istHover;
+                // Verbindung zwischen zwei Tier-Spalten: liegt in der Lücke links der Spalte.
+                const linie = (stufe: number) => (
+                  <span
+                    aria-hidden="true"
+                    data-techtree-linie
+                    className={`absolute -left-3 top-1/2 h-0.5 w-3 -translate-y-1/2 origin-left rounded-full ${istHover ? '' : 'bg-zinc-300'} ${
+                      linienZeichnen ? 'animate-[wachsen_300ms_var(--ease-emphasized)_both]' : ''
+                    }`}
+                    style={{
+                      ...(istHover ? { backgroundColor: path.accent } : {}),
+                      ...(linienZeichnen ? { animationDelay: `${150 + stufe * 100}ms` } : {}),
+                    }}
+                  />
+                );
                 return (
                   <div
                     key={path.id}
-                    className="grid grid-cols-12 gap-3 items-center bg-zinc-50/60 border border-zinc-200/80 rounded-xl p-3"
+                    data-techtree-pfad={path.id}
+                    onMouseEnter={() => setHoverPfad(path.id)}
+                    onMouseLeave={() => setHoverPfad((p) => (p === path.id ? null : p))}
+                    onFocus={() => setHoverPfad(path.id)}
+                    onBlur={(e) => {
+                      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHoverPfad((p) => (p === path.id ? null : p));
+                    }}
+                    className={`grid grid-cols-12 gap-3 items-center border rounded-xl p-3 transition-opacity duration-200 ${
+                      gedimmt ? 'opacity-45' : 'opacity-100'
+                    } ${istHover ? 'bg-white' : 'bg-zinc-50/60 border-zinc-200/80'}`}
+                    style={istHover ? { borderColor: path.accent } : undefined}
                   >
                     {/* Path Label */}
                     <div className="col-span-3 pr-2">
@@ -349,7 +385,8 @@ export default function UseCaseTechTree({
                     </div>
 
                     {/* Tier 1 */}
-                    <div className="col-span-3 space-y-1.5">
+                    <div className="relative col-span-3 space-y-1.5">
+                      {linie(0)}
                       {tier1.length > 0 ? (
                         tier1.map((u) => renderNode(u, false))
                       ) : (
@@ -360,7 +397,8 @@ export default function UseCaseTechTree({
                     </div>
 
                     {/* Tier 2 */}
-                    <div className="col-span-3 space-y-1.5">
+                    <div className="relative col-span-3 space-y-1.5">
+                      {linie(1)}
                       {tier2.length > 0 ? (
                         tier2.map((u) => renderNode(u, !tier1Progress.unlockedTier2))
                       ) : (
@@ -371,7 +409,8 @@ export default function UseCaseTechTree({
                     </div>
 
                     {/* Tier 3 & Candidates */}
-                    <div className="col-span-3 space-y-1.5">
+                    <div className="relative col-span-3 space-y-1.5">
+                      {linie(2)}
                       {tier3.map((u) => renderNode(u, false))}
                       {candidates.map((cand) => {
                         const already = usecases.some((u) =>

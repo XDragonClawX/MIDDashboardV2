@@ -1,5 +1,6 @@
 import React from 'react';
 import { CheckSquare, Square, Trash2, FileText, Copy, Download, Printer, Check, Receipt, FolderOpen, NotebookPen, Building2 } from 'lucide-react';
+import { BewegteListe, Haken, ListenEintrag } from '../ui/Bewegung';
 import type { UseCase, Rechnungsbeleg } from '../../types';
 import { formatEuro, formatDate, getUseCaseSteckbrief } from '../../utils';
 import { exportiereSteckbriefMarkdown } from './steckbriefAktionen';
@@ -114,16 +115,17 @@ export function UseCaseArbeitsbereich(props: UseCaseArbeitsbereichProps) {
               )}
             </div>
 
-            <div className="space-y-2">
+            <div className="relative space-y-2">
               {(!uc.todos || uc.todos.length === 0) ? (
                 <div className="text-zinc-500 text-xs italic bg-zinc-50 p-3 rounded-lg border border-dashed border-zinc-200">
                   Noch keine To-Dos hinterlegt. Nutzen Sie das Formular unten, um nächste Schritte anzulegen.
                 </div>
               ) : (
-                uc.todos.map((todo) => (
-                  <div
+                <BewegteListe>
+                {uc.todos.map((todo) => (
+                  <ListenEintrag
                     key={todo.id}
-                    className={`flex items-center justify-between gap-2 p-2.5 rounded-xl border text-xs transition ${
+                    className={`flex items-center justify-between gap-2 p-2.5 rounded-xl border text-xs transition-colors ${
                       todo.completed
                         ? 'bg-zinc-50 border-zinc-200/60 text-zinc-500'
                         : 'bg-white border-zinc-200 hover:border-zs-blau-schwarz text-zinc-800'
@@ -134,11 +136,13 @@ export function UseCaseArbeitsbereich(props: UseCaseArbeitsbereichProps) {
                       onClick={() => onToggleTodo(uc.id, todo.id)}
                     >
                       <button type="button" className="text-zinc-500 hover:text-zs-blau-schwarz shrink-0">
-                        {todo.completed ? (
-                          <CheckSquare className="w-4 h-4 text-zs-textil-gruen-text" />
-                        ) : (
-                          <Square className="w-4 h-4 text-zinc-500" />
-                        )}
+                        <Haken an={!!todo.completed}>
+                          {todo.completed ? (
+                            <CheckSquare className="w-4 h-4 text-zs-textil-gruen-text" />
+                          ) : (
+                            <Square className="w-4 h-4 text-zinc-500" />
+                          )}
+                        </Haken>
                       </button>
                       <span className={`break-words min-w-0 ${todo.completed ? 'line-through text-zinc-500' : 'font-medium'}`}>
                         {todo.text}
@@ -159,8 +163,9 @@ export function UseCaseArbeitsbereich(props: UseCaseArbeitsbereichProps) {
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
-                  </div>
-                ))
+                  </ListenEintrag>
+                ))}
+                </BewegteListe>
               )}
             </div>
 

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, CalendarClock, Check, ChevronDown, FileText, Inbox, LayoutGrid, Lock, Milestone, RotateCcw, Trophy } from 'lucide-react';
+import { AnimierteZahl } from '../ui/AnimierteZahl';
 import type { OekoprofitCheckup, Rechnungsbeleg, Task, UseCase, Vergabe } from '../../types';
 import type { Frist } from '../../fristen';
 import { fristLage, tageBis } from '../../fristen';
@@ -135,18 +136,18 @@ export default function LightCockpit({
       inhalt: (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 [&>*]:min-w-0">
           <button type="button" onClick={() => onNavigate('aufgaben')} className="group text-left cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-petrol focus-visible:outline-offset-2">
-            <Kachel label="Offene Aufgaben" wert={offen.length} sub={`${eingang} im Eingang · ${ueberfaellig} überfällig`} ton={ueberfaellig ? 'warn' : 'neutral'} />
+            <Kachel label="Offene Aufgaben" wert={<AnimierteZahl wert={offen.length} kennung="cockpit-offene-aufgaben" />} sub={`${eingang} im Eingang · ${ueberfaellig} überfällig`} ton={ueberfaellig ? 'warn' : 'neutral'} />
           </button>
           <button type="button" onClick={() => onNavigate('fristen')} className="group text-left cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-petrol focus-visible:outline-offset-2">
-            <Kachel label="Überfällige Termine" wert={fristenUeber} sub={`ohne Aufgaben · ${fristen7} in den nächsten 7 Tagen`} ton={fristenUeber ? 'kritisch' : fristen7 ? 'warn' : 'gut'} />
+            <Kachel label="Überfällige Termine" wert={<AnimierteZahl wert={fristenUeber} kennung="cockpit-fristen-ueber" />} sub={`ohne Aufgaben · ${fristen7} in den nächsten 7 Tagen`} ton={fristenUeber ? 'kritisch' : fristen7 ? 'warn' : 'gut'} />
           </button>
           <button type="button" onClick={() => onNavigate('vergaben')} className="group text-left cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-petrol focus-visible:outline-offset-2">
-            <Kachel label="Laufende Vergaben" wert={imVerfahren + beauftragt} sub={`${imVerfahren} im Verfahren · ${beauftragt} beauftragt`} />
+            <Kachel label="Laufende Vergaben" wert={<AnimierteZahl wert={imVerfahren + beauftragt} kennung="cockpit-laufende-vergaben" />} sub={`${imVerfahren} im Verfahren · ${beauftragt} beauftragt`} />
           </button>
           <button type="button" onClick={() => onNavigate('rechnungen')} className="group text-left cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-petrol focus-visible:outline-offset-2">
             <Kachel
               label="Rechnungen abgelegt"
-              wert={rechnungen.length}
+              wert={<AnimierteZahl wert={rechnungen.length} kennung="cockpit-rechnungen" />}
               sub={`${ohneZuordnung} ohne Zuordnung · ${liegend ? `${liegend} seit über ${LIEGEFRIST_TAGE} Tagen offen` : `${nichtUebergeben} nicht übergeben`}`}
               ton={liegend ? 'kritisch' : ohneZuordnung ? 'warn' : 'neutral'}
             />

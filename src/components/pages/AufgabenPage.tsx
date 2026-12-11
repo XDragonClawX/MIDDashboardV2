@@ -22,6 +22,8 @@ import { punkteFuer, type Spielstand } from '../../aufgabenSpiel';
 import { naechsteFrist, RHYTHMEN, RHYTHMUS_LABEL } from '../../wiederholung';
 import AufgabenSpielLeiste from '../ui/AufgabenSpielLeiste';
 import { AnimatePresence, motion } from 'motion/react';
+import { BewegteListe, Haken, ListenEintragLi } from '../ui/Bewegung';
+import { useRueckgaengig, wiederEinfuegen } from '../ui/Rueckgaengig';
 import { PageHeader, btnPrimaer, btnSekundaer, eingabe } from '../ui/PmUi';
 import {
   Inbox,
@@ -311,6 +313,7 @@ export default function AufgabenPage({
   };
   /** gerade bearbeitete Aufgaben bleiben in der Ansicht stehen, bis man sie wechselt */
   const [halten, setHalten] = useState<Set<number>>(new Set());
+  const meldeLoeschung = useRueckgaengig();
   const merke = (id: number) => setHalten((h) => (h.has(id) ? h : new Set(h).add(id)));
 
   // ── Schnellerfassung ──
@@ -506,7 +509,9 @@ export default function AufgabenPage({
       className="mt-0.5 shrink-0 cursor-pointer text-zinc-400 hover:text-petrol"
       aria-label={t.status === 'erledigt' ? `„${t.title}“ wieder öffnen` : `„${t.title}“ als erledigt markieren`}
     >
-      {t.status === 'erledigt' ? <CheckCircle2 className="w-5 h-5 text-emerald-600" /> : t.status === 'in_bearbeitung' ? <CircleDot className="w-5 h-5 text-petrol" /> : <Circle className="w-5 h-5" />}
+      <Haken an={t.status === 'erledigt'}>
+        {t.status === 'erledigt' ? <CheckCircle2 className="w-5 h-5 text-emerald-600" /> : t.status === 'in_bearbeitung' ? <CircleDot className="w-5 h-5 text-petrol" /> : <Circle className="w-5 h-5" />}
+      </Haken>
     </button>
   );
 
@@ -514,10 +519,11 @@ export default function AufgabenPage({
     const offen = offenId === t.id;
     const vs = t.status !== 'erledigt' && bezuegeVon(t).length === 0 ? vorschlaege(`${t.title} ${t.description || ''}`, quellen, kategorien, bezuegeVon(t)).filter((v) => !v.kategorie || !(t.kategorien || []).includes(v.kategorie)) : [];
     return (
-      <li
+      <ListenEintragLi
+        key={t.id}
         draggable
-        onDragStart={(e) => onDragStart(e, t.id)}
-        className={`group bg-white border rounded-xl transition ${auswahl.has(t.id) ? 'border-petrol ring-1 ring-petrol/30' : 'border-zinc-200 hover:border-zinc-300'}`}
+        onDragStartCapture={(e) => onDragStart(e, t.id)}
+        className={`group bg-white border rounded-xl transition-colors ${auswahl.has(t.id) ? 'border-petrol ring-1 ring-petrol/30' : 'border-zinc-200 hover:border-zinc-300'}`}
       >
         <div className="flex items-start gap-2.5 px-3 py-2.5">
           <GripVertical className="w-4 h-4 mt-1 text-zinc-300 opacity-0 group-hover:opacity-100 cursor-grab shrink-0" aria-hidden />
@@ -657,7 +663,7 @@ export default function AufgabenPage({
             </p>
           </div>
         )}
-      </li>
+      </ListenEintragLi>
     );
   };
 
@@ -892,10 +898,14 @@ export default function AufgabenPage({
                 type="button"
                 className="h-8 px-2.5 rounded-lg bg-white/10 hover:bg-red-600 inline-flex items-center gap-1 cursor-pointer"
                 onClick={() => {
-                  if (window.confirm(`${auswahl.size} Aufgaben endgültig löschen?`)) {
+                  if (window.confirm(`${auswahl.size} Aufgaben löschen?`)) {
                     const n = auswahl.size;
+                    const geloescht = tasks.map((t, i) => ({ t, i })).filter(({ t }) => auswahl.has(t.id));
                     onSetTasks((prev) => prev.filter((t) => !auswahl.has(t.id)), `${n} Aufgaben gelöscht.`);
                     setAuswahl(new Set());
+                    meldeLoeschung(`${n} Aufgaben gelöscht`, () =>
+                      onSetTasks((prev) => geloescht.reduce((liste, { t, i }) => wiederEinfuegen(liste, t, i), prev), `${n} Aufgaben wiederhergestellt.`)
+                    );
                   }
                 }}
               >
@@ -931,10 +941,8 @@ export default function AufgabenPage({
                   />
                   Alle in dieser Ansicht auswählen
                 </label>
-                <ul className="space-y-2">
-                  {sichtbar.map((t) => (
-                    <React.Fragment key={t.id}>{zeile(t)}</React.Fragment>
-                  ))}
+                <ul className="relative space-y-2">
+                  <BewegteListe>{sichtbar.map((t) => zeile(t))}</BewegteListe>
                 </ul>
               </>
             )

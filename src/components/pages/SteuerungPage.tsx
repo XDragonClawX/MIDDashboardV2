@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useRef } from 'react';
 import { ClipboardCopy, Download, Plus, Printer, RotateCcw, Trash2 } from 'lucide-react';
+import { useRueckgaengig, wiederEinfuegen } from '../ui/Rueckgaengig';
 import { AZA_JAHRE, getAzaPlan } from '../../data';
 import type {
   MitarbeiterStamm,
@@ -118,10 +119,19 @@ function GanttTab(p: Props) {
     });
     setNeu({ titel: '', datum: '', budget: '' });
   };
-  const msAendern = (id: number, patch: { erledigt?: boolean } | null) =>
+  const pmAktuell = useRef(p.pm);
+  pmAktuell.current = p.pm;
+  const meldeLoeschung = useRueckgaengig();
+  const msAendern = (id: number, patch: { erledigt?: boolean } | null) => {
+    if (patch === null) {
+      const ms = p.pm.meilensteine.find((m) => m.id === id);
+      const index = p.pm.meilensteine.findIndex((m) => m.id === id);
+      if (ms) meldeLoeschung(`Meilenstein „${ms.titel}“ gelöscht`, () => p.onPmChange({ meilensteine: wiederEinfuegen(pmAktuell.current.meilensteine, ms, index) }));
+    }
     p.onPmChange({
       meilensteine: patch === null ? p.pm.meilensteine.filter((m) => m.id !== id) : p.pm.meilensteine.map((m) => (m.id === id ? { ...m, ...patch } : m)),
     });
+  };
 
   return (
     <div className="space-y-5">

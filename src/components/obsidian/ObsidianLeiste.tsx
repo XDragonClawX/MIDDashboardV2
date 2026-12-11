@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence } from 'motion/react';
 import { Download, Upload, X } from 'lucide-react';
@@ -6,6 +6,10 @@ import type { Obsidian } from '../../obsidian/useObsidian';
 import { anzahl, statusZeile } from '../../obsidian/bedienung';
 import ObsidianDialog, { knopfPrimaer, knopfSekundaer } from './ObsidianDialog';
 import ObsidianVorschau from './ObsidianVorschau';
+import { ZustandsSymbol, type KnopfZustand } from '../ui/Bewegung';
+
+/** So lange steht der Haken nach erfolgreichem Laden oder Speichern, in ms. */
+const HAKEN_MS = 1800;
 
 const knopf =
   'relative h-7 px-2 text-xs font-medium rounded-lg border border-zinc-200 bg-white text-zinc-700 hover:border-petrol/40 hover:text-petrol transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-petrol aria-disabled:opacity-60 aria-disabled:cursor-wait';
@@ -13,6 +17,35 @@ const knopf =
 /** Kopfleiste: „Aus Obsidian laden“ / „In Obsidian speichern“, Statuszeile, Dialoge und Meldung. */
 export default function ObsidianLeiste({ o }: { o: Obsidian }) {
   const ausloeser = useRef<HTMLButtonElement | null>(null);
+  // Welcher Knopf zuletzt gedrückt wurde und welcher gerade einen Haken zeigt
+  const [aktion, setAktion] = useState<'laden' | 'speichern' | null>(null);
+  const [erfolg, setErfolg] = useState<'laden' | 'speichern' | null>(null);
+  const zuletztVorher = useRef(o.zuletzt);
+
+  // Erfolg erkennen: neuer Zeitstempel für Laden oder Speichern
+  useEffect(() => {
+    const vorher = zuletztVorher.current;
+    zuletztVorher.current = o.zuletzt;
+    if (o.zuletzt.gespeichert && o.zuletzt.gespeichert !== vorher.gespeichert) setErfolg('speichern');
+    else if (o.zuletzt.geladen && o.zuletzt.geladen !== vorher.geladen) setErfolg('laden');
+  }, [o.zuletzt]);
+
+  // „Schon aktuell“ und „keine Änderungen“ sind auch Erfolge; ein Fehler beendet nur den Ladezustand
+  const meldungVorher = useRef(o.meldung);
+  useEffect(() => {
+    if (o.meldung === meldungVorher.current) return;
+    meldungVorher.current = o.meldung;
+    if (!o.meldung || !aktion) return;
+    if (!o.meldung.fehler) setErfolg(aktion);
+    setAktion(null);
+  }, [o.meldung, aktion]);
+
+  useEffect(() => {
+    if (!erfolg) return;
+    setAktion(null);
+    const t = window.setTimeout(() => setErfolg(null), HAKEN_MS);
+    return () => window.clearTimeout(t);
+  }, [erfolg]);
 
   if (o.status === 'nicht-unterstuetzt') {
     return (
@@ -25,11 +58,15 @@ export default function ObsidianLeiste({ o }: { o: Obsidian }) {
   const arbeitet = o.status === 'arbeitet';
   const status = statusZeile(o.status, o.zuletzt, o.pause);
   const ladenLabel = o.wartend > 0 ? `Aus Obsidian laden – ${anzahl(o.wartend, 'Änderung wartet', 'Änderungen warten')}` : 'Aus Obsidian laden';
-  const klick = (fn: () => Promise<void>) => (e: React.MouseEvent<HTMLButtonElement>) => {
+  const klick = (fn: () => Promise<void>, art: 'laden' | 'speichern') => (e: React.MouseEvent<HTMLButtonElement>) => {
     if (arbeitet) return;
     ausloeser.current = e.currentTarget;
+    setErfolg(null);
+    setAktion(art);
     void fn();
   };
+  const zustand = (art: 'laden' | 'speichern'): KnopfZustand =>
+    erfolg === art ? 'fertig' : arbeitet && (aktion === art || (aktion === null && art === 'speichern')) ? 'laeuft' : 'ruhe';
 
   return (
     <div className="flex flex-col items-end justify-center gap-0.5">
@@ -37,12 +74,15 @@ export default function ObsidianLeiste({ o }: { o: Obsidian }) {
         <button
           type="button"
           className={knopf}
-          onClick={klick(o.laden)}
+          onClick={klick(o.laden, 'laden')}
+          data-zustand={zustand('laden')}
           aria-label={ladenLabel}
           aria-disabled={arbeitet || undefined}
           title={ladenLabel}
         >
-          <Download className="w-3.5 h-3.5" aria-hidden="true" />
+          <ZustandsSymbol zustand={zustand('laden')}>
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
+          </ZustandsSymbol>
           <span className="hidden xl:inline">Aus Obsidian laden</span>
           {o.wartend > 0 && (
             <span
@@ -57,12 +97,15 @@ export default function ObsidianLeiste({ o }: { o: Obsidian }) {
         <button
           type="button"
           className={knopf}
-          onClick={klick(o.speichern)}
+          onClick={klick(o.speichern, 'speichern')}
+          data-zustand={zustand('speichern')}
           aria-label="In Obsidian speichern"
           aria-disabled={arbeitet || undefined}
           title="In Obsidian speichern"
         >
-          <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+          <ZustandsSymbol zustand={zustand('speichern')}>
+            <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+          </ZustandsSymbol>
           <span className="hidden xl:inline">In Obsidian speichern</span>
         </button>
       </div>

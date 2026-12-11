@@ -50,6 +50,7 @@ import {
   unlockKey,
 } from './gamification';
 import AchievementToastStack, { AchievementToastItem } from './components/AchievementToast';
+import { useRueckgaengig, wiederEinfuegen } from './components/ui/Rueckgaengig';
 
 // Lucide icons
 import {
@@ -775,6 +776,8 @@ export default function App() {
   }, []);
 
   // GoBD Hash-Chained Central Log Writer
+  const meldeLoeschung = useRueckgaengig();
+
   const writeLog = (
     module: string,
     action: string,
@@ -951,7 +954,12 @@ export default function App() {
   const handleBelegLoeschen = (id: number) => {
     const alt = rechnungen.find((r) => r.id === id);
     if (!alt) return;
+    const index = rechnungen.findIndex((r) => r.id === id);
     setRechnungen((prev) => prev.filter((r) => r.id !== id));
+    meldeLoeschung(`Rechnung ${alt.rechnungsnummer || '(ohne Nr.)'} gelöscht`, () => {
+      setRechnungen((prev) => wiederEinfuegen(prev, alt, index));
+      writeLog('BELEGE', 'RESTORE', `Rechnung ${alt.rechnungsnummer || '(ohne Nr.)'} von ${alt.rechnungssteller} wiederhergestellt.`);
+    });
     writeLog('BELEGE', 'DELETE', `Rechnung ${alt.rechnungsnummer || '(ohne Nr.)'} von ${alt.rechnungssteller} gelöscht.`, {
       entityType: 'Rechnungsbeleg',
       entityId: id,
@@ -993,7 +1001,14 @@ export default function App() {
 
   const handleDeleteVergabe = (id: number) => {
     const matched = vergaben.find((v) => v.id === id);
+    const index = vergaben.findIndex((v) => v.id === id);
     setVergaben((prev) => prev.filter((v) => v.id !== id));
+    if (matched) {
+      meldeLoeschung(`Vergabe „${matched.titel}“ gelöscht`, () => {
+        setVergaben((prev) => wiederEinfuegen(prev, matched, index));
+        writeLog('PROCUREMENT', 'RESTORE', `Ausschreibung "${matched.titel}" wiederhergestellt.`);
+      });
+    }
     if (matched) {
       writeLog('PROCUREMENT', 'DELETE', `Ausschreibung "${matched.titel}" gelöscht.`, {
         entityType: 'Vergabe',
@@ -1028,8 +1043,13 @@ export default function App() {
 
   const handleDeleteOekoprofit = (id: number) => {
     const matched = oekoprofitCheckups.find((c) => c.id === id);
+    const index = oekoprofitCheckups.findIndex((c) => c.id === id);
     setOekoprofitCheckups((prev) => prev.filter((c) => c.id !== id));
     if (matched) {
+      meldeLoeschung(`Ökoprofit-Checkup „${matched.startupName}“ entfernt`, () => {
+        setOekoprofitCheckups((prev) => wiederEinfuegen(prev, matched, index));
+        writeLog('PROCUREMENT', 'RESTORE', `Ökoprofit-Checkup "${matched.startupName}" wiederhergestellt.`);
+      });
       writeLog('PROCUREMENT', 'DELETE', `Ökoprofit-Checkup "${matched.startupName}" entfernt.`);
     }
   };
@@ -1198,6 +1218,26 @@ export default function App() {
     if (Array.isArray(neueTodos)) {
       const d = todoDiff(todosAusTasks(tasks, id), neueTodos);
       const heute = new Date().toISOString().slice(0, 10);
+      // Entfernte To-Dos rückgängig machen können: die Aufgabe wieder einsetzen bzw. den Use-Case-Bezug zurückgeben
+      const entfernteAufgaben = d.entfernt
+        .map((tid) => ({ t: tasks.find((x) => x.id === tid), i: tasks.findIndex((x) => x.id === tid) }))
+        .filter((x): x is { t: Task; i: number } => !!x.t);
+      if (entfernteAufgaben.length) {
+        const n = entfernteAufgaben.length;
+        meldeLoeschung(n === 1 ? `To-Do „${entfernteAufgaben[0].t.title}“ gelöscht` : `${n} To-Dos gelöscht`, () => {
+          setTasksGestempelt((prev) =>
+            entfernteAufgaben.reduce((liste, { t, i }) => {
+              const da = liste.find((x) => x.id === t.id);
+              if (!da) return wiederEinfuegen(liste, t, i);
+              const b = bezuegeVon(da);
+              return b.some((x) => x.typ === 'usecase' && x.id === id)
+                ? liste
+                : liste.map((x) => (x.id === t.id ? mitBezuegen(x, [...b, { typ: 'usecase', id }]) : x));
+            }, prev)
+          );
+          writeLog('TASKS', 'RESTORE', `${n} To-Do(s) im Use Case wiederhergestellt.`);
+        });
+      }
       setTasksGestempelt((prev) => {
         // Entfernen im Use Case löst nur diesen Bezug; gelöscht wird nur, was sonst nirgends hängt.
         let next = prev
@@ -1243,6 +1283,22 @@ export default function App() {
   const handleDeleteUseCase = (id: number) => {
     const matched = usecases.find((u) => u.id === id);
     if (matched) {
+      const index = usecases.findIndex((u) => u.id === id);
+      const titleLowerAlt = matched.titel.toLowerCase();
+      const warSchonGeloescht = deletedUcs.includes(titleLowerAlt);
+      const betroffeneAufgaben = tasks.filter((t) => bezuegeVon(t).some((x) => x.typ === 'usecase' && x.id === id)).map((t) => t.id);
+      meldeLoeschung(`Use Case „${matched.titel}“ gelöscht`, () => {
+        if (!warSchonGeloescht) setDeletedUcs((prev) => prev.filter((t) => t !== titleLowerAlt));
+        setUsecases((prev) => wiederEinfuegen(prev, matched, index));
+        setTasks((prev) =>
+          prev.map((t) => {
+            if (!betroffeneAufgaben.includes(t.id)) return t;
+            const b = bezuegeVon(t);
+            return b.some((x) => x.typ === 'usecase' && x.id === id) ? t : mitBezuegen(t, [...b, { typ: 'usecase', id }]);
+          })
+        );
+        writeLog('USECASES', 'RESTORE', `Pilotusecase "${matched.titel}" wiederhergestellt.`);
+      });
       setDeletedUcs((prev) => {
         const titleLower = matched.titel.toLowerCase();
         if (!prev.includes(titleLower)) {
@@ -1290,6 +1346,13 @@ export default function App() {
   };
 
   const handleDeleteUcNote = (ucId: number, noteId: number) => {
+    const notiz = (ucNotes[ucId] || []).find((n) => n.id === noteId);
+    const notizIndex = (ucNotes[ucId] || []).findIndex((n) => n.id === noteId);
+    if (notiz) {
+      meldeLoeschung('Notiz gelöscht', () => {
+        setUcNotes((prev) => ({ ...prev, [ucId]: wiederEinfuegen(prev[ucId] || [], notiz, notizIndex) }));
+      });
+    }
     setUcNotes((prev) => ({
       ...prev,
       [ucId]: (prev[ucId] || []).filter((n) => n.id !== noteId),
@@ -1366,8 +1429,13 @@ export default function App() {
 
   const handleDeleteTask = (id: number) => {
     const matched = tasks.find((t) => t.id === id);
+    const index = tasks.findIndex((t) => t.id === id);
     setTasks((prev) => prev.filter((t) => t.id !== id));
     if (matched) {
+      meldeLoeschung(`Aufgabe „${matched.title}“ gelöscht`, () => {
+        setTasks((prev) => wiederEinfuegen(prev, matched, index));
+        writeLog('TASKS', 'RESTORE', `Aufgabe "${matched.title}" wiederhergestellt.`);
+      });
       writeLog('TASKS', 'DELETE', `Aufgabe "${matched.title}" gelöscht.`);
     }
   };
@@ -1397,10 +1465,17 @@ export default function App() {
 
   const handleDeletePartner = (id: number) => {
     const matched = partners.find((p) => p.id === id);
+    const index = partners.findIndex((p) => p.id === id);
     setPartners((prev) => prev.filter((p) => p.id !== id));
     if (matched) {
       // gelöschte Seed-Partner sollen beim nächsten Laden nicht zurückkehren
       const name = String(matched.name || '').toLowerCase().trim();
+      const warSchonGeloescht = deletedPartners.includes(name);
+      meldeLoeschung(`Partner „${matched.name}“ gelöscht`, () => {
+        if (!warSchonGeloescht) setDeletedPartners((prev) => prev.filter((n) => n !== name));
+        setPartners((prev) => wiederEinfuegen(prev, matched, index));
+        writeLog('PARTNER', 'RESTORE', `Partner "${matched.name}" wiederhergestellt.`);
+      });
       setDeletedPartners((prev) => (prev.includes(name) ? prev : [...prev, name]));
       writeLog('PARTNER', 'DELETE', `Partner "${matched.name}" gelöscht.`);
     }
@@ -1669,7 +1744,8 @@ export default function App() {
                           <span className="text-left flex-1">{item.label}</span>
                           {!!badge && (
                             <span
-                              className={`min-w-5 h-5 px-1.5 rounded-full text-[11px] font-semibold tabular-nums flex items-center justify-center ${
+                              data-nav-badge={item.key}
+                              className={`relative isolate min-w-5 h-5 px-1.5 rounded-full text-[11px] font-semibold tabular-nums flex items-center justify-center ${
                                 item.key === 'fristen' || item.key === 'rechnungen' ? 'bg-zs-signal-gelb text-zs-blau-schwarz' : 'bg-white/15 text-white'
                               }`}
                               aria-label={
@@ -1681,6 +1757,14 @@ export default function App() {
                               }
                               title={item.key === 'rechnungen' ? `${belegeBedarf.ohne} ohne Zuordnung · ${belegeBedarf.liegend} seit über ${LIEGEFRIST_TAGE} Tagen nicht übergeben` : undefined}
                             >
+                              {/* Überfällige Fristen: einmaliger Puls beim Erscheinen, kein Dauerblinken */}
+                              {item.key === 'fristen' && (
+                                <span
+                                  aria-hidden="true"
+                                  data-badge-puls
+                                  className="pointer-events-none absolute inset-0 -z-10 rounded-full bg-zs-signal-gelb animate-[puls_800ms_var(--ease-emphasized)_400ms_1_both]"
+                                />
+                              )}
                               {badge}
                             </span>
                           )}

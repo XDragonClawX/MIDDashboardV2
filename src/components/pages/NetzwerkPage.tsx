@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState, type InputHTMLAttributes } from 'react';
+import { useEffect, useMemo, useState, type InputHTMLAttributes, useRef } from 'react';
 import { Check, ChevronDown, ChevronRight, ListPlus, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { useRueckgaengig, wiederEinfuegen } from '../ui/Rueckgaengig';
 import type { OekoprofitCheckup, Partner, PartnerMatch, Task, UseCase } from '../../types';
 import {
   checkupFortschritt,
@@ -405,8 +406,17 @@ function KontakteTab(p: Props) {
     p.onPmChange({ kontakte: [...p.pm.kontakte, k] });
     setNeu(leer);
   };
-  const aendern = (id: number, patch: Partial<Kontakt> | null) =>
+  const pmAktuell = useRef(p.pm);
+  pmAktuell.current = p.pm;
+  const meldeLoeschung = useRueckgaengig();
+  const aendern = (id: number, patch: Partial<Kontakt> | null) => {
+    if (patch === null) {
+      const k = p.pm.kontakte.find((x) => x.id === id);
+      const index = p.pm.kontakte.findIndex((x) => x.id === id);
+      if (k) meldeLoeschung("Kontakteintrag gelöscht", () => p.onPmChange({ kontakte: wiederEinfuegen(pmAktuell.current.kontakte, k, index) }));
+    }
     p.onPmChange({ kontakte: patch === null ? p.pm.kontakte.filter((k) => k.id !== id) : p.pm.kontakte.map((k) => (k.id === id ? { ...k, ...patch } : k)) });
+  };
 
   return (
     <div className="space-y-5">

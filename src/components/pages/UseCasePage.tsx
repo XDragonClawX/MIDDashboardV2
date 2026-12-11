@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { BewegteListe, Haken, ListenEintrag, ZustandsSymbol } from '../ui/Bewegung';
+import { transitionBase } from '../../motion';
 import { anlageAutomatisch, anlagenOptionen, istAnlagenTyp, type AnlagenTyp } from '../../usecase3d/anlagen';
 import { UseCase, UseCaseTodo, Rechnungsbeleg, Task, Vergabe, OekoprofitCheckup, SystemSettings } from '../../types';
 import UseCaseTechTree from '../UseCaseTechTree';
@@ -26,9 +28,10 @@ import {
   Copy,
   Printer,
   ExternalLink,
-  Trash2
+  Trash2,
+  RotateCw,
 } from 'lucide-react';
-import { AnimatePresence } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { DrawerPanel, ModalPanel, OverlayBackdrop } from '../ui/Overlay';
 import { UseCaseDetailSeite } from '../usecase/UseCaseDetailSeite';
 import { UseCaseKartenSzene, ladeVorschauIds, speichereVorschauIds } from '../usecase/UseCaseKartenSzene';
@@ -259,7 +262,8 @@ export default function UseCasePage({
             }
           });
 
-          setSyncStatus('success');
+          // Erfolg nur zeigen, wenn sich etwas geändert hat; sonst verschwindet die Ladezeile still
+          setSyncStatus(updatedCount > 0 ? 'success' : 'idle');
           setSyncMessage(
             updatedCount > 0 
               ? `${updatedCount} Use-Cases mit zukunftsstoff.de synchronisiert.` 
@@ -327,6 +331,7 @@ export default function UseCasePage({
     onUpdateUseCase(ucId, { todos: [...currentTodos, newTodo] });
   };
 
+  // Rückgängig für gelöschte To-Dos übernimmt App.handleUpdateUseCase (To-Dos sind Aufgaben).
   const handleDeleteTodo = (ucId: number, todoId: string) => {
     const uc = usecases.find((u) => u.id === ucId);
     if (!uc) return;
@@ -540,6 +545,27 @@ export default function UseCasePage({
           <p className="text-xs text-zinc-500 mt-1">
             Transformationspiloten &middot; Industrie &amp; Startups &middot; 6-Felder-Steckbrief &middot; {activeYearLabel}
           </p>
+          {/* Abgleich mit zukunftsstoff.de: Ladezeile, danach kurz der Haken */}
+          <div className="h-4 mt-1" aria-live="polite">
+            <AnimatePresence>
+              {(syncStatus === 'loading' || syncStatus === 'success') && (
+                <motion.p
+                  key={syncStatus}
+                  data-sync-status={syncStatus}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={transitionBase}
+                  className="inline-flex items-center gap-1.5 text-xs text-zinc-500"
+                >
+                  <ZustandsSymbol zustand={syncStatus === 'loading' ? 'laeuft' : 'fertig'} groesse="w-3 h-3">
+                    {null}
+                  </ZustandsSymbol>
+                  {syncStatus === 'loading' ? 'Abgleich mit zukunftsstoff.de …' : syncMessage}
+                </motion.p>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
         
         <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
@@ -698,9 +724,13 @@ export default function UseCasePage({
                     setBatch2SyncToast('Batch 2 Vorbereitungsliste erfolgreich mit allen 7 Industrie- & Startup-Partnern synchronisiert!');
                     setTimeout(() => setBatch2SyncToast(null), 4000);
                   }}
+                  data-zustand={batch2SyncToast ? 'fertig' : 'ruhe'}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-amber-100/70 border border-amber-300 text-amber-950 text-xs font-semibold transition shadow-2xs cursor-pointer"
                   title="Batch 2 Vorbereitungsprojekte mit Seed synchronisieren"
                 >
+                  <ZustandsSymbol zustand={batch2SyncToast ? 'fertig' : 'ruhe'}>
+                    <RotateCw className="w-3.5 h-3.5" aria-hidden="true" />
+                  </ZustandsSymbol>
                   <span>Standard-Batch-2 neu laden</span>
                 </button>
               )}
@@ -979,17 +1009,18 @@ export default function UseCasePage({
                     )}
 
                     {/* Todo Items */}
-                    <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
+                    <div className="relative space-y-1.5 max-h-36 overflow-y-auto pr-1">
                       {todos.length === 0 ? (
                         <div className="text-xs text-zinc-500 italic py-1">
                           Noch keine nächsten To-Dos eingetragen.
                         </div>
                       ) : (
-                        todos.map((todo) => (
-                          <div
+                        <BewegteListe>
+                        {todos.map((todo) => (
+                          <ListenEintrag
                             key={todo.id}
                             onClick={() => handleToggleTodo(u.id, todo.id)}
-                            className={`flex items-start gap-2 p-1.5 rounded-lg text-xs transition cursor-pointer group/item ${
+                            className={`flex items-start gap-2 p-1.5 rounded-lg text-xs transition-colors cursor-pointer group/item ${
                               todo.completed
                                 ? 'bg-zinc-50/60 text-zinc-500'
                                 : 'bg-zinc-50 hover:bg-zinc-100/80 text-zinc-700'
@@ -999,11 +1030,13 @@ export default function UseCasePage({
                               type="button"
                               className="mt-0.5 text-zinc-500 hover:text-zs-blau-schwarz cursor-pointer shrink-0"
                             >
-                              {todo.completed ? (
-                                <CheckSquare className="w-3.5 h-3.5 text-zs-textil-gruen-text" />
-                              ) : (
-                                <Square className="w-3.5 h-3.5 text-zinc-500 group-hover/item:text-zinc-600" />
-                              )}
+                              <Haken an={!!todo.completed}>
+                                {todo.completed ? (
+                                  <CheckSquare className="w-3.5 h-3.5 text-zs-textil-gruen-text" />
+                                ) : (
+                                  <Square className="w-3.5 h-3.5 text-zinc-500 group-hover/item:text-zinc-600" />
+                                )}
+                              </Haken>
                             </button>
                             <span className={`flex-1 leading-tight ${todo.completed ? 'line-through text-zinc-500' : 'font-medium'}`}>
                               {todo.text}
@@ -1013,8 +1046,9 @@ export default function UseCasePage({
                                 {formatDate(todo.dueDate)}
                               </span>
                             )}
-                          </div>
-                        ))
+                          </ListenEintrag>
+                        ))}
+                        </BewegteListe>
                       )}
                     </div>
 
@@ -1358,16 +1392,17 @@ export default function UseCasePage({
                 </div>
 
                 {/* Checklist items */}
-                <div className="space-y-2">
+                <div className="relative space-y-2">
                   {(!activeUc.todos || activeUc.todos.length === 0) ? (
                     <div className="text-zinc-500 text-xs italic bg-zinc-50 p-3 rounded-lg border border-dashed border-zinc-200">
                       Noch keine To-Dos hinterlegt. Nutzen Sie das Formular unten, um nächste Schritte anzulegen.
                     </div>
                   ) : (
-                    activeUc.todos.map((todo) => (
-                      <div
+                    <BewegteListe>
+                    {activeUc.todos.map((todo) => (
+                      <ListenEintrag
                         key={todo.id}
-                        className={`flex items-center justify-between p-2.5 rounded-xl border text-xs transition ${
+                        className={`flex items-center justify-between p-2.5 rounded-xl border text-xs transition-colors ${
                           todo.completed
                             ? 'bg-zinc-50 border-zinc-200/60 text-zinc-500'
                             : 'bg-white border-zinc-200 hover:border-zs-blau-schwarz text-zinc-800'
@@ -1378,11 +1413,13 @@ export default function UseCasePage({
                           onClick={() => handleToggleTodo(activeUc.id, todo.id)}
                         >
                           <button type="button" className="text-zinc-500 hover:text-zs-blau-schwarz">
-                            {todo.completed ? (
-                              <CheckSquare className="w-4 h-4 text-zs-textil-gruen-text" />
-                            ) : (
-                              <Square className="w-4 h-4 text-zinc-500" />
-                            )}
+                            <Haken an={!!todo.completed}>
+                              {todo.completed ? (
+                                <CheckSquare className="w-4 h-4 text-zs-textil-gruen-text" />
+                              ) : (
+                                <Square className="w-4 h-4 text-zinc-500" />
+                              )}
+                            </Haken>
                           </button>
                           <span className={`${todo.completed ? 'line-through text-zinc-500' : 'font-medium'}`}>
                             {todo.text}
@@ -1403,8 +1440,9 @@ export default function UseCasePage({
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
-                      </div>
-                    ))
+                      </ListenEintrag>
+                    ))}
+                    </BewegteListe>
                   )}
                 </div>
 
