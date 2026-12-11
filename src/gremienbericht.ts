@@ -104,7 +104,7 @@ export function buildGremienberichtHtml(e: BerichtEingabe): string {
   @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
   * { box-sizing: border-box; }
   body { font: 10pt/1.45 "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif; color: #041422; margin: 0; }
-  h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+  h1, h2 { font-family: inherit; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
   h1 { font-size: 20pt; }
   h2 { font-size: 12.5pt; margin: 14px 0 6px; }
   .page { page-break-after: always; }
