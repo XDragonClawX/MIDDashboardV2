@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, MoreHorizontal, Pencil, Copy, Download, Trash2 } from 'lucide-react';
+import { ArrowLeft, Box, FileText, MoreHorizontal, Pencil, Copy, Download, Trash2 } from 'lucide-react';
 import { PartnerBoxen } from './UseCasePartnerBoxen';
 import type { UseCase } from '../../types';
 import { AnlagenBuehne } from '../../usecase3d/AnlagenBuehne';
@@ -50,6 +50,70 @@ function Chip({ children, className = 'text-zs-blau-schwarz' }: { children: Reac
   );
 }
 
+/** Ansicht der Detailseite: 3D-Anlage mit Scroll-Geschichte oder reiner Steckbrief (Texte, ohne Szene). */
+export type Ansicht = '3d' | 'steckbrief';
+
+const ANSICHTEN: { wert: Ansicht; label: string; Icon: typeof Box }[] = [
+  { wert: 'steckbrief', label: 'Steckbrief', Icon: FileText },
+  { wert: '3d', label: '3D-Ansicht', Icon: Box },
+];
+
+/**
+ * Zweiteiliger Schieberegler (Radiogruppe): Der Balken gleitet zur gewählten Seite.
+ * Pfeiltasten wechseln die Auswahl, wie bei einer Radiogruppe üblich.
+ */
+export function AnsichtSchieber({ wert, onWechsel }: { wert: Ansicht; onWechsel(neu: Ansicht): void }) {
+  const index = ANSICHTEN.findIndex((a) => a.wert === wert);
+  const beiTaste = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home' && e.key !== 'End') return;
+    e.preventDefault();
+    const n =
+      e.key === 'Home'
+        ? 0
+        : e.key === 'End'
+          ? ANSICHTEN.length - 1
+          : (index + (e.key === 'ArrowRight' ? 1 : -1) + ANSICHTEN.length) % ANSICHTEN.length;
+    onWechsel(ANSICHTEN[n].wert);
+    // Fokus folgt der Auswahl, sonst bleibt er auf dem alten Feld.
+    e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[n]?.focus();
+  };
+
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Ansicht wählen"
+      className="relative grid grid-cols-2 h-9 p-0.5 rounded-lg bg-zinc-200/70 shrink-0"
+    >
+      <span
+        aria-hidden="true"
+        className="absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-0.125rem)] rounded-md bg-white shadow-sm transition-transform duration-200 ease-out motion-reduce:transition-none"
+        style={{ transform: index === 0 ? 'translateX(0)' : 'translateX(100%)' }}
+      />
+      {ANSICHTEN.map(({ wert: w, label, Icon }) => {
+        const aktiv = w === wert;
+        return (
+          <button
+            key={w}
+            type="button"
+            role="radio"
+            aria-checked={aktiv}
+            tabIndex={aktiv ? 0 : -1}
+            aria-label={label}
+            onClick={() => onWechsel(w)}
+            onKeyDown={beiTaste}
+            className={`relative z-10 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-md text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
+              aktiv ? 'text-zs-blau-schwarz' : 'text-zinc-600 hover:text-zs-blau-schwarz'
+            }`}
+          >
+            <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">{label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /**
  * Vollbild-Detailseite eines Use Case: 3D-Anlage im Hintergrund, Titelblock, Erzählabschnitte
  * und darunter der Arbeitsbereich. Wechselt `uc` bei offener Seite, bleibt die Bühne bestehen;
@@ -81,6 +145,9 @@ export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen,
   const [arbeitDeckt, setArbeitDeckt] = useState(false);
   /** Ein Modal (Formular, Suche) liegt über der Seite. */
   const [modalDarueber, setModalDarueber] = useState(false);
+  /** Ansicht per Schieberegler: Standard ist die 3D-Ansicht. */
+  const [ansicht, setAnsicht] = useState<Ansicht>('3d');
+  const szeneSichtbar = ansicht === '3d';
 
   const menueOffenRef = useRef(menueOffen);
   menueOffenRef.current = menueOffen;
@@ -261,6 +328,13 @@ export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen,
     eintraege[n].focus();
   };
 
+  // Ansicht wechseln: nach oben, damit die neue Ansicht von Anfang an sichtbar ist.
+  const ansichtWechseln = (neu: Ansicht) => {
+    if (neu === ansicht) return;
+    if (seiteRef.current) seiteRef.current.scrollTop = 0;
+    setAnsicht(neu);
+  };
+
   const kopieren = () => {
     menueSchliessen(true);
     kopiereSteckbrief(uc).then(() => setKopiertHinweis(true), () => undefined);
@@ -285,20 +359,21 @@ export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen,
       className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-canvas text-zs-blau-schwarz print:static print:overflow-visible print:bg-white"
     >
       {/* Bühne: klebt im Hintergrund, der Inhalt scrollt darüber. */}
-      <div className="sticky top-0 h-[100dvh] w-full print:hidden" aria-hidden="true">
+      {/* Bei Steckbrief-Ansicht ausgeblendet: die Bühne bleibt eingehängt, pausiert und baut beim Zurückschalten nichts neu auf. */}
+      <div className={`sticky top-0 h-[100dvh] w-full print:hidden ${szeneSichtbar ? '' : 'hidden'}`} aria-hidden="true">
         <AnlagenBuehne
           typ={typ}
           ki={ki}
           fortschritt={fortschritt}
           reduziert={reduziert}
-          verdeckt={arbeitDeckt || modalDarueber}
+          verdeckt={!szeneSichtbar || arbeitDeckt || modalDarueber}
           className="h-full w-full"
         />
         {/* leichte Aufhellung unten links, damit der Titel auf jeder Szene lesbar bleibt */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#F6F5F2]/90 via-[#F6F5F2]/25 via-40% to-transparent to-75%" />
       </div>
 
-      <div className="relative -mt-[100dvh] print:mt-0">
+      <div className={`relative print:mt-0 ${szeneSichtbar ? '-mt-[100dvh]' : ''}`}>
         {/* ── Feste Leiste ── */}
         <div className="print:hidden sticky top-0 z-20 h-14 flex items-center gap-3 px-3 sm:px-5 bg-white/75 backdrop-blur-md border-b border-zinc-200/70">
           <button
@@ -310,6 +385,7 @@ export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen,
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span className="hidden sm:inline">Zurück</span>
           </button>
+          <AnsichtSchieber wert={ansicht} onWechsel={ansichtWechseln} />
           <div className="min-w-0 flex-1 truncate text-sm text-zinc-600">
             <span className="hidden sm:inline">Use Case · </span>
             <span className="font-medium text-zs-blau-schwarz">{uc.titel}</span>
@@ -397,7 +473,11 @@ export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen,
 
         {/* ── Titelblock: erster Bildschirm, unten links ── */}
         {/* overflow-x-clip: der Schleier ragt seitlich über den Rand, darf aber keine waagrechte Scrollleiste erzeugen (Telefon). */}
-        <div className="min-h-[calc(100dvh-3.5rem)] overflow-x-clip flex flex-col justify-end px-5 sm:px-10 lg:px-16 pb-10 sm:pb-14 print:min-h-0 print:p-0 print:pb-4">
+        <div
+          className={`overflow-x-clip flex flex-col px-5 sm:px-10 lg:px-16 print:min-h-0 print:p-0 print:pb-4 ${
+            szeneSichtbar ? 'min-h-[calc(100dvh-3.5rem)] justify-end pb-10 sm:pb-14' : 'pt-10 sm:pt-14 pb-6'
+          }`}
+        >
           <div className="relative isolate max-w-4xl space-y-4">
             {/* weicher, heller Schleier nur hinter dem Titelblock: hält den Titel auch über dunklen Anlagenteilen lesbar */}
             <div
@@ -423,9 +503,11 @@ export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen,
               <span className="tabular-nums">Erfolg {uc.erfolgswahrscheinlichkeit} %</span>
             </p>
           </div>
-          <div className="mt-8 text-xs font-medium text-zinc-500 self-end print:hidden" aria-hidden="true">
-            ↓ scrollen
-          </div>
+          {szeneSichtbar && (
+            <div className="mt-8 text-xs font-medium text-zinc-500 self-end print:hidden" aria-hidden="true">
+              ↓ scrollen
+            </div>
+          )}
         </div>
 
         {/* ── Erzählabschnitte ── */}
@@ -433,7 +515,9 @@ export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen,
           <section
             key={a.schluessel}
             aria-labelledby={`${titelId}-${a.schluessel}`}
-            className={`min-h-[100dvh] flex items-center px-4 sm:px-10 lg:px-16 py-16 print:min-h-0 print:block print:p-0 print:py-2 print:break-inside-avoid ${i % 2 === 0 ? 'lg:justify-start' : 'lg:justify-end'} pointer-coarse:lg:justify-center`}
+            className={`flex items-center px-4 sm:px-10 lg:px-16 print:min-h-0 print:block print:p-0 print:py-2 print:break-inside-avoid ${
+              szeneSichtbar ? 'min-h-[100dvh] py-16' : 'py-6'
+            } ${i % 2 === 0 ? 'lg:justify-start' : 'lg:justify-end'} pointer-coarse:lg:justify-center`}
           >
             <div className="scroll-mt-20 w-full lg:max-w-xl pointer-coarse:lg:max-w-none bg-white/70 backdrop-blur-md rounded-2xl shadow-xl border border-white/60 p-6 sm:p-8 space-y-3 print:max-w-none print:bg-white print:backdrop-blur-none print:shadow-none print:border-zinc-300 print:p-3">
               <div className="text-xs font-medium text-zinc-500 tabular-nums">
@@ -455,7 +539,7 @@ export function UseCaseDetailSeite({ uc, onSchliessen, onBearbeiten, onLoeschen,
         <section
           ref={arbeitsRef}
           aria-labelledby={arbeitsTitelId}
-          className="relative min-h-[100dvh] bg-[#F6F5F2]/85 backdrop-blur-xl border-t border-white/60 shadow-[0_-12px_40px_rgba(4,20,34,0.08)] px-4 sm:px-10 lg:px-16 py-10 sm:py-14 print:min-h-0 print:bg-white print:backdrop-blur-none print:shadow-none print:border-0 print:p-0 print:pt-4"
+          className={`relative ${szeneSichtbar ? 'min-h-[100dvh]' : ''} bg-[#F6F5F2]/85 backdrop-blur-xl border-t border-white/60 shadow-[0_-12px_40px_rgba(4,20,34,0.08)] px-4 sm:px-10 lg:px-16 py-10 sm:py-14 print:min-h-0 print:bg-white print:backdrop-blur-none print:shadow-none print:border-0 print:p-0 print:pt-4`}
         >
           <div className="max-w-6xl mx-auto space-y-6">
             <h2 id={arbeitsTitelId} className="scroll-mt-20 font-display font-semibold text-2xl text-zs-blau-schwarz">
